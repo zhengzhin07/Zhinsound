@@ -56,10 +56,10 @@ struct SearchScreen: View {
                 .accessibilityAddTraits(.isHeader)
             LazyVStack(spacing: 4) {
                 ForEach(tracks) { track in
-                    TrackRow(track: track, library: library, player: player) {
+                    TrackRow(track: track, library: library, player: player, play: {
                         focused = false
                         player.play(track, from: tracks)
-                    }
+                    })
                 }
             }
         }

@@ -2,6 +2,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 import MaxMusicCore
 
+private enum StudioSheet: String, Identifiable {
+    case queue, sleep
+    var id: Self { self }
+}
+
 struct StudioRoot: View {
     @ObservedObject var library: MusicLibrary
     @ObservedObject var player: PlaybackEngine
@@ -10,6 +15,7 @@ struct StudioRoot: View {
     @State private var isPlayerOpen = false
     @State private var importer = false
     @State private var showLyrics = false
+    @State private var sheet: StudioSheet?
     @Namespace private var covers
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scene
@@ -24,7 +30,8 @@ struct StudioRoot: View {
                 .accessibilityHidden(isPlayerOpen)
             if isPlayerOpen {
                 NowPlayingScreen(library: library, player: player, close: closePlayer,
-                                 onLyrics: { showLyrics = true }, coverNamespace: covers)
+                                 onLyrics: { showLyrics = true }, onQueue: { sheet = .queue },
+                                 onSleep: { sheet = .sleep }, coverNamespace: covers)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
             }
@@ -37,6 +44,16 @@ struct StudioRoot: View {
             case .success(let files): Task { await library.importFiles(files) }
             case .failure(let error): library.errorText = error.localizedDescription
             }
+        }
+        .sheet(item: $sheet) { choice in
+            Group {
+                switch choice {
+                case .queue: QueueScreen(library: library, player: player)
+                case .sleep: SleepScreen(player: player)
+                }
+            }
+            .environment(\.musicPalette, theme.palette)
+            .preferredColorScheme(.dark)
         }
         .fullScreenCover(isPresented: $showLyrics) {
             LyricsScreen(library: library, player: player)

@@ -25,3 +25,5 @@ Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 
 - 7. Tìm kiếm: Đã nối tìm trong bài hát, album và nghệ sĩ, hỗ trợ tiếng Việt không dấu, lịch sử nghe và trạng thái trống. Kết quả phát bài thật. Đã phân tích cú pháp Swift.
 
 - 8. Lời toàn màn hình: Đã nối nhập lời .lrc cho bài hiện tại, tô dòng theo tiến trình, tự cuộn có hỗ trợ giảm chuyển động và tua khi chạm từng dòng. Kiểm thử parser LRC và phân tích cú pháp đạt.
+
+- 9. Hàng chờ và hẹn giờ: Đã nối sheet hàng chờ có phát mục, kéo đổi thứ tự, vuốt xóa, và menu hẹn giờ 5–60 phút, hết bài hoặc tắt. Hàng chờ đã có test lõi. Cú pháp Swift đạt.

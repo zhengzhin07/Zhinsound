@@ -39,3 +39,7 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 ## 8. Lời toàn màn hình
 
 Đã nối nhập lời .lrc cho bài hiện tại, tô dòng theo tiến trình, tự cuộn có hỗ trợ giảm chuyển động và tua khi chạm từng dòng. Kiểm thử parser LRC và phân tích cú pháp đạt.
+
+## 9. Hàng chờ và hẹn giờ
+
+Đã nối sheet hàng chờ có phát mục, kéo đổi thứ tự, vuốt xóa, và menu hẹn giờ 5–60 phút, hết bài hoặc tắt. Hàng chờ đã có test lõi. Cú pháp Swift đạt.
