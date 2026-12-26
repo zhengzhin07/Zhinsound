@@ -1,0 +1,13 @@
+# Báo cáo MaxMusic iOS
+
+## Chặng khởi tạo
+
+- Nhánh triển khai là `build/night`. Dự án SwiftUI đặt trong `native/`.
+- GitHub chưa có remote MaxMusic truy cập được. Chưa có run macOS, ảnh simulator hoặc IPA SwiftUI.
+- Bản nguồn MaxMusic hiện tại có chỗ riêng cho pipeline hiện hữu. Bản SwiftUI sẽ có workflow và báo cáo riêng.
+
+## 1. Hệ thống thiết kế
+
+- Sáu bảng màu, thành phần chung, kính theo iOS và nền thay thế khi giảm độ trong suốt.
+- Swift 6.2.3 trên Linux chạy đạt 4 test tìm kiếm tiếng Việt, hàng chờ, lặp và LRC. Các tệp SwiftUI đã qua phân tích cú pháp.
+- Build iOS và ảnh simulator cần macOS. Chưa xác nhận tên remote cho MaxMusic.

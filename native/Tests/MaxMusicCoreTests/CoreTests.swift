@@ -1,0 +1,53 @@
+import Foundation
+import XCTest
+@testable import MaxMusicCore
+
+final class CoreTests: XCTestCase {
+    func testRepeatDoesNotInterceptManualNext() {
+        let ids = (0..<3).map { _ in UUID() }
+        var queue = MusicQueue()
+        queue.start(ids, at: ids[0])
+        queue.repeatMode = .one
+        XCTAssertEqual(queue.next(), ids[0])
+        XCTAssertEqual(queue.next(manual: true), ids[1])
+        XCTAssertEqual(queue.previous(), ids[0])
+    }
+
+    func testRepeatAllWrapAndQueueEditing() {
+        let ids = (0..<4).map { _ in UUID() }
+        var queue = MusicQueue()
+        queue.start(ids, at: ids[0])
+        queue.moveUpcoming(from: IndexSet(integer: 2), to: 0)
+        queue.removeUpcoming(at: IndexSet(integer: 2))
+        XCTAssertEqual(queue.upcoming, [ids[3], ids[1]])
+        XCTAssertEqual(queue.next(), ids[3])
+        XCTAssertEqual(queue.next(), ids[1])
+        XCTAssertNil(queue.next())
+        queue.repeatMode = .all
+        XCTAssertEqual(queue.next(), ids[0])
+    }
+
+    func testLyricsHonorOffsetAndRepeatedTags() {
+        let lyrics = Lyrics("[ar:Tên]\n[offset:-500]\n[00:05.00][00:11.000]Mưa\n[00:02,50]Gió")
+        XCTAssertEqual(lyrics.lines.map(\.time), [2, 4.5, 10.5])
+        XCTAssertNil(lyrics.activeLine(at: 1.9))
+        XCTAssertEqual(lyrics.activeLine(at: 2)?.text, "Gió")
+        XCTAssertEqual(lyrics.activeLine(at: 10.5)?.text, "Mưa")
+    }
+
+    func testVietnameseSearchAndRemoval() {
+        let track = Track(fileName: "test.flac", title: "Đường Chân Trời", artist: "Mưa", album: "Đêm", duration: 20)
+        XCTAssertTrue(track.matches("  duong chan troi  "))
+        XCTAssertTrue(track.matches("DEM"))
+        XCTAssertFalse(track.matches("ngày"))
+        var library = LibrarySnapshot()
+        library.tracks = [track]
+        library.favorites.insert(track.id)
+        library.playlists = [Playlist(name: "Nhạc", trackIDs: [track.id, track.id])]
+        library.lyrics[track.id] = "[00:01]Mưa"
+        library.recordPlay(of: track.id)
+        library.remove(track.id)
+        XCTAssertTrue(library.favorites.isEmpty && library.recent.isEmpty && library.lyrics.isEmpty)
+        XCTAssertEqual(library.playlists.first?.trackIDs, [])
+    }
+}
