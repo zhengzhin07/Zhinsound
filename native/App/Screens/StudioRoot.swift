@@ -47,7 +47,15 @@ struct StudioRoot: View {
     }
 
     private var screen: some View {
-        HomeScreen(library: library, play: play, onImport: openImporter)
+        Group {
+            if tab == .library {
+                NavigationStack {
+                    LibraryScreen(library: library, player: player, importMusic: openImporter)
+                }
+            } else {
+                HomeScreen(library: library, play: play, onImport: openImporter)
+            }
+        }
     }
 
     private var chrome: some View {
@@ -56,6 +64,7 @@ struct StudioRoot: View {
                 MiniPlayer(track: track, player: player, artwork: library.artwork(for: track),
                            coverNamespace: covers, onOpen: openPlayer)
             }
+            FloatingTabBar(tabs: [.home, .library], selection: $tab)
         }
         .frame(maxWidth: 550)
         .padding(.horizontal, 16)
