@@ -56,6 +56,8 @@ struct StudioRoot: View {
                                 .background { StudioBackdrop() }
                         }
                 }
+            } else if tab == .search {
+                SearchScreen(library: library, player: player)
             } else {
                 HomeScreen(library: library, play: play, onImport: openImporter)
             }
@@ -68,7 +70,7 @@ struct StudioRoot: View {
                 MiniPlayer(track: track, player: player, artwork: library.artwork(for: track),
                            coverNamespace: covers, onOpen: openPlayer)
             }
-            FloatingTabBar(tabs: [.home, .library], selection: $tab)
+            FloatingTabBar(tabs: [.home, .library, .search], selection: $tab)
         }
         .frame(maxWidth: 550)
         .padding(.horizontal, 16)

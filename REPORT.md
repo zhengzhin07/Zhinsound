@@ -31,3 +31,7 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 ## 6. Album, playlist và nghệ sĩ
 
 Đã nối các nhóm album/nghệ sĩ từ metadata, phát nhóm bài và playlist lưu cục bộ có tạo, đổi tên, thêm/bỏ bài, xóa. Cú pháp của các màn chi tiết đã qua kiểm tra.
+
+## 7. Tìm kiếm
+
+Đã nối tìm trong bài hát, album và nghệ sĩ, hỗ trợ tiếng Việt không dấu, lịch sử nghe và trạng thái trống. Kết quả phát bài thật. Đã phân tích cú pháp Swift.
