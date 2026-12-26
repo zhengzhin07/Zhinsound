@@ -19,3 +19,5 @@ Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 
 - 4. Mini player và tab bar: Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng vuốt và chuyển cảnh mở Đang phát. Tab bar viên thuốc có thành phần dùng chung và sẽ hiển thị với các tab đã nối ở các chặng kế tiếp. Đã phân tích cú pháp, còn ảnh từ simulator.
 
 - 5. Thư viện: Đã nối tab Thư viện, danh sách bài, yêu thích, thao tác phát, thêm hàng chờ và xóa bản sao đã nhập. Playlist và các nhóm album/nghệ sĩ được nối hiển thị đầy đủ ở bước kế tiếp. Đã phân tích cú pháp Swift.
+
+- 6. Album, playlist và nghệ sĩ: Đã nối các nhóm album/nghệ sĩ từ metadata, phát nhóm bài và playlist lưu cục bộ có tạo, đổi tên, thêm/bỏ bài, xóa. Cú pháp của các màn chi tiết đã qua kiểm tra.

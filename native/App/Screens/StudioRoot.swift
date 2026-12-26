@@ -50,7 +50,11 @@ struct StudioRoot: View {
         Group {
             if tab == .library {
                 NavigationStack {
-                    LibraryScreen(library: library, player: player, importMusic: openImporter)
+                    LibraryScreen(library: library, player: player, importMusic: openImporter, showCollections: true)
+                        .navigationDestination(for: LibraryRoute.self) { route in
+                            CollectionScreen(library: library, player: player, route: route)
+                                .background { StudioBackdrop() }
+                        }
                 }
             } else {
                 HomeScreen(library: library, play: play, onImport: openImporter)
