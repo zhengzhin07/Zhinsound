@@ -11,3 +11,7 @@
 - Sáu bảng màu, thành phần chung, kính theo iOS và nền thay thế khi giảm độ trong suốt.
 - Swift 6.2.3 trên Linux chạy đạt 4 test tìm kiếm tiếng Việt, hàng chờ, lặp và LRC. Các tệp SwiftUI đã qua phân tích cú pháp.
 - Build iOS và ảnh simulator cần macOS. Chưa xác nhận tên remote cho MaxMusic.
+
+## 2. Trang chủ và nhập nhạc
+
+Đã thêm kệ bài hát, chip tâm trạng, tải tệp và đọc metadata, ảnh bìa, biên độ dạng sóng. Ba clip nguyên bản từ Sound đã được mã hóa thành MP3, M4A và FLAC. ffprobe và giải mã cục bộ đều đạt. Chưa có ảnh iOS.
