@@ -1,0 +1,94 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import MaxMusicCore
+
+struct StudioRoot: View {
+    @ObservedObject var library: MusicLibrary
+    @ObservedObject var player: PlaybackEngine
+    @AppStorage("music.theme") private var theme = MusicTheme.liquid
+    @State private var tab: StudioTab = .home
+    @State private var isPlayerOpen = false
+    @State private var importer = false
+    @Namespace private var covers
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scene
+
+    var body: some View {
+        ZStack {
+            StudioBackdrop()
+            screen
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if !isPlayerOpen { chrome }
+                }
+                .accessibilityHidden(isPlayerOpen)
+            if isPlayerOpen {
+                NowPlayingScreen(library: library, player: player, close: closePlayer, coverNamespace: covers)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(1)
+            }
+        }
+        .environment(\.musicPalette, theme.palette)
+        .tint(theme.palette.tint)
+        .fileImporter(isPresented: $importer, allowedContentTypes: MediaReader.allowedTypes,
+                      allowsMultipleSelection: true) { result in
+            switch result {
+            case .success(let files): Task { await library.importFiles(files) }
+            case .failure(let error): library.errorText = error.localizedDescription
+            }
+        }
+        .alert("MaxMusic", isPresented: errorPresented) {
+            Button("Đóng", role: .cancel) { clearError() }
+        } message: {
+            Text(library.errorText ?? player.errorText ?? "")
+        }
+        .onChange(of: scene) { _, phase in
+            if phase == .active { player.refreshSleep() }
+        }
+    }
+
+    private var screen: some View {
+        HomeScreen(library: library, play: play, onImport: openImporter)
+    }
+
+    private var chrome: some View {
+        VStack(spacing: 8) {
+            if let track = player.track {
+                MiniPlayer(track: track, player: player, artwork: library.artwork(for: track),
+                           coverNamespace: covers, onOpen: openPlayer)
+            }
+        }
+        .frame(maxWidth: 550)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var errorPresented: Binding<Bool> {
+        Binding(get: { library.errorText != nil || player.errorText != nil },
+                set: { if !$0 { clearError() } })
+    }
+
+    private func clearError() {
+        library.errorText = nil
+        player.errorText = nil
+    }
+
+    private func openImporter() {
+        guard !library.isImporting else { return }
+        importer = true
+    }
+
+    private func play(_ track: Track, _ tracks: [Track]) { player.play(track, from: tracks) }
+
+    private func openPlayer() {
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {
+            isPlayerOpen = true
+        }
+    }
+
+    private func closePlayer() {
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {
+            isPlayerOpen = false
+        }
+    }
+}
