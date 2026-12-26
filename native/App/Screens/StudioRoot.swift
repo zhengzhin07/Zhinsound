@@ -14,6 +14,9 @@ struct StudioRoot: View {
     @AppStorage("music.autoAccent") private var autoAccent = true
     @AppStorage("music.manualAccent") private var manualAccent = -1
     @State private var trackAccent: UInt32?
+    @AppStorage("music.onboardingDone") private var onboardingDone = false
+    @State private var showWelcome = false
+    @State private var importAfterWelcome = false
     @State private var tab: StudioTab = .home
     @State private var isPlayerOpen = false
     @State private var importer = false
@@ -58,6 +61,20 @@ struct StudioRoot: View {
             .environment(\.musicPalette, effectivePalette)
             .preferredColorScheme(.dark)
         }
+        .fullScreenCover(isPresented: $showWelcome, onDismiss: {
+            if importAfterWelcome {
+                importAfterWelcome = false
+                openImporter()
+            }
+        }) {
+            WelcomeScreen(library: library, onFinish: finishWelcome, onImport: {
+                importAfterWelcome = true
+                finishWelcome()
+            })
+            .environment(\.musicPalette, effectivePalette)
+            .preferredColorScheme(.dark)
+            .interactiveDismissDisabled()
+        }
         .fullScreenCover(isPresented: $showLyrics) {
             LyricsScreen(library: library, player: player)
                 .environment(\.musicPalette, effectivePalette)
@@ -67,6 +84,13 @@ struct StudioRoot: View {
             Button("Đóng", role: .cancel) { clearError() }
         } message: {
             Text(library.errorText ?? player.errorText ?? "")
+        }
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-uiForceOnboarding") ||
+                (!onboardingDone && !args.contains("-uiSkipOnboarding")) {
+                showWelcome = true
+            }
         }
         .onChange(of: player.track?.id, initial: true) { _, _ in
             trackAccent = player.track.flatMap(library.artwork(for:)).flatMap(ArtworkAccent.extract(from:))
@@ -128,6 +152,11 @@ struct StudioRoot: View {
     private func clearError() {
         library.errorText = nil
         player.errorText = nil
+    }
+
+    private func finishWelcome() {
+        onboardingDone = true
+        showWelcome = false
     }
 
     private func openImporter() {

@@ -47,3 +47,7 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 ## 10. Cài đặt giao diện
 
 Đã nối cả sáu theme, màu theo ảnh bìa hoặc chọn thủ công, lưu cấu hình, hẹn giờ và giấy phép. Sắc nhấn được điều chỉnh để chữ đen trên nút luôn đủ tương phản. Cú pháp Swift đạt.
+
+## 11. Chào lần đầu và biểu tượng
+
+Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng MaxMusic tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.

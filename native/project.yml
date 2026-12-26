@@ -17,6 +17,9 @@ targets:
       - path: App
         excludes:
           - Info.plist
+          - Media
+      - path: App/Media
+        buildPhase: resources
       - path: ../LICENSE
         buildPhase: resources
     dependencies:
@@ -28,6 +31,7 @@ targets:
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: "1.0.0"
         INFOPLIST_FILE: App/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   MaxMusicUITests:
     type: bundle.ui-testing
     platform: iOS

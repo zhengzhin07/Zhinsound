@@ -130,7 +130,12 @@ final class MusicLibrary: ObservableObject {
                 destination = file
                 let title = url.deletingPathExtension().lastPathComponent
                 let track = try await MediaReader.inspect(file, id: id, fallback: title, isDemo: demo)
-                if update({ $0.tracks.append(track) }) {
+                let cueFile = demo ? Bundle.main.url(forResource: url.deletingPathExtension().lastPathComponent, withExtension: "lrc") : nil
+                let sampleLyrics = cueFile.flatMap { try? MediaReader.readLyrics($0) }
+                if update({
+                    $0.tracks.append(track)
+                    if let sampleLyrics { $0.lyrics[track.id] = sampleLyrics }
+                }) {
                     count += 1
                 } else {
                     try? FileManager.default.removeItem(at: file)
