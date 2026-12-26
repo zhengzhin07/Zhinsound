@@ -9,6 +9,7 @@ struct StudioRoot: View {
     @State private var tab: StudioTab = .home
     @State private var isPlayerOpen = false
     @State private var importer = false
+    @State private var showLyrics = false
     @Namespace private var covers
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scene
@@ -22,7 +23,8 @@ struct StudioRoot: View {
                 }
                 .accessibilityHidden(isPlayerOpen)
             if isPlayerOpen {
-                NowPlayingScreen(library: library, player: player, close: closePlayer, coverNamespace: covers)
+                NowPlayingScreen(library: library, player: player, close: closePlayer,
+                                 onLyrics: { showLyrics = true }, coverNamespace: covers)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
             }
@@ -35,6 +37,11 @@ struct StudioRoot: View {
             case .success(let files): Task { await library.importFiles(files) }
             case .failure(let error): library.errorText = error.localizedDescription
             }
+        }
+        .fullScreenCover(isPresented: $showLyrics) {
+            LyricsScreen(library: library, player: player)
+                .environment(\.musicPalette, theme.palette)
+                .preferredColorScheme(.dark)
         }
         .alert("MaxMusic", isPresented: errorPresented) {
             Button("Đóng", role: .cancel) { clearError() }

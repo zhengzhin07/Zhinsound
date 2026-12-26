@@ -35,3 +35,7 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 ## 7. Tìm kiếm
 
 Đã nối tìm trong bài hát, album và nghệ sĩ, hỗ trợ tiếng Việt không dấu, lịch sử nghe và trạng thái trống. Kết quả phát bài thật. Đã phân tích cú pháp Swift.
+
+## 8. Lời toàn màn hình
+
+Đã nối nhập lời .lrc cho bài hiện tại, tô dòng theo tiến trình, tự cuộn có hỗ trợ giảm chuyển động và tua khi chạm từng dòng. Kiểm thử parser LRC và phân tích cú pháp đạt.
