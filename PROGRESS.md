@@ -44,3 +44,5 @@ Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 
 - 11. Chào lần đầu và biểu tượng: Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng MaxMusic tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.
 
 - 12. Vòng hoàn thiện: Đã tách cập nhật timeline khỏi các danh sách, chuyển sao chép tệp ra khỏi luồng chính, sửa parser LRC với BOM và giá trị offset bất thường, thêm ảnh bìa tự vẽ vào ba tệp demo và soát chỗ truy cập trên Dynamic Type lớn. 8/8 test Swift lõi đạt. Các bước XcodeGen, test UI, ảnh iPhone SE/Pro Max và xuất IPA có trong workflow, hiện chưa chạy vì GitHub chưa xác nhận remote MaxMusic.
+
+- 13. Rà lại bố cục compact: Đã cho thanh nổi nhường chỗ khi tìm kiếm đang mở bàn phím để tăng vùng kết quả trên màn nhỏ. Kiểm tra cú pháp và test kịch bản bàn phím đã được cập nhật. Chưa có simulator để đối chiếu ảnh.

@@ -4,6 +4,7 @@ import MaxMusicCore
 struct SearchScreen: View {
     @ObservedObject var library: MusicLibrary
     @ObservedObject var player: PlaybackEngine
+    @Binding var editing: Bool
     @State private var query = ""
     @FocusState private var focused: Bool
     @Environment(\.musicPalette) private var palette
@@ -18,6 +19,8 @@ struct SearchScreen: View {
             .padding(MusicLayout.inset)
         }
         .scrollDismissesKeyboard(.interactively)
+        .onChange(of: focused) { _, focused in editing = focused }
+        .onDisappear { editing = false }
         .accessibilityIdentifier("screen-search")
     }
 

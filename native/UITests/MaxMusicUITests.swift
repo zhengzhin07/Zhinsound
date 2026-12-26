@@ -83,7 +83,7 @@ final class MaxMusicUITests: XCTestCase {
         let query = app.textFields["search-query"]
         XCTAssertTrue(query.waitForExistence(timeout: 5))
         query.tap()
-        query.typeText("duong chan troi")
+        query.typeText("duong chan troi\n")
         XCTAssertTrue(app.staticTexts["Đường Chân Trời"].firstMatch.waitForExistence(timeout: 5))
         tap("tab-library", in: app)
         let filters = app.scrollViews.containing(.button, identifier: "filter-tracks").firstMatch

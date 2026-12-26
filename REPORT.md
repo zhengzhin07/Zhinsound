@@ -78,3 +78,7 @@ Bản native là mục tiêu SwiftUI phát tệp cục bộ trong cùng dự án
 plugin phát trực tuyến của bản Compose có entrypoint riêng. Audio nền, điều
 khiển khóa màn hình, nhập từ iCloud, màu theo ảnh bìa, bố cục thực tế và tốc
 độ cuộn cần xác thực trên iOS.
+
+## 13. Rà lại bố cục compact
+
+Đã cho thanh nổi nhường chỗ khi tìm kiếm đang mở bàn phím để tăng vùng kết quả trên màn nhỏ. Kiểm tra cú pháp và test kịch bản bàn phím đã được cập nhật. Chưa có simulator để đối chiếu ảnh.

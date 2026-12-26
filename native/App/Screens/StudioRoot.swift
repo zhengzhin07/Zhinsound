@@ -19,6 +19,7 @@ struct StudioRoot: View {
     @State private var didEvaluateWelcome = false
     @State private var importAfterWelcome = false
     @State private var tab: StudioTab = .home
+    @State private var editingSearch = false
     @State private var isPlayerOpen = false
     @State private var importer = false
     @State private var showLyrics = false
@@ -32,7 +33,7 @@ struct StudioRoot: View {
             StudioBackdrop()
             screen
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if !isPlayerOpen { chrome }
+                    if !isPlayerOpen && !(tab == .search && editingSearch) { chrome }
                 }
                 .accessibilityHidden(isPlayerOpen)
             if isPlayerOpen {
@@ -122,7 +123,7 @@ struct StudioRoot: View {
                         }
                 }
             } else if tab == .search {
-                SearchScreen(library: library, player: player)
+                SearchScreen(library: library, player: player, editing: $editingSearch)
             } else if tab == .settings {
                 SettingsScreen(theme: $theme, autoAccent: $autoAccent, manualAccent: $manualAccent,
                                sleep: { sheet = .sleep })
