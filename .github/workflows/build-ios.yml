@@ -1,0 +1,48 @@
+name: Build MaxMusic iOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare build tools
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          rustup show active-toolchain
+          rustup target add aarch64-apple-ios
+          if ! command -v pod >/dev/null; then
+            brew install cocoapods
+          fi
+          pod --version
+
+      - name: Build unsigned IPA
+        run: bash maxmusic-build/build_ios.sh
+
+      - name: Verify package
+        run: |
+          ipa=build/maxmusic-ios/MaxMusic-from-source.ipa
+          unzip -tq "$ipa"
+          shasum -a 256 "$ipa"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MaxMusic-iOS-unsigned
+          path: build/maxmusic-ios/MaxMusic-from-source.ipa
+          if-no-files-found: error
+          compression-level: 0

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PreferenceSpecifiers</key>
+	<array>
+		<dict>
+			<key>FooterText</key>
+			<string>MaxMusic is a modified edition of Spotube 6.3.0 (2026-12-26).
+Copyright (C) 2026 Kingkor Roy Tirtho and Spotube Contributors.
+
+Redistribution is permitted under the GNU AGPL v3 or later, without warranty. The full license is included as LICENSE.txt.
+Original source: https://github.com/team-spotube/spotube/tree/4f6b0c433c02f4423675760f90a76acf75ff488b
+The MaxMusic-iOS-Custom-Source archive contains the modified source and build script.
+</string>
+			<key>Title</key>
+			<string>Open-source license</string>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+		</dict>
+	</array>
+	<key>StringsTable</key>
+	<string>Root</string>
+</dict>
+</plist>

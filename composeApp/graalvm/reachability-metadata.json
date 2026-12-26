@@ -1,0 +1,442 @@
+{
+    "reflection": [
+        {
+            "type": "androidx.compose.ui.platform.GlobalSnapshotManager$Registration"
+        },
+        {
+            "type": "androidx.datastore.preferences.PreferencesProto$PreferenceMap",
+            "fields": [
+                {
+                    "name": "preferences_"
+                }
+            ]
+        },
+        {
+            "type": "androidx.datastore.preferences.PreferencesProto$Value",
+            "fields": [
+                {
+                    "name": "valueCase_"
+                },
+                {
+                    "name": "value_"
+                }
+            ]
+        },
+        {
+            "type": "app.cash.zipline.InterruptHandler",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "poll",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "app.cash.zipline.QuickJsException",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.String",
+                        "java.lang.String"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "app.cash.zipline.internal.bridge.CallChannel",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "call",
+                    "parameterTypes": [
+                        "java.lang.String"
+                    ]
+                },
+                {
+                    "name": "disconnect",
+                    "parameterTypes": [
+                        "java.lang.String"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.HKDFKeyDerivation$HKDFSHA384",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "javax.crypto.KDFParameters"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.HmacCore$HmacSHA384",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.CallbackReference$AttachOptions",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "daemon"
+                },
+                {
+                    "name": "detach"
+                },
+                {
+                    "name": "name"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.Union"
+        },
+        {
+            "type": "dev.nucleusframework.window.tao.event.TaoSyntheticKeyKt$SyntheticAwtKeyEventSource$1"
+        },
+        {
+            "type": "dev.nucleusframework.window.tao.event.TaoSyntheticMouseWheelEvent$source$1"
+        },
+        {
+            "type": "io.ktor.client.plugins.DefaultRequest"
+        },
+        {
+            "type": "io.ktor.client.plugins.HttpTimeoutConfig"
+        },
+        {
+            "type": "io.ktor.client.plugins.websocket.WebSockets"
+        },
+        {
+            "type": "io.ktor.server.application.PluginInstance"
+        },
+        {
+            "type": "io.ktor.server.plugins.MutableOriginConnectionPoint"
+        },
+        {
+            "type": "io.ktor.utils.io.ByteReadChannel"
+        },
+        {
+            "type": "java.lang.Boolean",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "booleanValue",
+                    "parameterTypes": []
+                },
+                {
+                    "name": "getBoolean",
+                    "parameterTypes": [
+                        "java.lang.String"
+                    ]
+                },
+                {
+                    "name": "valueOf",
+                    "parameterTypes": [
+                        "boolean"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Double",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "double"
+                    ]
+                },
+                {
+                    "name": "valueOf",
+                    "parameterTypes": [
+                        "double"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Integer",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int"
+                    ]
+                },
+                {
+                    "name": "valueOf",
+                    "parameterTypes": [
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Module",
+            "methods": [
+                {
+                    "name": "getDescriptor",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "java.lang.StackWalker",
+            "methods": [
+                {
+                    "name": "getInstance",
+                    "parameterTypes": [
+                        "java.lang.StackWalker$Option"
+                    ]
+                },
+                {
+                    "name": "walk",
+                    "parameterTypes": [
+                        "java.util.function.Function"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.StackWalker$StackFrame",
+            "methods": [
+                {
+                    "name": "getDeclaringClass",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "kotlin.Any"
+        },
+        {
+            "type": "kotlin.Boolean"
+        },
+        {
+            "type": "kotlin.Cloneable"
+        },
+        {
+            "type": "kotlin.Function0"
+        },
+        {
+            "type": "kotlin.Function2"
+        },
+        {
+            "type": "kotlin.Function3"
+        },
+        {
+            "type": "kotlin.Int"
+        },
+        {
+            "type": "kotlin.Long"
+        },
+        {
+            "type": "kotlin.String"
+        },
+        {
+            "type": "kotlin.Throwable"
+        },
+        {
+            "type": "kotlin.collections.List"
+        },
+        {
+            "type": "kotlin.collections.Map"
+        },
+        {
+            "type": "kotlinx.atomicfu.AtomicBoolean"
+        },
+        {
+            "type": "kotlinx.io.Source"
+        },
+        {
+            "type": "org.freedesktop.dbus.connections.impl.DBusConnection",
+            "methods": [
+                {
+                    "name": "addGenericSigHandler",
+                    "parameterTypes": [
+                        "org.freedesktop.dbus.matchrules.DBusMatchRule",
+                        "org.freedesktop.dbus.interfaces.DBusSigHandler"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.robolectric.Robolectric"
+        },
+        {
+            "type": "org.spotube.spotube.core.server.StreamProxy",
+            "methods": [
+                {
+                    "name": "respondWithUpstream",
+                    "parameterTypes": [
+                        "io.ktor.server.application.ApplicationCall",
+                        "io.ktor.client.statement.HttpResponse",
+                        "java.lang.String",
+                        "io.ktor.http.HttpMethod",
+                        "kotlin.coroutines.Continuation"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.spotube.spotube.core.server.StreamProxy$respondWithUpstream$5"
+        },
+        {
+            "type": "org.spotube.spotube.core.zipline.ZiplinePluginService$use$2",
+            "fields": [
+                {
+                    "name": "label"
+                }
+            ]
+        },
+        {
+            "type": "sun.net.www.protocol.http.Handler",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "sun.net.www.protocol.https.Handler",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "sun.security.rsa.RSASignature$SHA384withRSA",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "sun.text.resources.cldr.FormatData_en"
+        },
+        {
+            "type": "sun.text.resources.cldr.FormatData_en_US"
+        },
+        {
+            "type": "uniffi.compose_app.ForeignBytesStruct",
+            "fields": [
+                {
+                    "name": "data"
+                },
+                {
+                    "name": "len"
+                }
+            ]
+        },
+        {
+            "type": "uniffi.compose_app.ForeignBytesStruct$ByValue",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "uniffi.compose_app.IntegrityCheckingUniffiLib"
+        },
+        {
+            "type": "uniffi.compose_app.RustBufferStruct",
+            "fields": [
+                {
+                    "name": "capacity"
+                },
+                {
+                    "name": "data"
+                },
+                {
+                    "name": "len"
+                }
+            ]
+        },
+        {
+            "type": "uniffi.compose_app.RustBufferStruct$ByValue",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": []
+                }
+            ]
+        },
+        {
+            "type": "uniffi.compose_app.UniffiLib"
+        },
+        {
+            "type": "uniffi.compose_app.UniffiRustCallStatusStruct",
+            "fields": [
+                {
+                    "name": "code"
+                },
+                {
+                    "name": "errorBuf"
+                }
+            ]
+        },
+        {
+            "type": "uniffi.compose_app.UniffiRustCallStatusStruct$ByReference"
+        }
+    ],
+    "resources": [
+        {
+            "glob": "okhttp3/internal/publicsuffix/PublicSuffixDatabase.list"
+        }
+    ]
+}
