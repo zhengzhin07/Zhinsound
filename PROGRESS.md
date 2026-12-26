@@ -13,3 +13,5 @@ Tên hiện tại là MaxMusic và cấu hình hiển thị nằm trong dự án
 Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 404 và lần tạo qua tích hợp trước đó bị GitHub từ chối quyền. Chưa có remote được xác nhận cho dự án này. Đây là chặn push và runner macOS. Tiếp tục commit cục bộ. Repo GitHub ZhinMusic là một repo khác, không phải đích đã xác nhận cho mã MaxMusic.
 
 - 2. Trang chủ và nhập nhạc: Đã thêm kệ bài hát, chip tâm trạng, tải tệp và đọc metadata, ảnh bìa, biên độ dạng sóng. Ba clip nguyên bản từ Sound đã được mã hóa thành MP3, M4A và FLAC. ffprobe và giải mã cục bộ đều đạt. Chưa có ảnh iOS.
+
+- 3. Đang phát: Đã thêm bộ phát AVPlayer, hàng chờ thật, điều khiển nền và màn khóa, xử lý gián đoạn/ngắt tai nghe, màn Đang phát với sóng tua được, thu bìa lúc dừng và hẹn giờ phía bộ phát. Cú pháp Swift đã qua kiểm tra. Điều khiển hệ thống cần chạy trên thiết bị.
