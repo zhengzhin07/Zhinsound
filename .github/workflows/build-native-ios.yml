@@ -1,0 +1,53 @@
+name: Build MaxMusic SwiftUI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/night
+    paths:
+      - 'native/**'
+      - '.github/workflows/build-native-ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maxmusic-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-review:
+    runs-on: macos-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          if ! command -v xcodegen >/dev/null; then
+            brew install xcodegen
+          fi
+      - name: Core tests and source checks
+        run: bash native/Scripts/check.sh
+      - name: Build unsigned IPA
+        run: bash native/Scripts/ios_ci.sh package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MaxMusic-native-unsigned
+          path: native/.xcode-build/MaxMusic-native-unsigned.ipa
+          if-no-files-found: error
+          compression-level: 0
+      - name: Simulator tests and screenshots
+        run: bash native/Scripts/ios_ci.sh review
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: MaxMusic-Simulator-Review
+          path: |
+            native/.xcode-build/screenshots/
+            native/.xcode-build/*.xcresult
+          if-no-files-found: warn

@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 func musicTime(_ seconds: Double) -> String {
     guard seconds.isFinite, seconds >= 0 else { return "0:00" }
@@ -74,16 +75,44 @@ struct PlayingBars: View {
     @Environment(\.musicPalette) private var palette
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion || !isPlaying)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 12, paused: reduceMotion || StudioTestFlags.reduceEffects || !isPlaying)) { timeline in
             HStack(alignment: .center, spacing: 2) {
                 ForEach(0..<4) { index in
                     let time = timeline.date.timeIntervalSinceReferenceDate
-                    let scale = reduceMotion || !isPlaying ? 0.35 : (sin(time * 8 + Double(index) * 1.8) + 1) / 2
+                    let scale = reduceMotion || StudioTestFlags.reduceEffects || !isPlaying ? 0.35 : (sin(time * 8 + Double(index) * 1.8) + 1) / 2
                     Capsule().fill(palette.tint).frame(width: 2.7, height: 4 + CGFloat(scale) * 11)
                 }
             }
             .frame(height: 16)
         }
+        .accessibilityHidden(true)
+    }
+}
+
+struct PlayerWaveform: View {
+    @ObservedObject var timeline: PlaybackTimeline
+    let samples: [Float]
+    let duration: Double
+    let onSeek: (Double) -> Void
+
+    var body: some View {
+        WaveformScrubber(samples: samples, elapsed: timeline.elapsed, duration: duration, onSeek: onSeek)
+    }
+}
+
+struct MiniProgress: View {
+    @ObservedObject var timeline: PlaybackTimeline
+    let duration: Double
+    @Environment(\.musicPalette) private var palette
+
+    var body: some View {
+        GeometryReader { geometry in
+            let fraction = duration > 0 ? min(max(timeline.elapsed / duration, 0), 1) : 0
+            Capsule().fill(palette.tint).frame(width: geometry.size.width * fraction, height: 2)
+        }
+        .frame(height: 2)
+        .padding(.horizontal, 14)
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

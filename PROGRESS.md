@@ -8,7 +8,18 @@ Tên hiện tại là MaxMusic và cấu hình hiển thị nằm trong dự án
 | --- | --- |
 | Xác định phạm vi và nhánh | Hoàn tất |
 | 1. Hệ thống thiết kế | Xong mã, phân tích cú pháp và 4 test lõi đạt |
-| 2–11. Màn hình và kiểm tra hoàn thiện | Chưa bắt đầu |
+| 2. Trang chủ | Xong mã |
+| 3. Đang phát | Xong mã |
+| 4. Mini player và tab bar | Xong mã |
+| 5. Thư viện | Xong mã |
+| 6. Album, playlist, nghệ sĩ | Xong mã |
+| 7. Tìm kiếm | Xong mã |
+| 8. Lời toàn màn hình | Xong mã |
+| 9. Hàng chờ | Xong mã |
+| 10. Cài đặt giao diện | Xong mã |
+| 11. Chào lần đầu và icon | Xong mã |
+| Kiểm tra lõi trên Linux | 8/8 test Swift đạt |
+| GitHub Actions, iPhone SE, Pro Max và IPA | Workflow đã viết, chờ repo MaxMusic và runner macOS |
 
 Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 404 và lần tạo qua tích hợp trước đó bị GitHub từ chối quyền. Chưa có remote được xác nhận cho dự án này. Đây là chặn push và runner macOS. Tiếp tục commit cục bộ. Repo GitHub ZhinMusic là một repo khác, không phải đích đã xác nhận cho mã MaxMusic.
 
@@ -31,3 +42,5 @@ Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 
 - 10. Cài đặt giao diện: Đã nối cả sáu theme, màu theo ảnh bìa hoặc chọn thủ công, lưu cấu hình, hẹn giờ và giấy phép. Sắc nhấn được điều chỉnh để chữ đen trên nút luôn đủ tương phản. Cú pháp Swift đạt.
 
 - 11. Chào lần đầu và biểu tượng: Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng MaxMusic tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.
+
+- 12. Vòng hoàn thiện: Đã tách cập nhật timeline khỏi các danh sách, chuyển sao chép tệp ra khỏi luồng chính, sửa parser LRC với BOM và giá trị offset bất thường, thêm ảnh bìa tự vẽ vào ba tệp demo và soát chỗ truy cập trên Dynamic Type lớn. 8/8 test Swift lõi đạt. Các bước XcodeGen, test UI, ảnh iPhone SE/Pro Max và xuất IPA có trong workflow, hiện chưa chạy vì GitHub chưa xác nhận remote MaxMusic.

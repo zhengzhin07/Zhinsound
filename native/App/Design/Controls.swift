@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 
+@MainActor
 func selectionHaptic() {
     UISelectionFeedbackGenerator().selectionChanged()
 }
@@ -9,9 +10,9 @@ struct PressFeedback: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion && !StudioTestFlags.reduceEffects ? 0.96 : 1)
             .opacity(configuration.isPressed ? 0.77 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isPressed)
+            .animation((reduceMotion || StudioTestFlags.reduceEffects) ? nil : .easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }
 

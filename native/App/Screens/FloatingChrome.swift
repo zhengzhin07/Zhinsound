@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import MaxMusicCore
 
 enum StudioTab: String, CaseIterable, Identifiable {
@@ -108,14 +109,7 @@ struct MiniPlayer: View {
         .padding(.vertical, 6)
         .studioGlass(21)
         .overlay(alignment: .bottom) {
-            GeometryReader { geometry in
-                let fraction = player.duration > 0 ? min(max(player.elapsed / player.duration, 0), 1) : 0
-                Capsule().fill(palette.tint).frame(width: geometry.size.width * fraction, height: 2)
-            }
-            .frame(height: 2)
-            .padding(.horizontal, 14)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            MiniProgress(timeline: player.timeline, duration: player.duration)
         }
         .simultaneousGesture(DragGesture(minimumDistance: 18).onEnded { gesture in
             let x = gesture.translation.width

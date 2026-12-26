@@ -95,7 +95,7 @@ struct GlassSurface: ViewModifier {
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        if reduceTransparency {
+        if reduceTransparency || StudioTestFlags.reduceEffects {
             content
                 .background(palette.panel, in: shape)
                 .overlay(shape.strokeBorder(.white.opacity(0.18), lineWidth: 1))

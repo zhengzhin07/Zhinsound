@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 
+@MainActor
 enum ArtworkAccent {
     static func visible(_ hex: UInt32) -> UInt32 {
         var red = Double((hex >> 16) & 255) / 255

@@ -38,6 +38,7 @@ struct CollectionScreen: View {
             .padding(MusicLayout.inset)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle(headingKind)
         .toolbar {
             if playlist != nil {

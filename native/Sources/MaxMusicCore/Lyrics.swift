@@ -10,11 +10,14 @@ public struct Lyrics: Equatable, Sendable {
     public let lines: [LyricLine]
 
     public init(_ content: String) {
-        let rows = content.components(separatedBy: .newlines)
+        let input = content.first == "\u{FEFF}" ? String(content.dropFirst()) : content
+        let rows = input.components(separatedBy: .newlines)
         let offset = rows.compactMap { line -> Double? in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard trimmed.lowercased().hasPrefix("[offset:"), trimmed.hasSuffix("]") else { return nil }
-            return Double(trimmed.dropFirst(8).dropLast()).map { $0 / 1000 }
+            guard let milliseconds = Double(trimmed.dropFirst(8).dropLast()), milliseconds.isFinite
+            else { return nil }
+            return milliseconds / 1000
         }.last ?? 0
         var entries: [(Double, String)] = []
         for row in rows {
@@ -26,7 +29,9 @@ public struct Lyrics: Equatable, Sendable {
                 guard parts.count == 2, let minutes = Double(parts[0]),
                       let seconds = Double(parts[1].replacingOccurrences(of: ",", with: ".")),
                       minutes.isFinite, (0..<60).contains(seconds), minutes >= 0 else { break }
-                times.append(max(0, minutes * 60 + seconds + offset))
+                let time = minutes * 60 + seconds + offset
+                guard time.isFinite else { break }
+                times.append(max(0, time))
                 remaining = remaining[remaining.index(after: close)...]
             }
             let words = remaining.trimmingCharacters(in: .whitespaces)

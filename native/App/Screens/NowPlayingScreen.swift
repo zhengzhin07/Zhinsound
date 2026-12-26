@@ -22,7 +22,7 @@ struct NowPlayingScreen: View {
                     if let track = player.track {
                         artwork(track, width: artWidth)
                         trackInfo(track)
-                        WaveformScrubber(samples: track.waveform, elapsed: player.elapsed,
+                        PlayerWaveform(timeline: player.timeline, samples: track.waveform,
                                          duration: player.duration, onSeek: player.seek(to:))
                         transport
                         extraControls
@@ -65,9 +65,9 @@ struct NowPlayingScreen: View {
     private func artwork(_ track: Track, width: CGFloat) -> some View {
         let cover = MusicCover(title: track.title, image: library.artwork(for: track), radius: 26)
             .frame(maxWidth: width)
-            .scaleEffect(player.isPlaying || reduceMotion ? 1 : 0.91)
+            .scaleEffect(player.isPlaying || reduceMotion || StudioTestFlags.reduceEffects ? 1 : 0.91)
             .shadow(color: .black.opacity(0.42), radius: 22, y: 14)
-            .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.82), value: player.isPlaying)
+            .animation((reduceMotion || StudioTestFlags.reduceEffects) ? nil : .spring(response: 0.38, dampingFraction: 0.82), value: player.isPlaying)
         return Group {
             if let coverNamespace {
                 cover.matchedGeometryEffect(id: "now-cover", in: coverNamespace)

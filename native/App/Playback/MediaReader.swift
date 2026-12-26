@@ -32,15 +32,17 @@ enum MediaReader {
         return target
     }
 
-    static func inspect(_ url: URL, id: UUID, fallback: String, isDemo: Bool) async throws -> Track {
+    static func inspect(_ url: URL, id: UUID, fallback: String, isDemo: Bool,
+                        preferredTitle: String? = nil) async throws -> Track {
         let asset = AVURLAsset(url: url)
         let seconds = try await asset.load(.duration).seconds
         guard seconds.isFinite, seconds > 0, try await asset.load(.isPlayable)
         else { throw MusicFileError.couldNotRead }
         let tags = (try? await asset.load(.commonMetadata)) ?? []
-        let title = await text(for: .commonKeyTitle, in: tags) ?? fallback
-        let artist = await text(for: .commonKeyArtist, in: tags) ?? "Chưa rõ nghệ sĩ"
-        let album = await text(for: .commonKeyAlbumName, in: tags) ?? "Tệp đã nhập"
+        let taggedTitle = await text(for: .commonKeyTitle, in: tags)
+        let title = preferredTitle ?? taggedTitle ?? fallback
+        let artist = await text(for: .commonKeyArtist, in: tags) ?? (isDemo ? "MaxMusic Studio" : "Chưa rõ nghệ sĩ")
+        let album = await text(for: .commonKeyAlbumName, in: tags) ?? (isDemo ? "Quỹ đạo" : "Tệp đã nhập")
         var cover: String?
         if let item = tags.first(where: { $0.commonKey == .commonKeyArtwork }),
            let data = try? await item.load(.dataValue),

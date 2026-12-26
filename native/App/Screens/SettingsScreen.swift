@@ -98,12 +98,12 @@ struct SettingsScreen: View {
             }
             .buttonStyle(PressFeedback())
             .accessibilityIdentifier("settings-sleep")
-            NavigationLinkDestination()
+            LicenseButton()
         }
     }
 }
 
-private struct NavigationLinkDestination: View {
+private struct LicenseButton: View {
     @State private var showLicense = false
 
     var body: some View {

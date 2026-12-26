@@ -9,6 +9,10 @@ final class MusicLibrary: ObservableObject {
     @Published private(set) var isImporting = false
     @Published var errorText: String?
 
+    private static let demoNames = [
+        "neon-rain": "Mưa Neon", "first-light": "Vệt Bình Minh", "horizon": "Đường Chân Trời",
+    ]
+
     private let folder: URL
     private let manifest: URL
     private let artworkCache = NSCache<NSString, UIImage>()
@@ -16,7 +20,7 @@ final class MusicLibrary: ObservableObject {
     init() {
         let fm = FileManager.default
         let root: URL
-        if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
+        if StudioTestFlags.has("-uiTesting") {
             root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         } else {
             root = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory
@@ -126,10 +130,16 @@ final class MusicLibrary: ObservableObject {
             let id = UUID()
             var destination: URL?
             do {
-                let file = try MediaReader.copyAudio(url, to: folder, id: id)
+                let destinationFolder = folder
+                let file = try await Task.detached(priority: .userInitiated) {
+                    try MediaReader.copyAudio(url, to: destinationFolder, id: id)
+                }.value
                 destination = file
                 let title = url.deletingPathExtension().lastPathComponent
-                let track = try await MediaReader.inspect(file, id: id, fallback: title, isDemo: demo)
+                let track = try await MediaReader.inspect(
+                    file, id: id, fallback: title, isDemo: demo,
+                    preferredTitle: demo ? Self.demoNames[title] : nil
+                )
                 let cueFile = demo ? Bundle.main.url(forResource: url.deletingPathExtension().lastPathComponent, withExtension: "lrc") : nil
                 let sampleLyrics = cueFile.flatMap { try? MediaReader.readLyrics($0) }
                 if update({
@@ -148,8 +158,8 @@ final class MusicLibrary: ObservableObject {
                 failed.append("\(url.lastPathComponent): \(error.localizedDescription)")
             }
         }
-        if demo && count == urls.count {
-            update { $0.demoInstalled = true }
+        if demo && count > 0 {
+            update { $0.demoInstalled = $0.tracks.filter(\.isDemo).count >= Self.demoNames.count }
         }
         if !failed.isEmpty { errorText = failed.joined(separator: "\n") }
     }
@@ -162,7 +172,12 @@ final class MusicLibrary: ObservableObject {
             errorText = "Gói ứng dụng thiếu tệp nghe thử."
             return
         }
-        await importFiles(urls, demo: true)
+        let installed = Set(tracks.filter(\.isDemo).map(\.title))
+        let pending = urls.filter { url in
+            let name = url.deletingPathExtension().lastPathComponent
+            return Self.demoNames[name].map { !installed.contains($0) } ?? true
+        }
+        await importFiles(pending, demo: true)
     }
 
     @discardableResult

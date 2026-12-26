@@ -74,6 +74,7 @@ struct LibraryScreen: View {
             HStack(spacing: 7) {
                 ForEach(showCollections ? LibraryFilter.allCases : [.tracks, .favorites]) { item in
                     MusicChip(title: item.title, selected: filter == item) { filter = item }
+                        .accessibilityIdentifier("filter-\(item.rawValue)")
                 }
             }
         }
@@ -122,6 +123,7 @@ struct LibraryScreen: View {
                             CollectionRow(title: list.name, subtitle: "\(list.trackIDs.count) bài hát", symbol: "music.note.list")
                         }
                         .buttonStyle(PressFeedback())
+                        .accessibilityIdentifier("playlist-cell")
                     }
                 }
             }
@@ -149,6 +151,7 @@ struct LibraryScreen: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .buttonStyle(PressFeedback())
+                        .accessibilityIdentifier("album-cell")
                     }
                 }
             }
@@ -167,6 +170,7 @@ struct LibraryScreen: View {
                         CollectionRow(title: artist, subtitle: "\(groups[artist]?.count ?? 0) bài hát", symbol: "person.crop.circle")
                     }
                     .buttonStyle(PressFeedback())
+                    .accessibilityIdentifier("artist-cell")
                 }
             }
         }

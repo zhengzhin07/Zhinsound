@@ -8,7 +8,6 @@ struct LyricsScreen: View {
     @State private var fileError: String?
     @State private var attachedTrack: Track?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.musicPalette) private var palette
 
     var body: some View {
@@ -33,7 +32,7 @@ struct LyricsScreen: View {
                 .padding(.horizontal, MusicLayout.inset)
                 .multilineTextAlignment(.center)
                 if let lyrics = library.lyricDocument(for: track) {
-                    lyricScroll(lyrics)
+                    TimedLyricLines(lyrics: lyrics, timeline: player.timeline, seek: player.seek(to:))
                 } else {
                     EmptyMusicState(title: "Chưa có lời đồng bộ", detail: "Nhập tệp .lrc có mốc thời gian của bài hát.",
                                     symbol: "quote.bubble", actionTitle: "Nhập .lrc", action: chooseFile)
@@ -72,15 +71,24 @@ struct LyricsScreen: View {
         importer = attachedTrack != nil
     }
 
-    private func lyricScroll(_ lyrics: Lyrics) -> some View {
-        let active = lyrics.activeLine(at: player.elapsed)?.id
-        return ScrollViewReader { scroll in
+}
+
+private struct TimedLyricLines: View {
+    let lyrics: Lyrics
+    @ObservedObject var timeline: PlaybackTimeline
+    let seek: (Double) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.musicPalette) private var palette
+
+    var body: some View {
+        let active = lyrics.activeLine(at: timeline.elapsed)?.id
+        ScrollViewReader { scroll in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
                     ForEach(lyrics.lines) { line in
                         Button {
                             selectionHaptic()
-                            player.seek(to: line.time)
+                            seek(line.time)
                         } label: {
                             Text(line.text.isEmpty ? "♪" : line.text)
                                 .font(.title2.weight(line.id == active ? .bold : .semibold))
@@ -92,6 +100,7 @@ struct LyricsScreen: View {
                         .id(line.id)
                         .accessibilityAddTraits(line.id == active ? .isSelected : [])
                         .accessibilityHint("Tua tới \(musicTime(line.time))")
+                        .accessibilityIdentifier("lyrics-line-\(line.id)")
                     }
                 }
                 .frame(maxWidth: 590, alignment: .leading)
@@ -101,7 +110,7 @@ struct LyricsScreen: View {
             }
             .onChange(of: active, initial: true) { _, new in
                 guard let new else { return }
-                if reduceMotion { scroll.scrollTo(new, anchor: .center) }
+                if reduceMotion || StudioTestFlags.reduceEffects { scroll.scrollTo(new, anchor: .center) }
                 else { withAnimation(.easeInOut(duration: 0.28)) { scroll.scrollTo(new, anchor: .center) } }
             }
         }

@@ -10,10 +10,16 @@ enum SleepChoice: Equatable {
 }
 
 @MainActor
+final class PlaybackTimeline: ObservableObject {
+    @Published fileprivate(set) var elapsed = 0.0
+}
+
+@MainActor
 final class PlaybackEngine: ObservableObject {
     @Published private(set) var queue = MusicQueue()
     @Published private(set) var track: Track?
-    @Published private(set) var elapsed = 0.0
+    let timeline = PlaybackTimeline()
+    var elapsed: Double { timeline.elapsed }
     @Published private(set) var isPlaying = false
     @Published private(set) var sleepChoice: SleepChoice?
     @Published private(set) var sleepDeadline: Date?
@@ -39,7 +45,9 @@ final class PlaybackEngine: ObservableObject {
             guard time.seconds.isFinite else { return }
             Task { @MainActor [weak self] in
                 guard let self, self.track != nil else { return }
-                self.elapsed = max(0, time.seconds)
+                let current = self.player.currentTime().seconds
+                guard current.isFinite, abs(current - time.seconds) < 0.45 else { return }
+                self.timeline.elapsed = max(0, current)
             }
         }
     }
@@ -95,7 +103,7 @@ final class PlaybackEngine: ObservableObject {
     func seek(to time: Double) {
         guard track != nil, time.isFinite else { return }
         let position = min(max(0, time), duration)
-        elapsed = position
+        timeline.elapsed = position
         player.seek(to: CMTime(seconds: position, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
         publishNowPlaying()
     }
@@ -144,7 +152,7 @@ final class PlaybackEngine: ObservableObject {
             pause(restoreOtherAudio: true)
             player.replaceCurrentItem(with: nil)
             track = nil
-            elapsed = 0
+            timeline.elapsed = 0
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         }
         syncRemoteAvailability()
@@ -176,7 +184,7 @@ final class PlaybackEngine: ObservableObject {
         itemStatus = nil
         let item = AVPlayerItem(url: library.mediaURL(for: chosen))
         track = chosen
-        elapsed = 0
+        timeline.elapsed = 0
         player.replaceCurrentItem(with: item)
         itemEnd = NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime, object: item)
             .receive(on: DispatchQueue.main)
@@ -204,7 +212,7 @@ final class PlaybackEngine: ObservableObject {
     private func finished() {
         if sleepChoice == .endOfTrack {
             pause(restoreOtherAudio: true)
-            elapsed = duration
+            timeline.elapsed = duration
             scheduleSleep(nil)
             publishNowPlaying()
         } else if let id = queue.next(), let next = library.track(id: id) {
@@ -215,7 +223,7 @@ final class PlaybackEngine: ObservableObject {
                 load(next)
             }
         } else {
-            elapsed = duration
+            timeline.elapsed = duration
             pause(restoreOtherAudio: true)
         }
     }

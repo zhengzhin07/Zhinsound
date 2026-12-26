@@ -1,5 +1,17 @@
 import SwiftUI
 
+enum StudioTestFlags {
+    static var reduceEffects: Bool { has("-uiReduceEffects") }
+    static var largeType: Bool { has("-uiLargeType") }
+    static func has(_ flag: String) -> Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains(flag)
+        #else
+        false
+        #endif
+    }
+}
+
 enum AppIdentity {
     static var title: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "MaxMusic"
@@ -13,6 +25,11 @@ struct MaxMusicApp: App {
     @StateObject private var player: PlaybackEngine
 
     init() {
+        if StudioTestFlags.has("-uiTesting") {
+            for key in ["music.theme", "music.autoAccent", "music.manualAccent", "music.onboardingDone"] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
         let library = MusicLibrary()
         _library = StateObject(wrappedValue: library)
         _player = StateObject(wrappedValue: PlaybackEngine(library: library))
@@ -20,8 +37,14 @@ struct MaxMusicApp: App {
 
     var body: some Scene {
         WindowGroup {
-            StudioRoot(library: library, player: player)
-                .preferredColorScheme(.dark)
+            if StudioTestFlags.largeType {
+                StudioRoot(library: library, player: player)
+                    .preferredColorScheme(.dark)
+                    .dynamicTypeSize(.accessibility2)
+            } else {
+                StudioRoot(library: library, player: player)
+                    .preferredColorScheme(.dark)
+            }
         }
     }
 }

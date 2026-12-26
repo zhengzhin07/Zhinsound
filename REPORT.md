@@ -51,3 +51,30 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 ## 11. Chào lần đầu và biểu tượng
 
 Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng MaxMusic tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.
+
+## 12. Vòng hoàn thiện
+
+Đã tách cập nhật timeline khỏi các danh sách, chuyển sao chép tệp ra khỏi luồng chính, sửa parser LRC với BOM và giá trị offset bất thường, thêm ảnh bìa tự vẽ vào ba tệp demo và soát chỗ truy cập trên Dynamic Type lớn. 8/8 test Swift lõi đạt. Các bước XcodeGen, test UI, ảnh iPhone SE/Pro Max và xuất IPA có trong workflow, hiện chưa chạy vì GitHub chưa xác nhận remote MaxMusic.
+
+### Kết quả đã kiểm tra
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Lõi Swift 6.2.3 | 8 test đạt, gồm hàng chờ, trộn/lặp, LRC, lưu thư viện và tìm kiếm tiếng Việt |
+| Mã giao diện | Đã phân tích cú pháp Swift, kiểm tra cấu hình dự án và shell |
+| Dữ liệu mẫu | MP3 18,024 giây, M4A và FLAC 18 giây. Cả ba giải mã được và có ảnh bìa được nhúng |
+| Accessibility | Đã viết nhánh giao diện cho giảm chuyển động, giảm độ trong suốt và test chữ lớn. Chưa có kết quả từ simulator |
+| Xcode, ảnh chụp và IPA | Chưa chạy. Môi trường này chạy Linux. Repo `zhengzhin07/maxmusic-ios` trả 404 |
+
+### Ảnh và IPA
+
+Workflow **Build MaxMusic SwiftUI** đặt ở `.github/workflows/build-native-ios.yml`.
+Nó có logic chọn iPhone SE và Pro Max, chụp các màn ở sáu theme và lưu vào
+artifact **MaxMusic-Simulator-Review**. Chưa có ảnh simulator để đính kèm.
+File IPA chưa ký sẽ xuất hiện ở artifact **MaxMusic-native-unsigned** sau khi
+runner macOS build. Cách ký và cấu hình nằm trong `native/README.md`.
+
+Bản native là mục tiêu SwiftUI phát tệp cục bộ trong cùng dự án MaxMusic. Các
+plugin phát trực tuyến của bản Compose có entrypoint riêng. Audio nền, điều
+khiển khóa màn hình, nhập từ iCloud, màu theo ảnh bìa, bố cục thực tế và tốc
+độ cuộn cần xác thực trên iOS.

@@ -16,6 +16,7 @@ struct StudioRoot: View {
     @State private var trackAccent: UInt32?
     @AppStorage("music.onboardingDone") private var onboardingDone = false
     @State private var showWelcome = false
+    @State private var didEvaluateWelcome = false
     @State private var importAfterWelcome = false
     @State private var tab: StudioTab = .home
     @State private var isPlayerOpen = false
@@ -38,7 +39,7 @@ struct StudioRoot: View {
                 NowPlayingScreen(library: library, player: player, close: closePlayer,
                                  onLyrics: { showLyrics = true }, onQueue: { sheet = .queue },
                                  onSleep: { sheet = .sleep }, coverNamespace: covers)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .transition((reduceMotion || StudioTestFlags.reduceEffects) ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
             }
         }
@@ -86,9 +87,10 @@ struct StudioRoot: View {
             Text(library.errorText ?? player.errorText ?? "")
         }
         .onAppear {
-            let args = ProcessInfo.processInfo.arguments
-            if args.contains("-uiForceOnboarding") ||
-                (!onboardingDone && !args.contains("-uiSkipOnboarding")) {
+            guard !didEvaluateWelcome else { return }
+            didEvaluateWelcome = true
+            if StudioTestFlags.has("-uiForceOnboarding") ||
+                (!onboardingDone && !StudioTestFlags.has("-uiSkipOnboarding")) {
                 showWelcome = true
             }
         }
@@ -167,13 +169,13 @@ struct StudioRoot: View {
     private func play(_ track: Track, _ tracks: [Track]) { player.play(track, from: tracks) }
 
     private func openPlayer() {
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {
+        withAnimation((reduceMotion || StudioTestFlags.reduceEffects) ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {
             isPlayerOpen = true
         }
     }
 
     private func closePlayer() {
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {
+        withAnimation((reduceMotion || StudioTestFlags.reduceEffects) ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {
             isPlayerOpen = false
         }
     }
