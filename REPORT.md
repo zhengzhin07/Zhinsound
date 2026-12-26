@@ -43,3 +43,7 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 ## 9. Hàng chờ và hẹn giờ
 
 Đã nối sheet hàng chờ có phát mục, kéo đổi thứ tự, vuốt xóa, và menu hẹn giờ 5–60 phút, hết bài hoặc tắt. Hàng chờ đã có test lõi. Cú pháp Swift đạt.
+
+## 10. Cài đặt giao diện
+
+Đã nối cả sáu theme, màu theo ảnh bìa hoặc chọn thủ công, lưu cấu hình, hẹn giờ và giấy phép. Sắc nhấn được điều chỉnh để chữ đen trên nút luôn đủ tương phản. Cú pháp Swift đạt.

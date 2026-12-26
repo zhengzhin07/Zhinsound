@@ -11,6 +11,9 @@ struct StudioRoot: View {
     @ObservedObject var library: MusicLibrary
     @ObservedObject var player: PlaybackEngine
     @AppStorage("music.theme") private var theme = MusicTheme.liquid
+    @AppStorage("music.autoAccent") private var autoAccent = true
+    @AppStorage("music.manualAccent") private var manualAccent = -1
+    @State private var trackAccent: UInt32?
     @State private var tab: StudioTab = .home
     @State private var isPlayerOpen = false
     @State private var importer = false
@@ -36,8 +39,8 @@ struct StudioRoot: View {
                     .zIndex(1)
             }
         }
-        .environment(\.musicPalette, theme.palette)
-        .tint(theme.palette.tint)
+        .environment(\.musicPalette, effectivePalette)
+        .tint(effectivePalette.tint)
         .fileImporter(isPresented: $importer, allowedContentTypes: MediaReader.allowedTypes,
                       allowsMultipleSelection: true) { result in
             switch result {
@@ -52,12 +55,12 @@ struct StudioRoot: View {
                 case .sleep: SleepScreen(player: player)
                 }
             }
-            .environment(\.musicPalette, theme.palette)
+            .environment(\.musicPalette, effectivePalette)
             .preferredColorScheme(.dark)
         }
         .fullScreenCover(isPresented: $showLyrics) {
             LyricsScreen(library: library, player: player)
-                .environment(\.musicPalette, theme.palette)
+                .environment(\.musicPalette, effectivePalette)
                 .preferredColorScheme(.dark)
         }
         .alert("MaxMusic", isPresented: errorPresented) {
@@ -65,9 +68,21 @@ struct StudioRoot: View {
         } message: {
             Text(library.errorText ?? player.errorText ?? "")
         }
+        .onChange(of: player.track?.id, initial: true) { _, _ in
+            trackAccent = player.track.flatMap(library.artwork(for:)).flatMap(ArtworkAccent.extract(from:))
+        }
         .onChange(of: scene) { _, phase in
             if phase == .active { player.refreshSleep() }
         }
+    }
+
+    private var effectivePalette: MusicPalette {
+        var palette = theme.palette
+        if autoAccent, let trackAccent { palette.accent = trackAccent }
+        else if !autoAccent && (0...0xFFFFFF).contains(manualAccent) {
+            palette.accent = ArtworkAccent.visible(UInt32(manualAccent))
+        }
+        return palette
     }
 
     private var screen: some View {
@@ -82,6 +97,9 @@ struct StudioRoot: View {
                 }
             } else if tab == .search {
                 SearchScreen(library: library, player: player)
+            } else if tab == .settings {
+                SettingsScreen(theme: $theme, autoAccent: $autoAccent, manualAccent: $manualAccent,
+                               sleep: { sheet = .sleep })
             } else {
                 HomeScreen(library: library, play: play, onImport: openImporter)
             }
@@ -94,7 +112,7 @@ struct StudioRoot: View {
                 MiniPlayer(track: track, player: player, artwork: library.artwork(for: track),
                            coverNamespace: covers, onOpen: openPlayer)
             }
-            FloatingTabBar(tabs: [.home, .library, .search], selection: $tab)
+            FloatingTabBar(tabs: StudioTab.allCases, selection: $tab)
         }
         .frame(maxWidth: 550)
         .padding(.horizontal, 16)

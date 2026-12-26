@@ -75,9 +75,11 @@ struct StudioBackdrop: View {
     var body: some View {
         ZStack {
             palette.background
-            RadialGradient(colors: [artworkAccent.map { Color.hex($0).opacity(0.28) } ?? palette.glow,
+            if palette.base != 0 {
+                RadialGradient(colors: [artworkAccent.map { Color.hex($0).opacity(0.28) } ?? palette.glow,
                                     palette.background.opacity(0)],
                            center: .topTrailing, startRadius: 12, endRadius: 480)
+            }
             LinearGradient(colors: [.clear, palette.background],
                            startPoint: .center, endPoint: .bottom)
         }
