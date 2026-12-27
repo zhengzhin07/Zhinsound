@@ -1,5 +1,11 @@
 # Tiến độ Zhinmusic iOS
 
+### 17. Đã xuất và kiểm tra IPA 16
+
+Bản Release arm64 dùng commit [8fb1357](https://github.com/zhengzhin07/Zhinsound/commit/8fb1357085f8c8383e70985173b26ad043e3dfdd). Tải [IPA chưa ký trong ZIP](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339/artifacts/17996713573) và [mã nguồn tương ứng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339/artifacts/17997635882). Giải nén ZIP rồi ký tệp .ipa bằng LCSign với profile phù hợp. Giữ Bundle ID và cấu hình ký lần trước để cập nhật. Mặc định là `app.zhinsound.player`, iOS 15 trở lên.
+
+Đã đối chiếu mã băm hai gói, toàn bộ 1.174 tệp nguồn, tệp thực thi arm64, khai báo audio nền, MobileVLCKit, bản quyền, 2 plugin và 22 mô-đun. Tệp IPA tải lại qua máy chủ cá nhân dài 50.534.510 byte. SHA-256 `583616189ae3612da58ace888e866b52c13bc00b5d6dc68f69863632bb9886a0`. Hai lượt mô phỏng chưa lấy được máy Mac. Đã gửi lại tác vụ mô phỏng riêng. Cần iPhone thật để xác nhận ký cài, độ nét từng bìa, phát nhạc, thao tác chạm tua và điều khiển trên màn khóa.
+
 ### 16. Kiểm tra bố cục và thao tác bản 16
 
 Đã qua 178 kiểm thử JVM trọng tâm với dữ liệu từ bảng xếp hạng lấy ngày 27/12/2026. Trong 100 mục có 66 tên vượt bộ lọc. Kiểm thử xác nhận hành động phát và thêm vào hàng chờ riêng biệt, chạm dòng đang hát và dòng kế đưa đúng mốc tới hàm tua và gọi phản hồi. Bốn lần chạy thử ngoại tuyến xác nhận cài mới, đổi danh mục, gỡ một plugin và mở lại. Các lượt thử dùng bản sao Linux bỏ cấu hình build Android. Chưa xác minh nhạc, độ rung thực tế hoặc ảnh do từng nhà cung cấp trả về trên iPhone.
