@@ -148,3 +148,9 @@ Spotube và toàn văn AGPL.
 SHA-256 trước khi hỏi quyền cài. Tích hợp này cần máy chủ Jellyfin HTTPS
 và tài khoản đã được cấp. Plugin Spotify quan sát được chỉ trả về danh
 mục. Đăng nhập ở đó không cấp luồng Spotify cho player này.
+
+- [SwiftUI cục bộ #52052385890](https://github.com/zhengzhin07/Zhinsound/actions/runs/52052385890)
+  đóng gói thành công và qua bài test trên hai nhóm simulator iPhone.
+- [Bản tích hợp nguồn nhạc #52053302106](https://github.com/zhengzhin07/Zhinsound/actions/runs/52053302106)
+  build từ `435fa07`. IPA và mã nguồn tương ứng được xuất cùng artifact
+  `Zhinsound-SwiftUI-provider-unsigned` khi bước đóng gói hoàn tất.
