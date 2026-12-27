@@ -8,6 +8,8 @@ on:
       - 'native/App/**'
       - 'native/project-online.yml'
       - 'native/Scripts/online_review.sh'
+      - 'native/Scripts/jellyfin_fixture.py'
+      - 'native/Scripts/start_jellyfin_fixture.sh'
       - 'native/OnlineUITests/**'
       - 'composeApp/build.gradle.kts'
       - 'composeApp/src/iosMain/kotlin/org/spotube/spotube/Zhinsound*.kt'

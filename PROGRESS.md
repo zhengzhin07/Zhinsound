@@ -107,3 +107,8 @@ Lượt #52069825369 đang chạy kiểm thử simulator cho runtime đã tách.
 trong cùng lượt bị GitHub hủy vì không cấp runner và không thể chạy lại
 khi job simulator còn hoạt động. Đã tách workflow đóng gói và simulator
 để có thể chạy lại độc lập. Mã ứng dụng của hai lượt trùng nhau.
+
+Đã thêm bài kiểm thử Jellyfin toàn luồng. Máy chủ HTTPS test trên loopback
+đã qua kiểm tra chứng chỉ, đăng nhập, tìm bài, HTTP byte range với tệp MP3
+mẫu của dự án và đăng xuất. XCTest sẽ chạy các bước này qua plugin Jellyfin
+và xác nhận tiến trình phát tăng trong màn Đang phát.
