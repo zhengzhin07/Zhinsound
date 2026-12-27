@@ -13,6 +13,10 @@ mkdir -p "$build"
 fixture="$(mktemp -d "$build/jellyfin.XXXXXXXX")"
 cleanup() {
     if [[ -f "$fixture/pid" ]]; then kill "$(cat "$fixture/pid")" 2>/dev/null || true; fi
+    if [[ -f "$fixture/requests.log" ]]; then
+        mkdir -p "$build/screenshots"
+        cp "$fixture/requests.log" "$build/screenshots/jellyfin-requests.log"
+    fi
     rm -rf -- "$fixture"
     xcrun simctl shutdown "$device" || true
 }
@@ -32,9 +36,8 @@ if [[ -d "$result" ]]; then
     xcrun xcresulttool export attachments --path "$result" --output-path "$build/screenshots" || true
     xcrun xcresulttool get test-results summary --path "$result" > "$build/screenshots/test-summary.json" || true
 fi
-mkdir -p "$build/screenshots"
-cp "$fixture/requests.log" "$build/screenshots/jellyfin-requests.log"
 if ((status != 0)); then
+    mkdir -p "$build/screenshots"
     report_dirs=("$HOME/Library/Logs/DiagnosticReports"
                  "$HOME/Library/Developer/CoreSimulator/Devices/$device/data/Library/Logs/CrashReporter")
     for reports in "${report_dirs[@]}"; do
