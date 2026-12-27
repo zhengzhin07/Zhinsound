@@ -128,3 +128,8 @@ Zhinsound thoát khi XCTest nhập địa chỉ máy chủ. File IPS cho thấy 
 `androidx.compose.ui.uikit.PlistSanityCheck`. Đã bổ sung cấu hình
 `CADisableMinimumFrameDurationOnPhone` ở plist của app và thêm bước kiểm tra
 khóa này trong IPA. Tăng số build lên 6 để phân biệt bản sửa.
+
+Build 6 `9fc4cd0` qua 1/1 XCTest toàn luồng trên iPhone SE iOS 26.5.
+Máy chủ mẫu xác nhận đăng nhập 200, luồng MP3 206 và đăng xuất 204.
+Đã kiểm tra ảnh màn Đang phát có tiến trình 0:02. Ảnh và log nằm trong
+artifact #17966908417. Job IPA #52082482521 vẫn đang đóng gói.

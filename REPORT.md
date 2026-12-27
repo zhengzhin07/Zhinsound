@@ -1,10 +1,15 @@
 # Báo cáo Zhinsound iOS
 
-## Build 6 đang kiểm thử
+## Build 6 đã qua kiểm thử Jellyfin
 
-[Đóng gói IPA build 6](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482521)
-và [kiểm thử Jellyfin](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482507)
-đang dùng commit `9fc4cd0`, đã sửa khóa Info.plist của form đăng nhập.
+Commit `9fc4cd0` đã qua XCTest trên iPhone SE, iOS 26.5. Test cài plugin,
+đăng nhập, tìm bài, phát MP3 mẫu với thời gian phát tăng và đăng xuất.
+Máy chủ Jellyfin mô phỏng trả HTTP 200 khi đăng nhập, HTTP 206 cho luồng
+MP3 và HTTP 204 lúc đăng xuất. [Ảnh, nhật ký và kết quả XCTest](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482507/artifacts/17966908417).
+
+[Lượt đóng gói IPA build 6](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482521)
+đang dùng đúng commit đã kiểm thử. Kiểm thử không dùng tài khoản hay
+thư viện Jellyfin thật.
 
 ## Bản 5 dùng để đối chiếu lỗi
 
