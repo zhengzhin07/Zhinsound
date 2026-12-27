@@ -1,5 +1,9 @@
 # Báo cáo Zhinmusic iOS
 
+### 13. Bản 15 đã xuất tệp IPA
+
+Đã build ở `1797264` trên nhánh `build/night`. [IPA chưa ký](https://github.com/zhengzhin07/Zhinsound/actions/runs/52138999863/artifacts/17991896173) nằm trong ZIP. [Mã nguồn tương ứng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52138999863/artifacts/17990579831). Dùng LCSign với profile phù hợp. Bundle mặc định `app.zhinsound.player`, arm64, iOS 15 trở lên. SHA-256 của IPA `be65ae3bd48579d597b1f9e15257442cd51bed5c4b5696ea0340d239fc291bc4`, 50.303.336 byte. Đã kiểm tra toàn bộ bản tải về, có hai plugin và 22 mô-đun trùng mã băm. 169 kiểm thử JVM và 4 lần khởi động kiểm tra đạt trên bản sao Linux. Dữ liệu cài mới lấy vùng iOS, khi thiếu mã vùng thì dùng Việt Nam. Lựa chọn đã lưu được giữ nguyên. Từng dịch vụ quyết định danh mục và quyền phát. Cần kiểm tra thêm trên iPhone thật.
+
 ### 12. Dữ liệu thật khi mở ứng dụng và bản 15
 
 Ảnh [bản 14](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986573836) cho thấy có danh mục ở lần mở đầu trên iPhone SE 3 và 17 Pro Max, iOS 26.5. Tác vụ mô phỏng không đạt vì thiếu tệp xác nhận lần đầu của Pro Max. Máy nhỏ báo sai vùng mặc định, cả hai máy có thể báo thiếu kiểu tìm kiếm khi vào thẳng Tìm kiếm. Bản 15 lấy vùng từ iOS, bỏ giá trị en-US cố định trong giao diện plugin, theo dõi lại nhà cung cấp và đợi tín hiệu sẵn sàng lúc chụp. Giữ lựa chọn vùng đã lưu. Chưa xác nhận phát nhạc trên thiết bị thật.
