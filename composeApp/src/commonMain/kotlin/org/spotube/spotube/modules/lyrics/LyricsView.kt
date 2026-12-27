@@ -171,6 +171,8 @@ fun LyricsView(
     val hasSynced = remember(lines) { lines.any { it is LyricsViewLine.Timed } }
     val time = rememberLyricsTime(clock, enabled = hasSynced)
     val listState = rememberLazyListState()
+    val design = org.spotube.spotube.core.ui.component.LocalZhin.current
+    val motion = design?.reduceMotion != true
     val textColor = MillenniumTheme.colors.text
     val density = LocalDensity.current
 
@@ -207,19 +209,19 @@ fun LyricsView(
     }
 
     BoxWithConstraints(modifier) {
-        val styles = remember(maxWidth, settings.sizePercent, textColor, density) {
-            val base = (maxWidth * 0.07f).coerceIn(30.dp, 56.dp) * (settings.sizePercent / 100f)
+        val styles = remember(maxWidth, settings.sizePercent, textColor, density, design) {
+            val base = (maxWidth * 0.07f).coerceIn(if (design != null) 24.dp else 30.dp, 56.dp) * (settings.sizePercent / 100f)
             val fontSize = with(density) { base.toSp() }
             lyricsTextStyles(fontSize, textColor, with(density) { base.toPx() }, base)
         }
         val fadeEdge = maxHeight * 0.14f
         val topPadding = if (hasSynced) maxHeight * 0.3f else fadeEdge
         val bottomPadding = if (hasSynced) maxHeight * 0.6f else maxOf(48.dp, fadeEdge)
-        val effects = remember(settings) {
+        val effects = remember(settings, motion) {
             LyricsEffects(
                 glow = settings.glow,
-                letters = settings.letterEmphasis,
-                springs = settings.springAnimations,
+                letters = settings.letterEmphasis && motion,
+                springs = settings.springAnimations && motion,
                 backgroundVocals = settings.showBackgroundVocals,
                 centered = settings.centerAligned
             )
@@ -227,7 +229,7 @@ fun LyricsView(
 
         LaunchedEffect(focusIndex, autoScroll, lines) {
             if (!hasSynced || !autoScroll || focusIndex !in lines.indices) return@LaunchedEffect
-            listState.animateScrollToItem(focusIndex)
+            if (motion) listState.animateScrollToItem(focusIndex) else listState.scrollToItem(focusIndex)
         }
 
         val focusStart = (lines.getOrNull(focusIndex) as? LyricsViewLine.Timed)?.start

@@ -82,6 +82,7 @@ internal fun ZhinAction(
     active: Boolean? = null,
     enabled: Boolean = true,
     tint: Color = AppTheme.colors.onSurface,
+    iconSize: Dp = 23.dp,
     onClick: () -> Unit
 ) {
     val design = LocalZhin.current
@@ -95,7 +96,7 @@ internal fun ZhinAction(
         contentAlignment = Alignment.Center
     ) {
         AppIcon(icon, contentDescription = label, tint = if (enabled) tint else tint.copy(alpha = 0.4f),
-            modifier = Modifier.size(23.dp))
+            modifier = Modifier.size(iconSize))
     }
 }
 

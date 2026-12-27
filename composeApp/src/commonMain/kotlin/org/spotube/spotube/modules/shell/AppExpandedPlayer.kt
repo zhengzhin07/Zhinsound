@@ -453,7 +453,18 @@ fun AppExpandedPlayer(
         val art = AppComponents.slot(PlayersSlots.ExpandedPlayerArtwork)[AppState.Default]
         val info = AppComponents.slot(PlayersSlots.ExpandedPlayerInfo)[AppState.Default]
         val transport = AppComponents.slot(PlayersSlots.ExpandedPlayerTransport)[AppState.Default]
-        Column(
+        if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+            ZhinPlayer(
+                state = playerUiState, guest = isJamGuest, position = seekProgress,
+                onSeek = { seekProgress = it; isSeeking = true },
+                onSeekEnd = { isSeeking = false; onSeekFinished() },
+                onVolume = { volume -> scope.launch { audioPlayer.setVolume(volume) } },
+                close = onCollapse, menu = playerOptionsViewModel::showMoreOptionsSheet,
+                artist = { id -> navigationCommands.navigateTo(Routes.Artist(id)); onCollapse() },
+                shuffle = ::onShuffleToggle, previous = ::onSkipPrevious, play = ::onPlayPause,
+                next = ::onSkipNext, repeat = ::onLoopToggle, lyrics = onExpandLyrics, queue = onQueue
+            )
+        } else Column(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)

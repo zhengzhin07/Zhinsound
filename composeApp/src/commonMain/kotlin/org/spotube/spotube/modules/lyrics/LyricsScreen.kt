@@ -121,7 +121,8 @@ fun LyricsScreen(
             )
     ) {
         val isWide = maxWidth >= 840.dp
-        if (uiState.settings.dynamicBackground) {
+        if (uiState.settings.dynamicBackground &&
+            org.spotube.spotube.core.ui.component.LocalZhin.current?.reduceTransparency != true) {
             CoverBackground(uiState.coverUrl, colors.background, Modifier.matchParentSize())
         }
 
@@ -328,8 +329,8 @@ private fun ColumnScope.CenteredMessage(content: @Composable () -> Unit) {
 @Composable
 private fun CoverBackground(url: String, base: Color, modifier: Modifier = Modifier) {
     if (url.isBlank()) return
-    val turn = rememberInfiniteTransition()
-    val angle by turn.animateFloat(
+    val motion = org.spotube.spotube.core.ui.component.LocalZhin.current?.reduceMotion != true
+    val angle = if (!motion) null else rememberInfiniteTransition().animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(90_000, easing = LinearEasing), RepeatMode.Restart)
@@ -344,7 +345,7 @@ private fun CoverBackground(url: String, base: Color, modifier: Modifier = Modif
                 .graphicsLayer {
                     scaleX = 2.4f
                     scaleY = 2.4f
-                    rotationZ = angle
+                    rotationZ = angle?.value ?: 0f
                     val radius = 72.dp.toPx()
                     renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
                 }

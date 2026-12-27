@@ -1,5 +1,9 @@
 # Báo cáo Zhinmusic iOS
 
+### 3. Đang phát và Lời bài hát
+
+Dùng ảnh bìa tràn màn hình và lớp tối dưới chữ. Điều khiển dùng lại hàm phát, tua, âm lượng, chọn thiết bị, lời, hàng chờ, đổi nguồn và tải của Spotube. Lời giữ đồng bộ, tôn trọng Giảm chuyển động và Giảm độ trong suốt. Chưa có nguồn video trong giao diện trình phát iOS gốc. Chờ kiểm tra trên macOS.
+
 ### 2. Thanh điều hướng và trình phát nhỏ
 
 Ba tab trên iPhone, avatar mở Cài đặt, thu gọn theo cuộn và mở trình phát bằng thao tác vuốt. Tiến độ và điều khiển lấy từ hàng chờ gốc. Ẩn thanh phát khi chưa chọn bài. Đang chờ máy macOS để kiểm tra.
