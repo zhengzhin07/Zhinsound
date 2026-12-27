@@ -24,6 +24,7 @@ enum class PlatformType {
 interface Platform {
     val name: String
     val type: PlatformType
+    val localeIdentifier: String? get() = null
 }
 
 expect fun getPlatform(): Platform

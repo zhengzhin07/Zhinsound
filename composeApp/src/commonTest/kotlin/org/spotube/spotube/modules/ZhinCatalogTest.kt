@@ -8,6 +8,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.spotube.spotube.modules.plugin.*
+import org.spotube.spotube.modules.settings.CountryCode
+import org.spotube.spotube.modules.settings.iosDefaultCountry
 
 class ZhinCatalogTest {
     private val primary = NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN.copy(
@@ -17,6 +19,14 @@ class ZhinCatalogTest {
         plugins = BUILT_IN_PLUGINS + primary + secondary,
         selectedPlugins = mapOf(PluginAbility.AUDIO to NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN,
             PluginAbility.LYRICS to LRCLIB_BUILT_IN_PLUGIN))
+
+    @Test fun deviceRegionSuppliesInitialCountry() {
+        assertEquals(CountryCode.VN, iosDefaultCountry("vi_VN"))
+        assertEquals(CountryCode.VN, iosDefaultCountry("vi"))
+        assertEquals(CountryCode.US, iosDefaultCountry("en-US@calendar=gregorian"))
+        assertEquals(CountryCode.TW, iosDefaultCountry("zh-Hant-TW"))
+        assertEquals(CountryCode.BD, iosDefaultCountry("bn_BD"))
+    }
 
     @Test fun onlyOneDefault() {
         assertEquals(listOf(ZhinCatalog.YouTubeMusic), ZhinCatalog.entries.filter { it.shouldSelect(initial) })

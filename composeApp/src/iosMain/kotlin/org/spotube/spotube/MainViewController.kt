@@ -57,9 +57,7 @@ fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(con
     ) {
         InitNewPipe {
             App(reviewScene = appearance.review)
-            if (appearance.review == "first" || appearance.review == "home") {
-                VerifyCatalogServices(appearance.review.orEmpty())
-            }
+            appearance.review?.let { VerifyCatalogServices(it) }
         }
     }
 }
@@ -103,7 +101,7 @@ private fun VerifyCatalogServices(scene: String) {
     val manager = koinInject<PluginManager>()
     LaunchedEffect(scene) {
         val result = runCatching {
-            withTimeout(20_000) {
+            withTimeout(60_000) {
                 val data = manager.state.filterIsInstance<PluginManagerStates.Data>().first()
                 val primary = checkNotNull(ZhinCatalog.YouTubeMusic.installedIn(data))
                 val alternative = checkNotNull(ZhinCatalog.Spotify.installedIn(data))
@@ -111,17 +109,21 @@ private fun VerifyCatalogServices(scene: String) {
                 check(data.plugins.count { PluginAbility.METADATA in it.abilities } == 2)
                 manager.selectedMetadataPlugin.first { it?.pluginId == primary.id }!!.use {
                     metadataBrowseAPI
-                    metadataSearchAPI
+                    check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                 }
                 manager.selectedAudioPlugin.first { it != null }!!.use { audioAPI }
                 manager.selectedLyricsPlugin.first { it != null }!!.use { lyricsAPI }
-                manager.withPluginService(alternative) {
-                    metadataBrowseAPI
-                    metadataSearchAPI
+                if (scene == "first" || scene == "home") {
+                    manager.withPluginService(alternative) {
+                        metadataBrowseAPI
+                        check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
+                    }
                 }
                 "ready generation=" + data.generation
             }
         }.getOrElse { "failed " + it::class.simpleName }
+        // Allow Compose to finish a frame before the external test captures this screen.
+        androidx.compose.runtime.withFrameNanos { }
         val path = manager.paths.getApplicationCacheDirPath().toPath() / "zhin-$scene.txt"
         FileSystem.SYSTEM.write(path) { writeUtf8(result) }
     }

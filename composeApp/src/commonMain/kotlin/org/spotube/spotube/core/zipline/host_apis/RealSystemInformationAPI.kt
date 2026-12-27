@@ -28,7 +28,8 @@ class RealSystemInformationAPI: SystemInformationAPI {
     }
 
     override fun getLocale(): String {
-        return "en-US" // TODO: Implement locale retrieval
+        return getPlatform().localeIdentifier?.substringBefore('@')?.replace('_', '-')
+            ?.takeIf { it.isNotBlank() } ?: "en-US"
     }
 
     override fun getOperatingSystem(): String {

@@ -36,6 +36,8 @@ import org.spotube.spotube.modules.library.LibraryRepository
 import org.spotube.spotube.modules.saved_tracks.SavedTracksRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -121,8 +123,23 @@ class SearchScreenViewModel(
             }
         }
 
-        loadSupportedSearchTypes()
-        viewModelScope.launch { loadCurrentUser() }
+        viewModelScope.launch {
+            repository.activeProvider.collectLatest { provider ->
+                queryJob?.cancel()
+                _currentUserId.value = null
+                val previous = _state.value
+                _state.value = SearchScreenState(
+                    query = previous.query,
+                    recentSearches = previous.recentSearches,
+                    isLoadingSearchTypes = provider != null
+                )
+                if (provider != null) {
+                    repository.invalidateCaches()
+                    loadSupportedSearchTypes()
+                    loadCurrentUser()
+                }
+            }
+        }
     }
 
     private suspend fun loadCurrentUser() {
@@ -244,34 +261,33 @@ class SearchScreenViewModel(
         }
     }
 
-    private fun loadSupportedSearchTypes() {
-        viewModelScope.launch {
-            runCatching {
-                repository.loadSupportedSearchTypes()
-            }.onSuccess { supportedTypes ->
-                val ordered = SEARCH_TYPES_ORDER.filter { it in supportedTypes }
-                val selected = _state.value.selectedSearchType
-                val selectedType = when {
-                    selected != null && selected in ordered -> selected
-                    MetadataSupportedSearchType.ALL in ordered -> MetadataSupportedSearchType.ALL
-                    else -> ordered.firstOrNull()
-                }
-
-                _state.value = _state.value.copy(
-                    supportedSearchTypes = ordered,
-                    selectedSearchType = selectedType,
-                    isLoadingSearchTypes = false)
-
-                if (_state.value.query.isNotBlank()) {
-                    refreshCurrentSelection(reset = true)
-                }
-            }.onFailure {
-                _state.value = _state.value.copy(
-                    isLoadingSearchTypes = false,
-                    supportedSearchTypes = emptyList(),
-                    selectedSearchType = null,
-                    tracks = SearchPagedState(error = it.message ?: getString(Res.string.search_error_capabilities)))
+    private suspend fun loadSupportedSearchTypes() {
+        runCatching {
+            repository.loadSupportedSearchTypes()
+        }.onSuccess { supportedTypes ->
+            val ordered = SEARCH_TYPES_ORDER.filter { it in supportedTypes }
+            val selected = _state.value.selectedSearchType
+            val selectedType = when {
+                selected != null && selected in ordered -> selected
+                MetadataSupportedSearchType.ALL in ordered -> MetadataSupportedSearchType.ALL
+                else -> ordered.firstOrNull()
             }
+
+            _state.value = _state.value.copy(
+                supportedSearchTypes = ordered,
+                selectedSearchType = selectedType,
+                isLoadingSearchTypes = false)
+
+            if (_state.value.query.isNotBlank()) {
+                refreshCurrentSelection(reset = true)
+            }
+        }.onFailure {
+            if (it is CancellationException) throw it
+            _state.value = _state.value.copy(
+                isLoadingSearchTypes = false,
+                supportedSearchTypes = emptyList(),
+                selectedSearchType = null,
+                tracks = SearchPagedState(error = it.message ?: getString(Res.string.search_error_capabilities)))
         }
     }
 

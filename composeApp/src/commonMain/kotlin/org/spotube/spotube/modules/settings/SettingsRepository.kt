@@ -39,6 +39,12 @@ interface UserSettingsStore : UserSettingsSource {
     suspend fun updateSettings(newSettings: UserSettings)
 }
 
+internal fun iosDefaultCountry(localeIdentifier: String?): CountryCode {
+    val parts = localeIdentifier.orEmpty().substringBefore('@').replace('_', '-').split('-')
+    val region = parts.drop(1).takeWhile { it.length > 1 }.firstOrNull { it.length == 2 }
+    return region?.let(CountryCode::fromCode) ?: CountryCode.VN
+}
+
 class SettingsRepository(private val database: Database) : UserSettingsStore {
     companion object {
         private val SETTINGS_KEY = stringPreferencesKey("user_settings")
@@ -55,9 +61,9 @@ class SettingsRepository(private val database: Database) : UserSettingsStore {
     }
 
     private val defaults = if (org.spotube.spotube.getPlatform().type == org.spotube.spotube.PlatformType.IOS) {
-        val region = androidx.compose.ui.text.intl.Locale.current.region
+        val identifier = org.spotube.spotube.getPlatform().localeIdentifier
         UserSettings(
-            country = CountryCode.entries.firstOrNull { it.code.equals(region, ignoreCase = true) } ?: CountryCode.BD,
+            country = iosDefaultCountry(identifier),
             theme = Theme.DARK, selectedThemeId = org.spotube.spotube.core.ui.theming.engine.BuiltInThemes.MODERN_ID,
             themeParameters = mapOf("builtin:modern.accent" to "orchid", "builtin:modern.radius" to "12")
         )

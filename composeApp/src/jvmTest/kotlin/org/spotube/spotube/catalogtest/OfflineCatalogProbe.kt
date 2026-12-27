@@ -55,7 +55,7 @@ fun main(args: Array<String>) {
                 check(snapshot.selectedPlugins[PluginAbility.METADATA]?.name == args[1])
                 manager.selectedMetadataPlugin.first { it != null }!!.use {
                     metadataBrowseAPI
-                    metadataSearchAPI
+                    check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                     Unit
                 }
                 manager.selectedAudioPlugin.first { it != null }!!.use { audioAPI }
@@ -66,7 +66,7 @@ fun main(args: Array<String>) {
                     manager.setSelectedPlugin(PluginAbility.METADATA, spotify)
                     manager.selectedMetadataPlugin.first { it?.pluginId == spotify.id }!!.use {
                         metadataBrowseAPI
-                        metadataSearchAPI
+                        check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                         Unit
                     }
                     println("PROBE Spotify active")

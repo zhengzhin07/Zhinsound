@@ -395,6 +395,7 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                     )
                 }
 
+                zhin && state.query.isBlank() -> ZhinDiscovery(viewModel::applyRecentSearch)
                 selectedType == null -> {
                     SearchMessage(
                         message = stringResource(Res.string.search_no_search_types),
@@ -403,7 +404,6 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                     )
                 }
 
-                zhin && state.query.isBlank() -> ZhinDiscovery(viewModel::applyRecentSearch)
                 else -> searchTabStateHolder.SaveableStateProvider(selectedType) {
                     when (selectedType) {
                         MetadataSupportedSearchType.ALL -> {

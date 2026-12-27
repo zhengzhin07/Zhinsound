@@ -45,6 +45,8 @@ class SearchRepository(
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
+    internal val activeProvider get() = pluginManager.selectedMetadataPlugin
+
     private val supportedTypesCache = Cache.Builder<Unit, List<MetadataSupportedSearchType>>().build()
     private val allSearchCache = Cache.Builder<String, List<MetadataSearchResult>>()
         .maximumCacheSize(RECENT_SEARCH_PAGES).build()

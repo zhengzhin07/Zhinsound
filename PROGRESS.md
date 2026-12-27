@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 12. Dữ liệu thật khi mở ứng dụng và bản 15
+
+Ảnh [bản 14](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986573836) cho thấy có danh mục ở lần mở đầu trên iPhone SE 3 và 17 Pro Max, iOS 26.5. Tác vụ mô phỏng không đạt vì thiếu tệp xác nhận lần đầu của Pro Max. Máy nhỏ báo sai vùng mặc định, cả hai máy có thể báo thiếu kiểu tìm kiếm khi vào thẳng Tìm kiếm. Bản 15 lấy vùng từ iOS, bỏ giá trị en-US cố định trong giao diện plugin, theo dõi lại nhà cung cấp và đợi tín hiệu sẵn sàng lúc chụp. Giữ lựa chọn vùng đã lưu. Chưa xác nhận phát nhạc trên thiết bị thật.
+
 ### 11. Đã xuất IPA bản 14
 
 GitHub Actions đã build thành công bản Release arm64 ở commit `28e6861` trên macOS. [IPA chưa ký trong tệp ZIP](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986177049) và [mã nguồn tương ứng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986375396). Giải nén ZIP trước khi ký bằng LCSign. Bundle mặc định `app.zhinsound.player`, iOS 15 trở lên. SHA-256 tệp IPA `153a1f83749f34f24075dd06328697cb83f537ac2ebb8b3d84d9b6d26fc8421b`, 50.301.357 byte. Đã đọc lại đủ số byte qua HTTP và kiểm tra hai gói trong bản phát hành. Tác vụ mô phỏng đã khởi động lại sau khi GitHub hủy lượt đầu lúc xếp hàng.

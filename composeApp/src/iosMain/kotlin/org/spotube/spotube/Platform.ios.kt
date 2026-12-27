@@ -21,6 +21,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSURL
+import platform.Foundation.NSLocale
+import platform.Foundation.currentLocale
+import platform.Foundation.localeIdentifier
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDevice
 import kotlin.coroutines.resume
@@ -28,6 +31,7 @@ import kotlin.coroutines.resume
 class IOSPlatform: Platform {
     override val name: String = UIDevice.currentDevice.systemName() + " " + UIDevice.currentDevice.systemVersion
     override val type: PlatformType = PlatformType.IOS
+    override val localeIdentifier: String get() = NSLocale.currentLocale.localeIdentifier
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()

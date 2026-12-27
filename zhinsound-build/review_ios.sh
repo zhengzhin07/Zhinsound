@@ -23,26 +23,26 @@ for family in compact large; do
     for scene in first plugins settings library search welcome home; do
         launch="$(xcrun simctl launch --terminate-running-process "$device" "$bundle" -ZhinReview "$scene" -AppleLanguages '(vi)' -AppleLocale vi_VN)"
         pid="$(echo "$launch" | awk '{print $NF}')"
-        if [[ "$scene" == first || "$scene" == home ]]; then
-            proof="$container/Library/Caches/zhin-$scene.txt"
-            for _ in {1..30}; do
-                [[ -s "$proof" ]] && break
-                kill -0 "$pid" 2>/dev/null || break
-                sleep 1
-            done
-            if [[ -s "$proof" ]]; then
-                cp "$proof" "$screens/$family-$scene.txt"
-                echo "$family $scene $(cat "$proof")"
-            fi
+        proof="$container/Library/Caches/zhin-$scene.txt"
+        for _ in {1..120}; do
+            [[ -s "$proof" ]] && break
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+        done
+        sleep 8
+        if [[ -s "$proof" ]]; then
+            cp "$proof" "$screens/$family-$scene.txt"
+            echo "$family $scene $(cat "$proof")"
         fi
-        sleep 7
         xcrun simctl io "$device" screenshot "$screens/$family-$scene.png"
         if ! kill -0 "$pid" 2>/dev/null; then
             find "$HOME/Library/Logs/DiagnosticReports" -name 'Zhinmusic*.ips' -exec cp {} "$screens" \;
             exit 1
         fi
     done
-    grep -qx 'ready generation=2' "$screens/$family-first.txt"
+    for state in first plugins settings library search welcome home; do
+        grep -qx 'ready generation=2' "$screens/$family-$state.txt"
+    done
     cmp "$screens/$family-first.txt" "$screens/$family-home.txt"
     xcrun simctl shutdown "$device"
     trap - EXIT
