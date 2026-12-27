@@ -18,7 +18,7 @@ trong `LICENSE`, `iosApp/iosApp/NOTICE.txt` và Cài đặt → Giấy phép mã
 - Mặc định app không kiểm tra bản cập nhật của Spotube và không đưa báo cáo lỗi
   lên kho GitHub của Spotube. Lưu và chia sẻ log cục bộ vẫn dùng được. Để
   bật cập nhật app và báo cáo lỗi về repo bạn quản lý, thêm
-  `maxMusicRepository=owner/repository` trong `gradle.properties`.
+  `zhinsoundRepository=owner/repository` trong `gradle.properties`.
   Dùng GitHub Releases có tag phiên bản và mẫu `.github/ISSUE_TEMPLATE/bug_report.yml`
   đi kèm để dùng đầy đủ chức năng.
 - Tìm nhạc và phát nhạc vẫn thông qua plugin được chọn. Plugin, cập nhật plugin,

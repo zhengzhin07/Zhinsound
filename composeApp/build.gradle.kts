@@ -126,11 +126,11 @@ listOf("linux", "aur", "flatpak", "winget", "chocolatey", "homebrew").forEach { 
         outputDir.set(layout.buildDirectory.dir("packaging/$target"))
     }
 }
-val forkRepository = providers.gradleProperty("maxMusicRepository").orElse("").get().trim()
+val forkRepository = providers.gradleProperty("zhinsoundRepository").orElse("").get().trim()
 require(forkRepository.isEmpty() || (
     Regex("[A-Za-z0-9-]+/[A-Za-z0-9_.-]+").matches(forkRepository) &&
         forkRepository.substringAfter('/') !in setOf(".", "..")
-)) { "maxMusicRepository must be a GitHub repository in owner/name format" }
+)) { "zhinsoundRepository must be a GitHub repository in owner/name format" }
 // Full list (not releases/latest) so pre-release installs can be offered newer pre-releases.
 val releasesApiUrl = forkRepository.takeIf { it.isNotEmpty() }
     ?.let { "https://api.github.com/repos/$it/releases?per_page=50" }.orEmpty()
