@@ -1,5 +1,17 @@
 # Tiến độ Zhinmusic iOS
 
+### 16. Kiểm tra bố cục và thao tác bản 16
+
+Đã qua 178 kiểm thử JVM trọng tâm với dữ liệu từ bảng xếp hạng lấy ngày 27/12/2026. Trong 100 mục có 66 tên vượt bộ lọc. Kiểm thử xác nhận hành động phát và thêm vào hàng chờ riêng biệt, chạm dòng đang hát và dòng kế đưa đúng mốc tới hàm tua và gọi phản hồi. Bốn lần chạy thử ngoại tuyến xác nhận cài mới, đổi danh mục, gỡ một plugin và mở lại. Các lượt thử dùng bản sao Linux bỏ cấu hình build Android. Chưa xác minh nhạc, độ rung thực tế hoặc ảnh do từng nhà cung cấp trả về trên iPhone.
+
+Ảnh dưới đây là phần giao diện Compose được dựng cục bộ. Khi kiểm thử đã tắt tải ảnh bìa và dùng văn bản thử cho lời. [Lần build iOS](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339) dùng mã ứng dụng ở `8fb1357`.
+
+| Chiều rộng | Bảng xếp hạng | Dòng lời đồng bộ |
+| --- | --- | --- |
+| 320 | [Trang chủ](zhinsound-build/qa/16/chart-320.png) | [Lời](zhinsound-build/qa/16/lyrics-320.png) |
+| 375 | [Trang chủ](zhinsound-build/qa/16/chart-375.png) | [Lời](zhinsound-build/qa/16/lyrics-375.png) |
+| 440 | [Trang chủ](zhinsound-build/qa/16/chart-440.png) | [Lời](zhinsound-build/qa/16/lyrics-440.png) |
+
 ### 15. Bản 16 với Trang chủ Việt Nam và trình phát mới
 
 Đã sửa giao diện kính, thanh thu gọn, Tìm kiếm, Thư viện, ảnh bìa đúng tỷ lệ, vuốt chuyển bài và màn lời. Trang chủ lọc tên tiếng Việt trong top 100 của Việt Nam, tra bài qua plugin đang dùng khi phát hoặc thêm vào hàng chờ. Không dùng đề xuất quốc tế dự phòng. Bộ lọc chỉ dựa trên siêu dữ liệu và độ nét phụ thuộc vào ảnh có sẵn. Đã qua 176 kiểm thử JVM trọng tâm trên bản sao Linux trước lần chỉnh cuối ở Tìm kiếm và Thư viện. Đang kiểm tra bố cục ba kích thước và build macOS. Ghi công và tài liệu kỹ thuật nằm trong `iosApp/iosApp/NOTICE.txt` và `zhinsound-build/README.md`.

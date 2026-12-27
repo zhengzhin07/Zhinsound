@@ -10,6 +10,8 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
 import java.io.File
+import java.util.Locale
+import org.spotube.spotube.core.i18n.AppLocaleProvider
 import kotlin.test.*
 import org.spotube.spotube.core.ui.component.*
 import org.spotube.spotube.core.ui.theming.SpotubeTheme
@@ -23,6 +25,15 @@ class ZhinLayoutTest {
         listOf(node) + node.children.flatMap(::flatten)
 
     @Test fun chartCardAndQueueActionsAreSeparate() {
+        val original = Locale.getDefault()
+        try {
+            verifyChart()
+        } finally {
+            Locale.setDefault(original)
+        }
+    }
+
+    private fun verifyChart() {
         val file = System.getenv("ZHIN_CHART_FIXTURE")?.let(::File)
         val songs = if (file == null) {
             List(7) {
@@ -30,14 +41,20 @@ class ZhinLayoutTest {
             }
         } else readVietChart(file.readText()).map { it.copy(cover = null) }
         assertTrue(songs.size >= 5)
+        if (file != null) {
+            File("build/reports/zhin-controls").apply { mkdirs() }.resolve("selection.txt")
+                .writeText(songs.joinToString("\n") { "${it.rank}  ${it.title} — ${it.artist}" })
+        }
         for ((w, h) in listOf(320 to 568, 375 to 667, 440 to 956)) {
             val calls = mutableListOf<Pair<ChartSong, Boolean>>()
             ImageComposeScene(w, h) {
-                SpotubeTheme(UserSettings(theme = Theme.DARK)) {
-                    Column(Modifier.fillMaxSize().appBackground()) {
-                        ZhinHeading("Trang chủ")
-                        VietChartContent(VietHomeState(false, songs, shelves = VietShelf.entries),
-                            choose = {}, pick = { item, queue -> calls.add(item to queue) })
+                AppLocaleProvider(SupportedLanguages.VI) {
+                    SpotubeTheme(UserSettings(theme = Theme.DARK)) {
+                        Column(Modifier.fillMaxSize().appBackground()) {
+                            ZhinHeading("Trang chủ")
+                            VietChartContent(VietHomeState(false, songs, shelves = VietShelf.entries),
+                                choose = {}, pick = { item, queue -> calls.add(item to queue) })
+                        }
                     }
                 }
             }.use { scene ->
