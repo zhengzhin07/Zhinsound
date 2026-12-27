@@ -19,7 +19,7 @@ Tên hiện tại là Zhinsound và cấu hình hiển thị nằm trong dự á
 | 10. Cài đặt giao diện | Xong mã |
 | 11. Chào lần đầu và icon | Xong mã |
 | Kiểm tra lõi trên Linux | 8/8 test Swift đạt |
-| GitHub Actions, iPhone SE, Pro Max và IPA | Đã xác nhận repo Zhinsound, chuẩn bị chạy CI |
+| GitHub Actions, iPhone SE, Pro Max và IPA | Build IPA đạt, simulator đang chạy trên GitHub |
 
 Repo dự án là [zhengzhin07/Zhinsound](https://github.com/zhengzhin07/Zhinsound). Tiếp tục build trên nhánh `build/night`. Nhánh này chứa target SwiftUI `Zhinsound` và lịch sử triển khai.
 
@@ -50,3 +50,7 @@ Repo dự án là [zhengzhin07/Zhinsound](https://github.com/zhengzhin07/Zhinsou
 - 14. Đổi nhận diện sang Zhinsound: Đã cập nhật hai target iOS, Bundle ID, icon, metadata tệp mẫu, workflow và tên đầu ra. Repo mới đã được xác nhận.
 
 - 15. GitHub: Nhánh build/night đã push. GitHub chưa nhận workflow khi main chỉ có README. Đã nối lịch sử nhánh vào commit khởi tạo của repo và bổ sung trigger PR cùng kiểm tra SDK.
+
+Run macOS đầu tiên của Zhinsound: [GitHub Actions #52043446326](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326), commit `57ca699`. Đang chạy sau lần push thứ hai.
+
+- 16. Đã tải và xác minh IPA chưa ký từ GitHub Actions. Tên Zhinsound, Bundle ID `app.zhinsound.native`, iOS tối thiểu 17.0. Simulator đang chạy.

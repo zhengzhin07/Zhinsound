@@ -64,15 +64,14 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 | Mã giao diện | Đã phân tích cú pháp Swift, kiểm tra cấu hình dự án và shell |
 | Dữ liệu mẫu | MP3 18,024 giây, M4A và FLAC 18 giây. Cả ba giải mã được và có ảnh bìa được nhúng |
 | Accessibility | Đã viết nhánh giao diện cho giảm chuyển động, giảm độ trong suốt và test chữ lớn. Chưa có kết quả từ simulator |
-| Xcode, ảnh chụp và IPA | Chưa chạy. Môi trường này chạy Linux. Đã chuẩn bị chạy trên runner macOS của GitHub |
+| Xcode, ảnh chụp và IPA | Xcode macOS đã build IPA. Simulator đang chạy |
 
 ### Ảnh và IPA
 
 Workflow **Build Zhinsound SwiftUI** đặt ở `.github/workflows/build-native-ios.yml`.
 Nó có logic chọn iPhone SE và Pro Max, chụp các màn ở sáu theme và lưu vào
 artifact **Zhinsound-Simulator-Review**. Chưa có ảnh simulator để đính kèm.
-File IPA chưa ký sẽ xuất hiện ở artifact **Zhinsound-native-unsigned** sau khi
-runner macOS build. Cách ký và cấu hình nằm trong `native/README.md`.
+File IPA chưa ký có trong artifact [Zhinsound-native-unsigned](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326/artifacts/17948922846). Cách ký và cấu hình nằm trong `native/README.md`.
 
 Bản native là mục tiêu SwiftUI phát tệp cục bộ trong cùng dự án Zhinsound. Các
 plugin phát trực tuyến của bản Compose có entrypoint riêng. Audio nền, điều
@@ -94,3 +93,9 @@ mở được kèm cùng mã.
 ## 15. Đưa mã lên repo
 
 Mã Zhinsound đã được đẩy lên nhánh `build/night`. GitHub trả 404 khi chạy thủ công workflow chưa đăng ký trên nhánh mặc định. Đã chuẩn bị trigger từ nhánh triển khai và PR nội bộ để chạy trên runner macOS.
+
+Run macOS đầu tiên của Zhinsound: [GitHub Actions #52043446326](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326), commit `57ca699`. Đang chạy sau lần push thứ hai.
+
+## 16. IPA đầu tiên
+
+Xcode đã build và GitHub đã lưu IPA ở run [52043446326](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326). Đã tải lại và xác minh gói `Zhinsound-native-unsigned.ipa`, 2.815.143 byte, SHA-256 `dc475f2e37f819e1e777ac4bca79fb60204ce692fc6ed442d209dfaf9071aa38`. Bundle ID `app.zhinsound.native`, iOS tối thiểu 17.0. Bước simulator đang chạy.
