@@ -1,5 +1,18 @@
 # Báo cáo Zhinsound iOS
 
+## Bản tải hiện tại
+
+[Tải IPA build 5 và mã nguồn khớp bản build](https://github.com/zhengzhin07/Zhinsound/actions/runs/52071481892/artifacts/17962434038).
+Giải nén gói GitHub để lấy `Zhinsound-SwiftUI-provider-unsigned.ipa` và
+`Zhinsound-source.zip`. Commit `14d150d`, bundle `app.zhinsound.player`,
+iOS 17 trở lên. Ký IPA bằng LCsign trước khi cài.
+
+SHA-256 của IPA:
+`a5a5ac8f4871feb8c071d1a72a7ead80ce2b20bf2a62ec5a2609a3a3a2519155`.
+
+Bản 5 đã sửa lỗi thoát ứng dụng khi mở **Nguồn nhạc**. Test mở và đóng
+màn này đạt 1/1 trên iPhone SE. [Ảnh và kết quả simulator](https://github.com/zhengzhin07/Zhinsound/actions/runs/52069825369/artifacts/17961328442).
+
 ## Chặng khởi tạo
 
 - Nhánh triển khai là `build/night`. Dự án SwiftUI đặt trong `native/`.

@@ -117,3 +117,8 @@ Simulator iPhone SE đã qua bài mở màn Nguồn nhạc sau khi tách runtime
 Ảnh ở artifact #17961328442. Job IPA #52071481892 dùng cùng mã ứng dụng.
 Test Jellyfin toàn luồng #52072651559 đã được yêu cầu chạy lại vì lượt
 đầu chưa được cấp runner.
+
+Đã xuất IPA build 5 và mã nguồn khớp commit `14d150d` ở artifact #17962434038.
+Xcode báo BUILD SUCCEEDED, SHA-256 IPA
+`a5a5ac8f4871feb8c071d1a72a7ead80ce2b20bf2a62ec5a2609a3a3a2519155`.
+Artifact simulator #17961328442 xác nhận test mở màn Nguồn nhạc đạt 1/1.
