@@ -35,12 +35,18 @@ import kotlinx.coroutines.SupervisorJob
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-fun MainViewController() = ComposeUIViewController(configure = {
+fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(configure = {
     // Before anything else, so that startup crashes are recorded
     IosDiagnostics.install()
     initKoin()
     SafariUserAgent.prime()
-}) { InitNewPipe { App() } }
+}) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        org.spotube.spotube.core.ui.component.LocalZhin provides appearance.design
+    ) {
+        InitNewPipe { App(reviewScene = appearance.review) }
+    }
+}
 
 @Composable
 fun InitNewPipe(

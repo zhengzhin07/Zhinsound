@@ -161,6 +161,7 @@ val bottombarTabs = tabs + listOf(
 @OptIn(KoinExperimentalAPI::class)
 @Composable
 fun App(
+    reviewScene: String? = null,
     content: @Composable () -> Unit = {}
 ) {
     val settingsRepository: SettingsRepository = koinInject<SettingsRepository>()
@@ -200,7 +201,13 @@ fun App(
 
     // The app always renders the shell + NavDisplay; onboarding is just the start destination.
     // When it is completed the destination flips to Home and the navigation state is rebuilt.
-    val startRoute = if (showOnboarding) Routes.Welcome else Routes.Home
+    val startRoute = when (reviewScene) {
+        "home" -> Routes.Home
+        "library" -> Routes.Library
+        "search" -> Routes.Search
+        "settings" -> Routes.Settings
+        else -> if (showOnboarding) Routes.Welcome else Routes.Home
+    }
 
     val navigationState = rememberNavigationState(
         startRoute = startRoute, topLevelRoutes = TOP_LEVEL_ROUTES

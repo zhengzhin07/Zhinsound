@@ -54,6 +54,13 @@ class SettingsRepository(private val database: Database) : UserSettingsStore {
         }
     }
 
+    private val defaults = if (org.spotube.spotube.getPlatform().type == org.spotube.spotube.PlatformType.IOS) {
+        UserSettings(
+            theme = Theme.DARK, selectedThemeId = org.spotube.spotube.core.ui.theming.engine.BuiltInThemes.MODERN_ID,
+            themeParameters = mapOf("builtin:modern.accent" to "orchid", "builtin:modern.radius" to "12")
+        )
+    } else UserSettings()
+
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override val userSettings: StateFlow<UserSettings> = database.settingsDataStore.data.map { prefs ->
@@ -61,12 +68,12 @@ class SettingsRepository(private val database: Database) : UserSettingsStore {
         if (json != null) {
             settingsJson.decodeFromString<UserSettings>(json as String)
         } else {
-            UserSettings() // Default value
+            defaults
         }
     }.stateIn(
         scope,
         started = SharingStarted.Eagerly,
-        initialValue = UserSettings() // Default value
+        initialValue = defaults
     )
 
     override suspend fun updateSettings(newSettings: UserSettings) {
@@ -77,7 +84,7 @@ class SettingsRepository(private val database: Database) : UserSettingsStore {
 
     suspend fun getCurrentSettings(): UserSettings {
         val preferences = database.settingsDataStore.data.first()
-        val storedJson = preferences[SETTINGS_KEY] ?: return UserSettings()
+        val storedJson = preferences[SETTINGS_KEY] ?: return defaults
         return settingsJson.decodeFromString<UserSettings>(storedJson)
     }
 }

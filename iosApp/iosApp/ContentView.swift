@@ -17,20 +17,49 @@ import UIKit
 import SwiftUI
 import ComposeApp
 
-struct ComposeView: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+private final class GlassKit: NSObject, ZhinUIKit {
+    func createGlass() -> UIView {
+        let effect: UIVisualEffect
+        if #available(iOS 26.0, *) {
+            effect = UIGlassEffect(style: .regular)
+        } else {
+            effect = UIBlurEffect(style: .systemThinMaterial)
+        }
+        let glass = UIVisualEffectView(effect: effect)
+        glass.isUserInteractionEnabled = false
+        glass.accessibilityElementsHidden = true
+        return glass
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    func feedback() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.65)
+    }
+}
+
+struct ComposeView: UIViewControllerRepresentable {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func makeCoordinator() -> ZhinAppearance {
+        var scene: String?
+        #if DEBUG && targetEnvironment(simulator)
+        scene = UserDefaults.standard.string(forKey: "ZhinReview")
+        #endif
+        return ZhinAppearance(kit: GlassKit(), review: scene)
+    }
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        context.coordinator.updateAccessibility(motion: reduceMotion, transparency: reduceTransparency)
+        return MainViewControllerKt.MainViewController(appearance: context.coordinator)
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        context.coordinator.updateAccessibility(motion: reduceMotion, transparency: reduceTransparency)
+    }
 }
 
 struct ContentView: View {
     var body: some View {
-        ComposeView()
-            .ignoresSafeArea()
+        ComposeView().ignoresSafeArea()
     }
 }
-
-
-

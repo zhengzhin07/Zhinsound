@@ -1,3 +1,11 @@
+# Báo cáo Zhinmusic iOS
+
+### 1. Theme, kính và bản dựng iOS
+
+Nhánh build/night dùng target iosApp của Spotube 6.3.0. Tên hiển thị Zhinmusic, bundle app.zhinsound.player. Thêm lớp kính UIKit, tùy chọn trợ năng, nền navy và màu tím. GitHub Actions build workspace với CocoaPods và chụp màn hình. Kiểm tra Gradle tại Linux bị chặn ở Foojay. Các bản SwiftUI trước đã dừng.
+
+## Lịch sử dự án Zhinsound
+
 # Báo cáo Zhinsound iOS
 
 ## Build 9 tích hợp hai plugin danh mục

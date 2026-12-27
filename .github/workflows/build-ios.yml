@@ -1,48 +1,83 @@
-name: Build Zhinsound iOS
+name: Build Zhinmusic iOS
 
 on:
   workflow_dispatch:
+  push:
+    branches: [build/night]
+    paths:
+      - '.github/workflows/build-ios.yml'
+      - 'iosApp/**'
+      - 'zhinsound-build/*.sh'
+      - 'composeApp/src/iosMain/**'
+      - 'composeApp/src/mobileMain/**'
+      - 'composeApp/src/commonMain/**'
 
 permissions:
   contents: read
 
+concurrency:
+  group: zhinmusic-ios-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build:
+  ios:
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [device, simulator]
+    name: Zhinmusic (${{ matrix.variant }})
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-
-      - name: Prepare build tools
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: Prepare iOS toolchain
         run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
-          rustup show active-toolchain
-          rustup target add aarch64-apple-ios
-          if ! command -v pod >/dev/null; then
-            brew install cocoapods
-          fi
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          if ! command -v pod >/dev/null; then brew install cocoapods; fi
           pod --version
-
-      - name: Build unsigned IPA
-        run: bash zhinsound-build/build_ios.sh
-
-      - name: Verify package
+      - name: Build and check IPA
+        if: matrix.variant == 'device'
         run: |
-          ipa=build/zhinsound-ios/Zhinsound-from-source.ipa
-          unzip -tq "$ipa"
-          shasum -a 256 "$ipa"
-
+          bash zhinsound-build/build_ios.sh
+          unzip -tq build/zhinsound-ios/Zhinmusic.ipa
+          shasum -a 256 build/zhinsound-ios/Zhinmusic.ipa
       - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'device'
         with:
-          name: Zhinsound-iOS-unsigned
-          path: build/zhinsound-ios/Zhinsound-from-source.ipa
+          name: Zhinmusic-iOS-unsigned
+          path: build/zhinsound-ios/Zhinmusic.ipa
           if-no-files-found: error
           compression-level: 0
+      - name: Package corresponding source
+        if: matrix.variant == 'device'
+        run: git archive --format=zip --prefix=Zhinmusic/ --output=Zhinmusic-source.zip HEAD
+      - uses: actions/upload-artifact@v7
+        if: matrix.variant == 'device'
+        with:
+          name: Zhinmusic-source
+          path: Zhinmusic-source.zip
+          if-no-files-found: error
+          compression-level: 0
+      - name: Launch on iPhone SE and Pro Max
+        if: matrix.variant == 'simulator'
+        run: bash zhinsound-build/review_ios.sh
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.variant == 'simulator'
+        with:
+          name: Zhinmusic-screens
+          path: build/zhin-review/screens
+          if-no-files-found: warn
+      - name: Check Kotlin and iOS regression tests
+        if: matrix.variant == 'simulator'
+        run: ./gradlew :composeApp:iosSimulatorArm64Test -Pnightly=false

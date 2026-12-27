@@ -68,6 +68,7 @@ internal const val MODERN_JSON = """
         { "value": "green",  "label": "Green",  "color": "#16a34a" },
         { "value": "orange", "label": "Orange", "color": "#ea580c" },
         { "value": "rose",   "label": "Rose",   "color": "#e11d48" },
+        { "value": "orchid", "label": "Zhinmusic", "color": "#9B35C8" },
         { "value": "violet", "label": "Violet", "color": "#7c3aed" }
       ]
     },
@@ -105,6 +106,7 @@ internal const val MODERN_JSON = """
       "green":  { "light": "#16a34a", "dark": "#22c55e" },
       "orange": { "light": "#ea580c", "dark": "#f97316" },
       "rose":   { "light": "#e11d48", "dark": "#f43f5e" },
+      "orchid": { "light": "#8623B3", "dark": "#9B35C8" },
       "violet": { "light": "#7c3aed", "dark": "#8b5cf6" }
     }] },
     "primaryFg": { "type": "color", "value": ["match", "{params.accent}", {

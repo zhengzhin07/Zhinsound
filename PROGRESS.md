@@ -1,3 +1,11 @@
+# Tiến độ Zhinmusic iOS
+
+### 1. Theme, kính và bản dựng iOS
+
+Nhánh build/night dùng target iosApp của Spotube 6.3.0. Tên hiển thị Zhinmusic, bundle app.zhinsound.player. Thêm lớp kính UIKit, tùy chọn trợ năng, nền navy và màu tím. GitHub Actions build workspace với CocoaPods và chụp màn hình. Kiểm tra Gradle tại Linux bị chặn ở Foojay. Các bản SwiftUI trước đã dừng.
+
+## Lịch sử dự án Zhinsound
+
 # Tiến độ Zhinsound iOS
 
 Tiếp tục trên nhánh `build/night` của dự án Zhinsound tại `/workspace/zhinsound`.
@@ -162,3 +170,7 @@ IPA Online không có ComposeApp, tệp nhạc hoặc tệp lời.
 kiểm tra quyền trước khi bật, tách dữ liệu phiên khỏi build cũ và mở
 bài bằng URL chính thức. Ghi công và đường dẫn mã nguồn tương ứng
 đi kèm IPA trong Cài đặt.
+
+Commit `8cc3191` đã lên `build/night`. Linux đạt 11/11 test Swift.
+[Build IPA](https://github.com/zhengzhin07/Zhinsound/actions/runs/52094824735) ·
+[Kiểm tra hai plugin](https://github.com/zhengzhin07/Zhinsound/actions/runs/52094824703).

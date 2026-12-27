@@ -170,7 +170,7 @@ private fun style(
     lineHeight: Int,
     weight: FontWeight = FontWeight.Normal
 ): TextStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = FontFamily.Default,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
     fontWeight = weight
@@ -349,6 +349,8 @@ private fun InstallCompiledTheme(
             palette = palette
         )
     }
+    val ios = org.spotube.spotube.core.ui.component.LocalZhin.current != null
+    val sky = org.spotube.spotube.core.ui.component.ZhinSky.takeIf { ios && dark }
     MillenniumTheme(dark = dark, config = config) {
         val colors = MillenniumTheme.colors
         val appColors = remember(colors) { appColorsFrom(colors) }
@@ -371,7 +373,7 @@ private fun InstallCompiledTheme(
             LocalThemeIcons provides compiled.icons,
             LocalMillenniumInteractionStyle provides compiled.interaction,
             LocalMillenniumSurfaceStyle provides compiled.surface,
-            LocalAppBackground provides compiled.appBackground,
+            LocalAppBackground provides (compiled.appBackground ?: sky),
             LocalAppFills provides fills,
             // Icons drawn inside Millennium components (sidebar, icon buttons, ticks) go through this.
             LocalMillenniumIconResolver provides iconResolver,
