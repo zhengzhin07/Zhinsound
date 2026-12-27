@@ -19,7 +19,7 @@ Tên hiện tại là Zhinsound và cấu hình hiển thị nằm trong dự á
 | 10. Cài đặt giao diện | Xong mã |
 | 11. Chào lần đầu và icon | Xong mã |
 | Kiểm tra lõi trên Linux | 8/8 test Swift đạt |
-| GitHub Actions, iPhone SE, Pro Max và IPA | Build IPA đạt. 4/4 test UI đạt trên mỗi simulator. Đang xuất lại ảnh lên GitHub |
+| GitHub Actions, iPhone SE, Pro Max và IPA | Build IPA đạt. 4/4 test UI đạt trên mỗi simulator. Ảnh đã lên GitHub |
 
 Repo dự án là [zhengzhin07/Zhinsound](https://github.com/zhengzhin07/Zhinsound). Tiếp tục build trên nhánh `build/night`. Nhánh này chứa target SwiftUI `Zhinsound` và lịch sử triển khai.
 
@@ -56,3 +56,11 @@ Run macOS đầu tiên của Zhinsound: [GitHub Actions #52043446326](https://gi
 - 16. Đã tải và xác minh IPA chưa ký từ GitHub Actions. Tên Zhinsound, Bundle ID `app.zhinsound.native`, iOS tối thiểu 17.0. Simulator đang chạy.
 
 - 17. CI run 52043446326 đạt. iPhone SE thế hệ 3 và iPhone 17 Pro Max, cùng iOS 26.5, mỗi máy đạt 4/4 test UI. Sửa cấu hình upload vì GitHub đã bỏ qua ảnh trong thư mục ẩn.
+
+Lượt xuất ảnh [52046546643](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643) đã build lại và xác minh IPA ở artifact [17950143727](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17950143727). SHA-256 IPA `6b36b267ac85d3537733f317fe290ac269d28d53ea19b27576b3777a1b6d0e5d`. Hai job simulator đang chạy hoặc chờ runner.
+
+Job iPhone SE của lượt xuất ảnh #52046546643 bị GitHub hủy sau 15 phút chờ vì không được cấp runner. Chưa chạy test trong job này. Lượt trước đã đạt 4/4 trên SE.
+
+Pro Max đã tải lên [artifact ảnh 17950863696](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17950863696), 4/4 test UI đạt trên iOS 26.5. Đã yêu cầu GitHub chạy lại đúng job iPhone SE.
+
+- 18. GitHub Actions đạt ở lần chạy lại job SE. IPA và hai bộ ảnh đã phát hành trong Artifacts của [run 52046546643](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643).

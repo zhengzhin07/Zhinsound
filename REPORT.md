@@ -70,7 +70,7 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 
 Workflow **Build Zhinsound SwiftUI** đặt ở `.github/workflows/build-native-ios.yml`.
 Nó có logic chọn iPhone SE và Pro Max, chụp các màn ở sáu theme và lưu vào
-các artifact **Zhinsound-Simulator-compact** và **Zhinsound-Simulator-large**. Chưa có ảnh simulator để đính kèm.
+các artifact **Zhinsound-Simulator-compact** và **Zhinsound-Simulator-large**. Ảnh simulator có trong mục kết quả ở cuối báo cáo.
 File IPA chưa ký có trong artifact [Zhinsound-native-unsigned](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326/artifacts/17948922846). Cách ký và cấu hình nằm trong `native/README.md`.
 
 Bản native là mục tiêu SwiftUI phát tệp cục bộ trong cùng dự án Zhinsound. Các
@@ -107,3 +107,21 @@ Run [52043446326](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446
 iPhone 17 Pro Max, cùng iOS 26.5. Xcode đã xuất ảnh cho sáu theme, nhưng
 upload-artifact bỏ qua thư mục ẩn. Workflow đã tách hai máy thành các job
 riêng và giới hạn dữ liệu upload vào thư mục ảnh của từng máy.
+
+Lượt xuất ảnh [52046546643](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643) đã build lại và xác minh IPA ở artifact [17950143727](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17950143727). SHA-256 IPA `6b36b267ac85d3537733f317fe290ac269d28d53ea19b27576b3777a1b6d0e5d`. Hai job simulator đang chạy hoặc chờ runner.
+
+Job iPhone SE của lượt xuất ảnh #52046546643 bị GitHub hủy sau 15 phút chờ vì không được cấp runner. Chưa chạy test trong job này. Lượt trước đã đạt 4/4 trên SE.
+
+Pro Max đã tải lên [artifact ảnh 17950863696](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17950863696), 4/4 test UI đạt trên iOS 26.5. Đã yêu cầu GitHub chạy lại đúng job iPhone SE.
+
+## 18. Kết quả cuối của GitHub Actions
+
+[Run 52046546643](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643)
+đã hoàn tất thành công sau khi GitHub cấp runner cho job SE ở lượt thử lại.
+
+- [IPA Zhinsound chưa ký](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17950143727). Tên Zhinsound, Bundle ID `app.zhinsound.native`, iOS 17 trở lên. SHA-256 của IPA là `6b36b267ac85d3537733f317fe290ac269d28d53ea19b27576b3777a1b6d0e5d`.
+- [75 ảnh iPhone SE thế hệ 3](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17951792754). Đã tải lại và kiểm tra archive, manifest, số ảnh và báo cáo 4/4 test UI đạt.
+- [Ảnh iPhone 17 Pro Max](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17950863696). Nhật ký xác nhận 4/4 test UI đạt và artifact đã upload.
+- GitHub Actions đã chạy 8/8 test lõi Swift. Cả hai simulator chạy iOS 26.5.
+- Rà mẫu ảnh SE thấy chữ Việt ở màn chào, thư viện, lời, tìm kiếm và cài đặt hiển thị đủ. Một số ảnh Đang phát được lấy ngay trong lúc mở mini player, còn thấy nền Trang chủ trong khung chuyển động. Các ảnh đó minh họa chuyển cảnh. Bố cục chữ lớn trong Settings cuộn theo chiều dọc. Giảm chuyển động và độ trong suốt được thử qua cấu hình UI test.
+- Cài và ký bằng LCSign, điều khiển trên màn hình khóa và phát nền cần xác nhận trên iPhone thật.
