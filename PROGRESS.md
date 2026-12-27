@@ -92,3 +92,7 @@ iPhone. Swift dừng ở nhãn đối số của `onSubmit` trong ô tìm nguồ
 Commit sửa Swift là `a162e8c`. GitHub hủy lần đầu của lượt #52058582639
 sau 15 phút vì không cấp runner macOS ARM. Đã chạy lại đúng job của commit
 này. Gói mã nguồn `Zhinsound-a162e8c-source.zip` đã qua kiểm tra ZIP.
+
+Đã build và kiểm tra ZIP IPA của commit `a162e8c` ở lần chạy lại #52058582639.
+Artifact #17958815058 đã được GitHub upload và chứa IPA chưa ký cùng mã nguồn
+tương ứng. Job đang kiểm thử đường vào màn Nguồn nhạc trong simulator.

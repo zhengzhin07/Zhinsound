@@ -164,3 +164,11 @@ dịch Swift dừng ở lỗi `onSubmit` và lượt này chưa xuất IPA. Lệ
   khi chưa cấp runner macOS ARM. Đã yêu cầu chạy lại.
 - [Mã nguồn theo commit a162e8c](https://github.com/zhengzhin07/Zhinsound/archive/a162e8cd65de45a8078e34111ea6d732ba8cf370.zip).
   Có thể mở target SwiftUI kèm nguồn nhạc từ `native/project-online.yml`.
+
+### IPA tích hợp đã xuất
+
+[Tải IPA và mã nguồn a162e8c](https://github.com/zhengzhin07/Zhinsound/actions/runs/52058582639/artifacts/17958815058).
+Giải nén gói GitHub để lấy `Zhinsound-SwiftUI-provider-unsigned.ipa` và
+`Zhinsound-source.zip`. IPA chưa ký, dùng iOS 17 trở lên, bundle
+`app.zhinsound.player`. Lần chạy lại đã biên dịch và kiểm tra gói thành công.
+Bước kiểm thử màn Nguồn nhạc trên simulator đang chạy.
