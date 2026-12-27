@@ -28,6 +28,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
       - name: Prepare build tools
         run: |
           xcodebuild -version
@@ -47,6 +50,7 @@ jobs:
             Zhinsound-source.zip
           if-no-files-found: error
           compression-level: 0
+          include-hidden-files: true
       - name: Verify the provider screen in the simulator
         run: bash native/Scripts/online_review.sh
       - uses: actions/upload-artifact@v7

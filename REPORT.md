@@ -154,3 +154,7 @@ mục. Đăng nhập ở đó không cấp luồng Spotify cho player này.
 - [Bản tích hợp nguồn nhạc #52053302106](https://github.com/zhengzhin07/Zhinsound/actions/runs/52053302106)
   build từ `435fa07`. IPA và mã nguồn tương ứng được xuất cùng artifact
   `Zhinsound-SwiftUI-provider-unsigned` khi bước đóng gói hoàn tất.
+
+Framework Spotube của lượt #52053302106 đã được Xcode import. Bước biên
+dịch Swift dừng ở lỗi `onSubmit` và lượt này chưa xuất IPA. Lệnh gọi đã
+được sửa, sau đó sẽ chạy lại quy trình đóng gói và test simulator.

@@ -15,7 +15,8 @@ final class ProviderEntryTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Nguồn nhạc"].waitForExistence(timeout: 10))
         let jellyfin = app.buttons["provider-jellyfin"]
         XCTAssertTrue(jellyfin.waitForExistence(timeout: 15))
-        XCTAssertTrue(jellyfin.isEnabled)
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: jellyfin)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 15), .completed)
         XCTAssertTrue(app.buttons["provider-import"].exists)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "nguon-nhac-zhinsound"

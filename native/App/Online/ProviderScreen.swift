@@ -148,7 +148,7 @@ struct ProviderScreen: View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Tìm bài trong nguồn nhạc", text: $query)
                 .submitLabel(.search)
-                .onSubmit(perform: find)
+                .onSubmit { find() }
                 .padding(13)
                 .studioGlass(14)
                 .accessibilityIdentifier("provider-search-query")
