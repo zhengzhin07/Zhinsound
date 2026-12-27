@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import UIKit
-import MaxMusicCore
+import ZhinsoundCore
 
 @MainActor
 final class MusicLibrary: ObservableObject {
@@ -25,7 +25,7 @@ final class MusicLibrary: ObservableObject {
         } else {
             root = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory
         }
-        folder = root.appendingPathComponent("MaxMusicLibrary", isDirectory: true)
+        folder = root.appendingPathComponent("ZhinsoundLibrary", isDirectory: true)
         manifest = folder.appendingPathComponent("library.json")
         artworkCache.countLimit = 24
         do {

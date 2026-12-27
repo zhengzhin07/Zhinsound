@@ -205,7 +205,7 @@ class IssueReportViewModel(
         }
     }
 
-    private fun fileName() = "maxmusic-report-${session?.session?.id ?: crash?.sessionId ?: "log"}"
+    private fun fileName() = "zhinsound-report-${session?.session?.id ?: crash?.sessionId ?: "log"}"
 
     // ---- GitHub ------------------------------------------------------------------------------------------------------
 

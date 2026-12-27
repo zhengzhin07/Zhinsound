@@ -132,7 +132,7 @@ private struct LicenseButton: View {
     private var licenseText: String {
         guard let url = Bundle.main.url(forResource: "LICENSE", withExtension: nil),
               let text = try? String(contentsOf: url, encoding: .utf8)
-        else { return "Giấy phép GNU AGPL v3 đi kèm mã nguồn dự án MaxMusic." }
+        else { return "Giấy phép GNU AGPL v3 đi kèm mã nguồn dự án Zhinsound." }
         return text
     }
 }

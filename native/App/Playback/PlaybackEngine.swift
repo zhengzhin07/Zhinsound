@@ -2,7 +2,7 @@ import AVFoundation
 import Combine
 import MediaPlayer
 import UIKit
-import MaxMusicCore
+import ZhinsoundCore
 
 enum SleepChoice: Equatable {
     case minutes(Int)

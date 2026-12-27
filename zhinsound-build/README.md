@@ -1,4 +1,4 @@
-# Nền mã nguồn MaxMusic iOS
+# Nền mã nguồn Zhinsound iOS
 
 Bản iOS cá nhân hóa từ Spotube 6.3.0 ở commit
 `4f6b0c433c02f4423675760f90a76acf75ff488b`, sửa ngày 26/12/2026. Mã
@@ -8,8 +8,8 @@ trong `LICENSE`, `iosApp/iosApp/NOTICE.txt` và Cài đặt → Giấy phép mã
 ## Tùy chỉnh trên source
 
 - Tên dưới biểu tượng và Bundle ID ở `iosApp/Configuration/Config.xcconfig`.
-  Sửa `MAXMUSIC_DISPLAY_NAME` và `MAXMUSIC_BUNDLE_ID`. Build mặc định dùng
-  `app.maxmusic.player`. Một Bundle ID mới tạo vùng dữ liệu iOS riêng.
+  Sửa `ZHINSOUND_DISPLAY_NAME` và `ZHINSOUND_BUNDLE_ID`. Build mặc định dùng
+  `app.zhinsound.player`. Một Bundle ID mới tạo vùng dữ liệu iOS riêng.
 - Tên trong Home và onboarding lấy từ `welcome_app_name` trong
   `composeApp/src/commonMain/composeResources/values*/strings.xml`.
   Logo onboarding dùng `drawable/spotube_logo.png` trong cùng cây tài nguyên.
@@ -33,20 +33,20 @@ dự án, CocoaPods, JDK 21, Rust qua rustup và các công cụ dòng lệnh c�
 Xcode. Chạy từ thư mục gốc của source:
 
 ```bash
-bash maxmusic-build/build_ios.sh
+bash zhinsound-build/build_ios.sh
 ```
 
 Script dùng CocoaPods tạo `iosApp/iosApp.xcworkspace`, build scheme
 `iosApp` ở cấu hình Release và xuất IPA chưa ký tại
-`build/maxmusic-ios/MaxMusic-from-source.ipa`. Ký bằng profile phù hợp với
-Bundle ID bạn chọn. Bản build từ source có tiến trình MaxMusic. Tài nguyên Compose được Gradle sinh lại từ XML khi
+`build/zhinsound-ios/Zhinsound-from-source.ipa`. Ký bằng profile phù hợp với
+Bundle ID bạn chọn. Bản build từ source có tiến trình Zhinsound. Tài nguyên Compose được Gradle sinh lại từ XML khi
 build. Bản vá bỏ khởi tạo cầu ghi log Rust trên iOS vẫn có trong
 `MainViewController.kt`.
 
 ## Build bằng GitHub Actions
 
-Trong repo, mở **Actions → Build MaxMusic iOS → Run workflow**. Khi run
-thành công, tải **MaxMusic-iOS-unsigned** trong phần **Artifacts**, giải nén
+Trong repo, mở **Actions → Build Zhinsound iOS → Run workflow**. Khi run
+thành công, tải **Zhinsound-iOS-unsigned** trong phần **Artifacts**, giải nén
 và ký file IPA với profile của bạn. Workflow cần quyền đọc repo và chạy trên
 runner macOS của GitHub. Các workflow upstream được lưu trong
-`maxmusic-build/upstream-workflows/` để tra cứu.
+`zhinsound-build/upstream-workflows/` để tra cứu.

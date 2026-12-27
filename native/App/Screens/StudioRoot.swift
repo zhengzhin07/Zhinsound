@@ -1,6 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import MaxMusicCore
+import ZhinsoundCore
 
 private enum StudioSheet: String, Identifiable {
     case queue, sleep
@@ -82,7 +82,7 @@ struct StudioRoot: View {
                 .environment(\.musicPalette, effectivePalette)
                 .preferredColorScheme(.dark)
         }
-        .alert("MaxMusic", isPresented: errorPresented) {
+        .alert("Zhinsound", isPresented: errorPresented) {
             Button("Đóng", role: .cancel) { clearError() }
         } message: {
             Text(library.errorText ?? player.errorText ?? "")

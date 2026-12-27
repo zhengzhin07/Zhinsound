@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import MaxMusicCore
+import ZhinsoundCore
 
 enum StudioTab: String, CaseIterable, Identifiable {
     case home, library, search, settings

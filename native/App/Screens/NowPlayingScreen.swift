@@ -1,5 +1,5 @@
 import SwiftUI
-import MaxMusicCore
+import ZhinsoundCore
 
 struct NowPlayingScreen: View {
     @ObservedObject var library: MusicLibrary

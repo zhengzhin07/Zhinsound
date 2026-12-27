@@ -14,13 +14,13 @@ enum StudioTestFlags {
 
 enum AppIdentity {
     static var title: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "MaxMusic"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Zhinsound"
     }
 }
 
 @main
 @MainActor
-struct MaxMusicApp: App {
+struct ZhinsoundApp: App {
     @StateObject private var library: MusicLibrary
     @StateObject private var player: PlaybackEngine
 

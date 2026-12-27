@@ -37,7 +37,7 @@ def selected(family):
             if supported and kind["identifier"] not in supported:
                 continue
             creation = subprocess.run(
-                ["xcrun", "simctl", "create", f"MaxMusic {family} {kind['name']}",
+                ["xcrun", "simctl", "create", f"Zhinsound {family} {kind['name']}",
                  kind["identifier"], runtime["identifier"]], capture_output=True, text=True
             )
             if creation.returncode == 0:

@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MaxMusicCore
+@testable import ZhinsoundCore
 
 final class CoreTests: XCTestCase {
     func testRepeatDoesNotInterceptManualNext() {

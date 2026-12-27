@@ -10,7 +10,7 @@ struct WelcomeScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                MusicCover(title: "Quỹ đạo MaxMusic", radius: 32)
+                MusicCover(title: "Quỹ đạo Zhinsound", radius: 32)
                     .frame(maxWidth: 232)
                     .shadow(color: palette.tint.opacity(0.20), radius: 31)
                     .padding(.top, 17)

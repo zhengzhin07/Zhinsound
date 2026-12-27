@@ -4,30 +4,30 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .xcode-build/screenshots
 xcodegen generate --spec project.yml
-xcodebuild -list -project MaxMusicNative.xcodeproj
+xcodebuild -list -project ZhinsoundNative.xcodeproj
 
 package_ipa() {
-xcodebuild build -project MaxMusicNative.xcodeproj -scheme MaxMusic \
+xcodebuild build -project ZhinsoundNative.xcodeproj -scheme Zhinsound \
     -configuration Release -destination 'generic/platform=iOS' \
     -derivedDataPath .xcode-build/device CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-app=".xcode-build/device/Build/Products/Release-iphoneos/MaxMusic.app"
-[[ -x "$app/MaxMusic" ]]
+app=".xcode-build/device/Build/Products/Release-iphoneos/Zhinsound.app"
+[[ -x "$app/Zhinsound" ]]
 stage="$(mktemp -d '.xcode-build/package.XXXXXXXX')"
 mkdir "$stage/Payload"
-ditto "$app" "$stage/Payload/MaxMusic.app"
-output="$PWD/.xcode-build/MaxMusic-native-unsigned.ipa"
+ditto "$app" "$stage/Payload/Zhinsound.app"
+output="$PWD/.xcode-build/Zhinsound-native-unsigned.ipa"
 ( cd "$stage" && zip -qry "$output" Payload )
 unzip -tq "$output"
 python3 - <<'PY'
 import plistlib
 import zipfile
 
-prefix = "Payload/MaxMusic.app/"
-with zipfile.ZipFile(".xcode-build/MaxMusic-native-unsigned.ipa") as bundle:
+prefix = "Payload/Zhinsound.app/"
+with zipfile.ZipFile(".xcode-build/Zhinsound-native-unsigned.ipa") as bundle:
     meta = plistlib.loads(bundle.read(prefix + "Info.plist"))
-    assert meta["CFBundleIdentifier"] == "app.maxmusic.native"
+    assert meta["CFBundleIdentifier"] == "app.zhinsound.native"
     assert meta["UIBackgroundModes"] == ["audio"]
-    for name in ["MaxMusic", "neon-rain.mp3", "first-light.m4a", "horizon.flac", "neon-rain.lrc", "LICENSE"]:
+    for name in ["Zhinsound", "neon-rain.mp3", "first-light.m4a", "horizon.flac", "neon-rain.lrc", "LICENSE"]:
         assert prefix + name in bundle.namelist(), name
 PY
 shasum -a 256 "$output"
@@ -47,7 +47,7 @@ review_simulators() {
         xcrun simctl bootstatus "$device" -b
         result=".xcode-build/ui-$family.xcresult"
         status=0
-        xcodebuild test -project MaxMusicNative.xcodeproj -scheme MaxMusic \
+        xcodebuild test -project ZhinsoundNative.xcodeproj -scheme Zhinsound \
             -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
             -derivedDataPath .xcode-build/simulator -resultBundlePath "$result" \
             CODE_SIGNING_ALLOWED=NO || status=$?

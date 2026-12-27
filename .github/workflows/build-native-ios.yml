@@ -1,4 +1,4 @@
-name: Build MaxMusic SwiftUI
+name: Build Zhinsound SwiftUI
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: maxmusic-native-${{ github.ref }}
+  group: zhinsound-native-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -37,8 +37,8 @@ jobs:
         run: bash native/Scripts/ios_ci.sh package
       - uses: actions/upload-artifact@v7
         with:
-          name: MaxMusic-native-unsigned
-          path: native/.xcode-build/MaxMusic-native-unsigned.ipa
+          name: Zhinsound-native-unsigned
+          path: native/.xcode-build/Zhinsound-native-unsigned.ipa
           if-no-files-found: error
           compression-level: 0
       - name: Simulator tests and screenshots
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: MaxMusic-Simulator-Review
+          name: Zhinsound-Simulator-Review
           path: |
             native/.xcode-build/screenshots/
             native/.xcode-build/*.xcresult

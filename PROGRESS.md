@@ -1,8 +1,8 @@
-# Tiến độ MaxMusic iOS
+# Tiến độ Zhinsound iOS
 
-Tiếp tục trên nhánh `build/night` của dự án MaxMusic tại `/workspace/maxmusic-ios`.
+Tiếp tục trên nhánh `build/night` của dự án Zhinsound tại `/workspace/zhinsound`.
 Mục tiêu là bản SwiftUI iOS 17 trở lên theo prompt, theo đúng thứ tự màn hình.
-Tên hiện tại là MaxMusic và cấu hình hiển thị nằm trong dự án XcodeGen.
+Tên hiện tại là Zhinsound và cấu hình hiển thị nằm trong dự án XcodeGen.
 
 | Chặng | Trạng thái |
 | --- | --- |
@@ -19,9 +19,9 @@ Tên hiện tại là MaxMusic và cấu hình hiển thị nằm trong dự án
 | 10. Cài đặt giao diện | Xong mã |
 | 11. Chào lần đầu và icon | Xong mã |
 | Kiểm tra lõi trên Linux | 8/8 test Swift đạt |
-| GitHub Actions, iPhone SE, Pro Max và IPA | Workflow đã viết, chờ repo MaxMusic và runner macOS |
+| GitHub Actions, iPhone SE, Pro Max và IPA | Đã xác nhận repo Zhinsound, chuẩn bị chạy CI |
 
-Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 404 và lần tạo qua tích hợp trước đó bị GitHub từ chối quyền. Chưa có remote được xác nhận cho dự án này. Đây là chặn push và runner macOS. Tiếp tục commit cục bộ. Repo GitHub ZhinMusic là một repo khác, không phải đích đã xác nhận cho mã MaxMusic.
+Repo dự án là [zhengzhin07/Zhinsound](https://github.com/zhengzhin07/Zhinsound). Tiếp tục build trên nhánh `build/night`. Nhánh này chứa target SwiftUI `Zhinsound` và lịch sử triển khai.
 
 - 2. Trang chủ và nhập nhạc: Đã thêm kệ bài hát, chip tâm trạng, tải tệp và đọc metadata, ảnh bìa, biên độ dạng sóng. Ba clip nguyên bản từ Sound đã được mã hóa thành MP3, M4A và FLAC. ffprobe và giải mã cục bộ đều đạt. Chưa có ảnh iOS.
 
@@ -41,8 +41,10 @@ Kết nối GitHub nhận tài khoản `zhengzhin07`. Repo `maxmusic-ios` trả 
 
 - 10. Cài đặt giao diện: Đã nối cả sáu theme, màu theo ảnh bìa hoặc chọn thủ công, lưu cấu hình, hẹn giờ và giấy phép. Sắc nhấn được điều chỉnh để chữ đen trên nút luôn đủ tương phản. Cú pháp Swift đạt.
 
-- 11. Chào lần đầu và biểu tượng: Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng MaxMusic tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.
+- 11. Chào lần đầu và biểu tượng: Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng Zhinsound tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.
 
-- 12. Vòng hoàn thiện: Đã tách cập nhật timeline khỏi các danh sách, chuyển sao chép tệp ra khỏi luồng chính, sửa parser LRC với BOM và giá trị offset bất thường, thêm ảnh bìa tự vẽ vào ba tệp demo và soát chỗ truy cập trên Dynamic Type lớn. 8/8 test Swift lõi đạt. Các bước XcodeGen, test UI, ảnh iPhone SE/Pro Max và xuất IPA có trong workflow, hiện chưa chạy vì GitHub chưa xác nhận remote MaxMusic.
+- 12. Vòng hoàn thiện: Đã tách cập nhật timeline khỏi các danh sách, chuyển sao chép tệp ra khỏi luồng chính, sửa parser LRC với BOM và giá trị offset bất thường, thêm ảnh bìa tự vẽ vào ba tệp demo và soát chỗ truy cập trên Dynamic Type lớn. 8/8 test Swift lõi đạt. Các bước XcodeGen, test UI, ảnh iPhone SE/Pro Max và xuất IPA có trong workflow, hiện chưa chạy vì GitHub chưa xác nhận remote Zhinsound.
 
 - 13. Rà lại bố cục compact: Đã cho thanh nổi nhường chỗ khi tìm kiếm đang mở bàn phím để tăng vùng kết quả trên màn nhỏ. Kiểm tra cú pháp và test kịch bản bàn phím đã được cập nhật. Chưa có simulator để đối chiếu ảnh.
+
+- 14. Đổi nhận diện sang Zhinsound: Đã cập nhật hai target iOS, Bundle ID, icon, metadata tệp mẫu, workflow và tên đầu ra. Repo mới đã được xác nhận.

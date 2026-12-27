@@ -1,6 +1,6 @@
 import XCTest
 
-final class MaxMusicUITests: XCTestCase {
+final class ZhinsoundUITests: XCTestCase {
     private let themes = ["liquid", "neon", "cyber", "sakura", "gold", "amoled"]
 
     override func setUpWithError() throws {

@@ -1,5 +1,5 @@
 import SwiftUI
-import MaxMusicCore
+import ZhinsoundCore
 
 struct TrackRow: View {
     let track: Track

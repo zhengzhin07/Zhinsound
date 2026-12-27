@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "MaxMusicCore",
+    name: "ZhinsoundCore",
     platforms: [.iOS(.v17)],
-    products: [.library(name: "MaxMusicCore", targets: ["MaxMusicCore"])],
+    products: [.library(name: "ZhinsoundCore", targets: ["ZhinsoundCore"])],
     targets: [
-        .target(name: "MaxMusicCore"),
-        .testTarget(name: "MaxMusicCoreTests", dependencies: ["MaxMusicCore"])
+        .target(name: "ZhinsoundCore"),
+        .testTarget(name: "ZhinsoundCoreTests", dependencies: ["ZhinsoundCore"])
     ]
 )

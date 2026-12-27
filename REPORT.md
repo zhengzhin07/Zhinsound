@@ -1,16 +1,16 @@
-# Báo cáo MaxMusic iOS
+# Báo cáo Zhinsound iOS
 
 ## Chặng khởi tạo
 
 - Nhánh triển khai là `build/night`. Dự án SwiftUI đặt trong `native/`.
-- GitHub chưa có remote MaxMusic truy cập được. Chưa có run macOS, ảnh simulator hoặc IPA SwiftUI.
-- Bản nguồn MaxMusic hiện tại có chỗ riêng cho pipeline hiện hữu. Bản SwiftUI sẽ có workflow và báo cáo riêng.
+- Repo [Zhinsound](https://github.com/zhengzhin07/Zhinsound) đã có quyền push. Nhánh dự án là `build/night`.
+- Bản nguồn Zhinsound hiện tại có chỗ riêng cho pipeline hiện hữu. Bản SwiftUI sẽ có workflow và báo cáo riêng.
 
 ## 1. Hệ thống thiết kế
 
 - Sáu bảng màu, thành phần chung, kính theo iOS và nền thay thế khi giảm độ trong suốt.
 - Swift 6.2.3 trên Linux chạy đạt 4 test tìm kiếm tiếng Việt, hàng chờ, lặp và LRC. Các tệp SwiftUI đã qua phân tích cú pháp.
-- Build iOS và ảnh simulator cần macOS. Chưa xác nhận tên remote cho MaxMusic.
+- Build iOS và ảnh simulator cần macOS. Chưa xác nhận tên remote cho Zhinsound.
 
 ## 2. Trang chủ và nhập nhạc
 
@@ -50,11 +50,11 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 
 ## 11. Chào lần đầu và biểu tượng
 
-Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng MaxMusic tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.
+Đã thêm onboarding có nhập tệp, thêm nhạc mẫu hoặc vào thẳng app. Biểu tượng Zhinsound tự vẽ, đã có asset 1024 px. Một tệp LRC tự viết đi kèm clip không lời để thử đồng bộ. Cú pháp Swift đạt.
 
 ## 12. Vòng hoàn thiện
 
-Đã tách cập nhật timeline khỏi các danh sách, chuyển sao chép tệp ra khỏi luồng chính, sửa parser LRC với BOM và giá trị offset bất thường, thêm ảnh bìa tự vẽ vào ba tệp demo và soát chỗ truy cập trên Dynamic Type lớn. 8/8 test Swift lõi đạt. Các bước XcodeGen, test UI, ảnh iPhone SE/Pro Max và xuất IPA có trong workflow, hiện chưa chạy vì GitHub chưa xác nhận remote MaxMusic.
+Đã tách cập nhật timeline khỏi các danh sách, chuyển sao chép tệp ra khỏi luồng chính, sửa parser LRC với BOM và giá trị offset bất thường, thêm ảnh bìa tự vẽ vào ba tệp demo và soát chỗ truy cập trên Dynamic Type lớn. 8/8 test Swift lõi đạt. Các bước XcodeGen, test UI, ảnh iPhone SE/Pro Max và xuất IPA có trong workflow, sẽ chạy trên repo Zhinsound.
 
 ### Kết quả đã kiểm tra
 
@@ -64,17 +64,17 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 | Mã giao diện | Đã phân tích cú pháp Swift, kiểm tra cấu hình dự án và shell |
 | Dữ liệu mẫu | MP3 18,024 giây, M4A và FLAC 18 giây. Cả ba giải mã được và có ảnh bìa được nhúng |
 | Accessibility | Đã viết nhánh giao diện cho giảm chuyển động, giảm độ trong suốt và test chữ lớn. Chưa có kết quả từ simulator |
-| Xcode, ảnh chụp và IPA | Chưa chạy. Môi trường này chạy Linux. Repo `zhengzhin07/maxmusic-ios` trả 404 |
+| Xcode, ảnh chụp và IPA | Chưa chạy. Môi trường này chạy Linux. Đã chuẩn bị chạy trên runner macOS của GitHub |
 
 ### Ảnh và IPA
 
-Workflow **Build MaxMusic SwiftUI** đặt ở `.github/workflows/build-native-ios.yml`.
+Workflow **Build Zhinsound SwiftUI** đặt ở `.github/workflows/build-native-ios.yml`.
 Nó có logic chọn iPhone SE và Pro Max, chụp các màn ở sáu theme và lưu vào
-artifact **MaxMusic-Simulator-Review**. Chưa có ảnh simulator để đính kèm.
-File IPA chưa ký sẽ xuất hiện ở artifact **MaxMusic-native-unsigned** sau khi
+artifact **Zhinsound-Simulator-Review**. Chưa có ảnh simulator để đính kèm.
+File IPA chưa ký sẽ xuất hiện ở artifact **Zhinsound-native-unsigned** sau khi
 runner macOS build. Cách ký và cấu hình nằm trong `native/README.md`.
 
-Bản native là mục tiêu SwiftUI phát tệp cục bộ trong cùng dự án MaxMusic. Các
+Bản native là mục tiêu SwiftUI phát tệp cục bộ trong cùng dự án Zhinsound. Các
 plugin phát trực tuyến của bản Compose có entrypoint riêng. Audio nền, điều
 khiển khóa màn hình, nhập từ iCloud, màu theo ảnh bìa, bố cục thực tế và tốc
 độ cuộn cần xác thực trên iOS.
@@ -82,3 +82,11 @@ khiển khóa màn hình, nhập từ iCloud, màu theo ảnh bìa, bố cục t
 ## 13. Rà lại bố cục compact
 
 Đã cho thanh nổi nhường chỗ khi tìm kiếm đang mở bàn phím để tăng vùng kết quả trên màn nhỏ. Kiểm tra cú pháp và test kịch bản bàn phím đã được cập nhật. Chưa có simulator để đối chiếu ảnh.
+
+## 14. Nhận diện Zhinsound
+
+Target SwiftUI dùng Bundle ID `app.zhinsound.native`. Bản Compose dùng
+`app.zhinsound.player`. iOS cấp vùng dữ liệu riêng cho ID mới. Tên sản phẩm,
+target Xcode, icon chữ Z, tên nghệ sĩ mẫu, tài liệu và artifact đều dùng
+Zhinsound. Thông báo bản quyền và giấy phép của các thành phần mã nguồn
+mở được kèm cùng mã.

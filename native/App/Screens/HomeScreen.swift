@@ -1,5 +1,5 @@
 import SwiftUI
-import MaxMusicCore
+import ZhinsoundCore
 
 private enum HomeMood: String, CaseIterable, Identifiable {
     case all, focus, chill, night

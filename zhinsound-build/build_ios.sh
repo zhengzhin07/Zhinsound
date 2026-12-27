@@ -10,8 +10,8 @@ for command in xcodebuild pod java rustup zip ditto; do
     fi
 done
 
-output="$PWD/build/maxmusic-ios"
-ipa="$output/MaxMusic-from-source.ipa"
+output="$PWD/build/zhinsound-ios"
+ipa="$output/Zhinsound-from-source.ipa"
 if [[ -e "$ipa" ]]; then
     printf 'Output already exists: %s\n' "$ipa" >&2
     exit 1
@@ -26,12 +26,12 @@ xcodebuild -workspace iosApp/iosApp.xcworkspace -scheme iosApp \
     -derivedDataPath "$output" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
     CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= build
 
-app="$output/Build/Products/Release-iphoneos/MaxMusic.app"
-[[ -x "$app/MaxMusic" ]]
+app="$output/Build/Products/Release-iphoneos/Zhinsound.app"
+[[ -x "$app/Zhinsound" ]]
 cmp -s "$app/LICENSE.txt" LICENSE
 stage="$(mktemp -d "$output/package.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/Payload"
-ditto "$app" "$stage/Payload/MaxMusic.app"
+ditto "$app" "$stage/Payload/Zhinsound.app"
 ( cd "$stage" && zip -qry "$ipa" Payload )
 printf '%s\n' "$ipa"

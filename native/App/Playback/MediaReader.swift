@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
-import MaxMusicCore
+import ZhinsoundCore
 
 enum MusicFileError: LocalizedError {
     case unsupported, couldNotRead, emptyLyrics, tooLarge
@@ -41,7 +41,7 @@ enum MediaReader {
         let tags = (try? await asset.load(.commonMetadata)) ?? []
         let taggedTitle = await text(for: .commonKeyTitle, in: tags)
         let title = preferredTitle ?? taggedTitle ?? fallback
-        let artist = await text(for: .commonKeyArtist, in: tags) ?? (isDemo ? "MaxMusic Studio" : "Chưa rõ nghệ sĩ")
+        let artist = await text(for: .commonKeyArtist, in: tags) ?? (isDemo ? "Zhinsound Studio" : "Chưa rõ nghệ sĩ")
         let album = await text(for: .commonKeyAlbumName, in: tags) ?? (isDemo ? "Quỹ đạo" : "Tệp đã nhập")
         var cover: String?
         if let item = tags.first(where: { $0.commonKey == .commonKeyArtwork }),

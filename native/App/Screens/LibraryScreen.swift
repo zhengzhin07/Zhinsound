@@ -1,5 +1,5 @@
 import SwiftUI
-import MaxMusicCore
+import ZhinsoundCore
 
 enum LibraryRoute: Hashable {
     case album(CollectionKey)
@@ -58,7 +58,7 @@ struct LibraryScreen: View {
             get: { trackToRemove != nil }, set: { if !$0 { trackToRemove = nil } }
         ), titleVisibility: .visible) {
             if let trackToRemove {
-                Button("Xóa khỏi MaxMusic", role: .destructive) {
+                Button("Xóa khỏi Zhinsound", role: .destructive) {
                     if library.deleteTrack(trackToRemove) { player.removeTrack(trackToRemove) }
                     self.trackToRemove = nil
                 }
