@@ -1,5 +1,9 @@
 # Báo cáo Zhinmusic iOS
 
+### 14. Giới hạn xác minh trên iOS
+
+Job **device** cho bản 15 thành công. GitHub đã hủy job **simulator** cả trong lượt chạy riêng do không cấp được máy Mac arm64. Chưa có kết quả iOS Simulator cho bản 15, gồm việc hiển thị vùng máy và tìm kiếm sau khi khởi động. [Ảnh kiểm tra bản 14](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986573836) ở `compact-first.png` và `large-first.png` cho thấy có danh mục trực tuyến ở lần mở đầu trên SE 3 và 17 Pro Max. Chưa xác nhận đăng nhập, phát bài cụ thể, tua, tải, lời đồng bộ và phát nền trên máy thật. Ảnh danh mục không chứng minh khả năng phát của từng mục.
+
 ### 13. Bản 15 đã xuất tệp IPA
 
 Đã build ở `1797264` trên nhánh `build/night`. [IPA chưa ký](https://github.com/zhengzhin07/Zhinsound/actions/runs/52138999863/artifacts/17991896173) nằm trong ZIP. [Mã nguồn tương ứng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52138999863/artifacts/17990579831). Dùng LCSign với profile phù hợp. Bundle mặc định `app.zhinsound.player`, arm64, iOS 15 trở lên. SHA-256 của IPA `be65ae3bd48579d597b1f9e15257442cd51bed5c4b5696ea0340d239fc291bc4`, 50.303.336 byte. Đã kiểm tra toàn bộ bản tải về, có hai plugin và 22 mô-đun trùng mã băm. 169 kiểm thử JVM và 4 lần khởi động kiểm tra đạt trên bản sao Linux. Dữ liệu cài mới lấy vùng iOS, khi thiếu mã vùng thì dùng Việt Nam. Lựa chọn đã lưu được giữ nguyên. Từng dịch vụ quyết định danh mục và quyền phát. Cần kiểm tra thêm trên iPhone thật.
