@@ -34,7 +34,8 @@ import org.koin.core.module.dsl.withOptions
 import org.koin.dsl.module
 
 actual val platformModules = module {
-    singleOf(::Paths)
+    // The iOS provider bridge also exposes a scoped Paths(String) constructor.
+    single<Paths> { Paths() }
     single<NetworkMonitor> { IosNetworkMonitor() } withOptions {
         createdAtStart()
         onClose { it?.dispose() }

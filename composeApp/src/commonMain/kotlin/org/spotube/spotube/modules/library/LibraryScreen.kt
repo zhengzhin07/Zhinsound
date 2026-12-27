@@ -111,7 +111,6 @@ import compose.icons.feathericons.Download
 import compose.icons.feathericons.Grid
 import compose.icons.feathericons.List
 import compose.icons.feathericons.Upload
-import spotube.composeapp.generated.resources.*
 
 @Composable
 fun LibraryScreen(libraryState: LibraryState = koinInject()) {

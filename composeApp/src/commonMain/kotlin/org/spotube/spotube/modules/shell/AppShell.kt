@@ -42,6 +42,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import org.jetbrains.compose.resources.stringResource
+import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.player_now_playing
 import org.spotube.spotube.core.ui.component.LocalZhin
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -434,7 +437,7 @@ internal fun CompactPlayerOverlay(
             detents = listOf(partialDetent, SheetDetent.FullyExpanded),
             // A spring carries the fling velocity into the settle, so releasing mid-drag
             // glides to the nearest detent instead of stalling and then easing like a tween.
-            animationSpec = spring(
+            animationSpec = if (LocalZhin.current?.reduceMotion == true) snap() else spring(
                 dampingRatio = Spring.DampingRatioNoBouncy,
                 stiffness = Spring.StiffnessMediumLow)
         )
@@ -483,66 +486,70 @@ internal fun CompactPlayerOverlay(
         DockScrollConnection(with(density) { 24.dp.toPx() }, viewModel::setCollapsed)
     }
     CompositionLocalProvider(LocalDockProgress provides compact.coerceIn(0f, 1f)) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (design == null) content()
-        else Box(Modifier.fillMaxSize().then(if (dockEnabled) Modifier.nestedScroll(scroll) else Modifier)) { content() }
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (design == null) content()
+            else Box(Modifier.fillMaxSize().then(if (dockEnabled) Modifier.nestedScroll(scroll) else Modifier)) { content() }
 
-        UnstyledBottomSheet(
-            state = sheetState,
-            modifier = Modifier
-                .fillMaxSize()
-                .zeroSizeUnless(!chromeUiState.hideFloatingPlayer || expandedPlayerVisible)
-        ) {
-            Sheet(modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    if (expandedPlayerComposed) {
-                        expandedPlayer(
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    alpha = viewModel.compactSheetUiState(progress).expandedPlayerAlpha
-                                },
-                            { scope.launch { sheetState.animateTo(partialDetent) } }
-                        )
-                    }
+            UnstyledBottomSheet(
+                state = sheetState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zeroSizeUnless(!chromeUiState.hideFloatingPlayer || expandedPlayerVisible)
+            ) {
+                Sheet(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (expandedPlayerComposed) {
+                            expandedPlayer(
+                                Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        alpha = viewModel.compactSheetUiState(progress).expandedPlayerAlpha
+                                    },
+                                { scope.launch { sheetState.animateTo(partialDetent) } }
+                            )
+                        }
 
-                    // Always composed: building it (view model, cover art, player state) only once
-                    // progress drops below the fade-out point stalls the collapse mid-drag.
-                    Column(modifier = Modifier.fillMaxWidth().then(
-                        if (design != null) Modifier.padding(
-                            top = 4.dp + 66.dp * compact, start = 12.dp + 60.dp * compact,
-                            end = 12.dp + 60.dp * compact
-                        ) else Modifier
-                    )) {
-                        floatingPlayer(
-                            Modifier
-                                .zeroSizeUnless(floatingPlayerVisible)
-                                .graphicsLayer {
-                                    alpha = viewModel.floatingPlayerAlpha(progress)
-                                }
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    enabled = floatingPlayerVisible,
-                                    onClick = { scope.launch { sheetState.animateTo(SheetDetent.FullyExpanded) } }
-                                ))
+                        // Always composed: building it (view model, cover art, player state) only once
+                        // progress drops below the fade-out point stalls the collapse mid-drag.
+                        Column(modifier = Modifier.fillMaxWidth().then(
+                            if (design != null) Modifier.padding(
+                                top = 4.dp + 66.dp * compact, start = 12.dp + 60.dp * compact,
+                                end = 12.dp + 60.dp * compact
+                            ) else Modifier
+                        )) {
+                            floatingPlayer(
+                                Modifier
+                                    .zeroSizeUnless(floatingPlayerVisible)
+                                    .graphicsLayer {
+                                        alpha = viewModel.floatingPlayerAlpha(progress)
+                                    }
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        enabled = floatingPlayerVisible,
+                                        onClickLabel = stringResource(Res.string.player_now_playing),
+                                        onClick = {
+                                            design?.feedback()
+                                            scope.launch { sheetState.animateTo(SheetDetent.FullyExpanded) }
+                                        }
+                                    ))
+                        }
                     }
                 }
             }
-        }
 
-        bottomBar(
-            Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .zeroSizeUnless(bottomBarVisible)
-                .onSizeChanged { size ->
-                    viewModel.onBottomBarMeasured(with(density) { size.height.toDp() })
-                }
-                .graphicsLayer {
-                    alpha = viewModel.floatingPlayerAlpha(progress)
-                })
-    }
+            bottomBar(
+                Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .zeroSizeUnless(bottomBarVisible)
+                    .onSizeChanged { size ->
+                        viewModel.onBottomBarMeasured(with(density) { size.height.toDp() })
+                    }
+                    .graphicsLayer {
+                        alpha = viewModel.floatingPlayerAlpha(progress)
+                    })
+        }
     }
 }
 

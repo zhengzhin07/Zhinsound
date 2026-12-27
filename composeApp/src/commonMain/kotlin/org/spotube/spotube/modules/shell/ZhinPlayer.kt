@@ -48,6 +48,8 @@ internal fun ZhinPlayer(
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color(0x66000000), .24f to Color.Transparent, .55f to Color(0x99000000),
             .7f to Color(0xDE030309), 1f to Color(0xFF040308))))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(510.dp)
+            .background(Brush.verticalGradient(0f to Color.Transparent, .28f to Color(0x99030307), 1f to Color(0xE604040A))))
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val height = maxHeight
             val short = height < 565.dp
@@ -61,9 +63,7 @@ internal fun ZhinPlayer(
                     Box(Modifier.size(58.dp, 5.dp).background(muted, CircleShape))
                 }
                 Spacer(Modifier.weight(1f))
-                Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
-                    listOf(Color.Transparent, Color.Black.copy(.55f), Color.Black.copy(.55f))
-                )).padding(top = 20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(state.title, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp,

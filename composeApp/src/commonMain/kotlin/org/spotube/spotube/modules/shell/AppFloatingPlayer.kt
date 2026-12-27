@@ -46,6 +46,9 @@ import org.spotube.spotube.core.ui.theming.engine.AppSlots
 import org.spotube.spotube.core.ui.theming.engine.AppState
 import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import org.spotube.spotube.core.jam.JamRoomService
+import org.spotube.spotube.core.jam.JamRole
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -106,8 +109,9 @@ fun AppFloatingPlayer(
     }
 
     if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+        val guest = koinInject<JamRoomService>().role.collectAsState().value == JamRole.Guest
         ZhinMiniPlayer(playerUiState, if (onExpand == null) modifier else modifier.clickable(onClick = onExpand),
-            ::onPlayPause) { scope.launch { audioPlayer.skipToNext() } }
+            !guest, ::onPlayPause) { if (!guest) scope.launch { audioPlayer.skipToNext() } }
         return
     }
 

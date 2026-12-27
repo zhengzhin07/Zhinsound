@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 6. Kiểm tra tích hợp bản 12
+
+Hai test JUnit/Kotlin đã đạt và 36 tệp Kotlin qua kiểm tra cú pháp. Lượt macOS đầu phát hiện Koin không chọn được giữa Paths() và Paths(namespace). Đã chỉ định Paths() cho ứng dụng, giữ nguyên thư mục riêng của cầu nối cũ. Bổ sung nhãn VoiceOver cho thao tác mở trình phát và tôn trọng quyền đổi bài trong Jam. Bản 12 cần chạy lại CI.
+
 ### 5. Cài đặt, chào mừng và kiểm thử
 
 Nhóm cài đặt bo tròn, công tắc có vai trò VoiceOver, chọn mục bằng cả hàng. Dùng biểu tượng chữ Z của dự án ở màn chào và giữ ghi công. Đã thêm hai bài kiểm thử trạng thái cuộn và sắp xếp. Hướng dẫn xuất IPA nằm trong zhinsound-build/README.md. Đang chờ kết quả GitHub Actions.

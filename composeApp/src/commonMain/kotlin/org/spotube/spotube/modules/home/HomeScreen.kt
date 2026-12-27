@@ -77,7 +77,6 @@ import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
 import spotube.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.unit.sp
 import org.spotube.spotube.core.ui.component.ArtistCard
 import org.spotube.spotube.core.ui.component.ErrorDisplay
 import org.spotube.spotube.core.ui.component.PlaylistCard

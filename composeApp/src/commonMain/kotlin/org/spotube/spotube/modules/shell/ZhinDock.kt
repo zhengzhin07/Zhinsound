@@ -57,6 +57,7 @@ internal fun ZhinTabs(
     badge: @Composable () -> Unit
 ) {
     val fraction = LocalDockProgress.current
+    val shell = LocalAppShellViewModel.current
     val items = bottombarTabs.filterIsInstance<NavigationItem.Tab<*>>().filter { it.route != Routes.Settings }
     @Composable fun tab(item: NavigationItem.Tab<*>, target: Modifier) {
         val selected = item.route == navigationState.topLevelRoute
@@ -64,8 +65,11 @@ internal fun ZhinTabs(
             ZhinAction(item.icon, stringResource(item.title),
                 Modifier.fillMaxSize().clip(CircleShape)
                     .background(if (selected) ZhinAccent.copy(alpha = 0.24f) else Color.Transparent),
-                active = selected, tint = if (selected) ZhinAccent else AppTheme.colors.onSurface
-            ) { navigator.navigate(item.route) }
+                active = selected, tint = if (!selected) AppTheme.colors.onSurface else if (org.spotube.spotube.core.ui.theming.isLightAppearance()) Color(0xFF721F97) else Color(0xFFD995FF)
+            ) {
+                shell?.setCollapsed(false)
+                navigator.navigate(item.route)
+            }
             if (item.route == Routes.Library) Box(Modifier.align(Alignment.TopEnd)) { badge() }
         }
     }
@@ -89,7 +93,7 @@ internal fun ZhinTabs(
 
 @Composable
 internal fun ZhinMiniPlayer(
-    state: PlayerUiState, modifier: Modifier, onToggle: () -> Unit, onNext: () -> Unit
+    state: PlayerUiState, modifier: Modifier, canSkip: Boolean, onToggle: () -> Unit, onNext: () -> Unit
 ) {
     val tight = LocalDockProgress.current > 0.45f
     val playing = state.isPlaying || state.isBuffering
@@ -108,7 +112,7 @@ internal fun ZhinMiniPlayer(
                 stringResource(if (playing) Res.string.player_pause_content_description
                     else Res.string.player_play_content_description), onClick = onToggle)
             if (!tight) ZhinAction(Iconsax.IconsaxNext, stringResource(Res.string.player_next_content_description),
-                onClick = onNext)
+                enabled = canSkip, onClick = onNext)
         }
         PlayerLinearProgressBar(state.progress, state.bufferedProgress, state.isBuffering,
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 20.dp).height(2.dp))
