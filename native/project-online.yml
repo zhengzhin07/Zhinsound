@@ -11,6 +11,8 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
   Zhinsound:
+    type: application
+    platform: iOS
     sources:
       - path: App
         excludes: [Info.plist, Media]

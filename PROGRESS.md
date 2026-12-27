@@ -76,3 +76,7 @@ trong mục Giấy phép. Đang chạy bước kiểm tra và build trên nhánh
 hành có checksum. Bản này có kiểm thử simulator riêng cho đường vào Nguồn
 nhạc. Tám test lõi Swift đạt, mã Swift có và không có cờ tích hợp đều
 phân tích cú pháp thành công.
+
+Lượt macOS #52052385974 dừng khi XcodeGen đọc target thiếu loại và nền tảng.
+Đã bổ sung target application iOS. Đã tải gói Jellyfin công khai, kiểm tra
+ZIP, manifest Zipline và SHA-256 khớp với bản phát hành ghim trong app.
