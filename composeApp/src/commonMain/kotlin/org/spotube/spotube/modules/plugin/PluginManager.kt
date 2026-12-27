@@ -163,7 +163,8 @@ internal fun resolvePluginDir(baseDir: Path, pluginId: String): Path {
 class PluginManager(
     val database: Database,
     val paths: Paths,
-    private val httpClientFactory: HttpClientFactory) : KoinComponent, PluginProvider, AudioPluginSource, ScrobblePluginSource {
+    private val httpClientFactory: HttpClientFactory,
+    includeBuiltIns: Boolean = true) : KoinComponent, PluginProvider, AudioPluginSource, ScrobblePluginSource {
     private val logger by injectLogger<PluginManager>()
     private val publicSuffixes: PublicSuffixListRepository by inject()
 
@@ -177,6 +178,7 @@ class PluginManager(
     private val pendingLogoDir = "${paths.getApplicationCacheDirPath()}/pending-plugin-logos".toPath()
     val pluginsDirPath: Path get() = pluginsDir
     private val httpClient get() = httpClientFactory.default
+    private val builtInPlugins = if (includeBuiltIns) BUILT_IN_PLUGINS else emptyList()
 
     fun logoPathFor(pluginId: String): Path? {
         val dir = runCatching { resolvePluginDir(pluginsDir, pluginId) }.getOrNull() ?: return null
@@ -224,13 +226,13 @@ class PluginManager(
         .map { p ->
             val json = p[DatabaseKeys.PLUGINS_STATE_KEY]
             // Each category starts out with the built-in plugin that provides it.
-            val defaultSelectedPlugins = BUILT_IN_PLUGINS
+            val defaultSelectedPlugins = builtInPlugins
                 .flatMap { plugin -> plugin.abilities.map { it to plugin } }
                 .distinctBy { it.first }
                 .toMap()
             if (json == null) {
                 PluginManagerStates.Data(
-                    plugins = BUILT_IN_PLUGINS,
+                    plugins = builtInPlugins,
                     selectedPlugins = defaultSelectedPlugins
                 )
             } else {
@@ -240,7 +242,7 @@ class PluginManager(
                     // saved state: a saved copy can be from an older version and differ from
                     // today's definition, so match by id and drop it, then add the current
                     // built-ins. Saved user plugins are deduplicated by id too.
-                    val resolvedPlugins = BUILT_IN_PLUGINS +
+                    val resolvedPlugins = builtInPlugins +
                         res.plugins.filterNot { it.isBuiltIn }.distinctBy { it.id }
                     val resolvedPluginsById = resolvedPlugins.associateBy { it.id }
                     // Drop selections for plugins that don't actually declare the ability
@@ -258,7 +260,7 @@ class PluginManager(
                         selectedPlugins = selectedPlugins)
                 } catch (_: Exception) {
                     PluginManagerStates.Data(
-                        BUILT_IN_PLUGINS,
+                        builtInPlugins,
                         selectedPlugins = defaultSelectedPlugins
                     ) // Fallback on error
                 }

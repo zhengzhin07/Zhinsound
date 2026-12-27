@@ -154,3 +154,11 @@ IPA Online không có ComposeApp, tệp nhạc hoặc tệp lời.
 `8b53c82` đã lên `build/night`. Linux đạt 10/10 test Swift Core.
 [Build IPA](https://github.com/zhengzhin07/Zhinsound/actions/runs/52092697693) ·
 [Kiểm tra giao diện](https://github.com/zhengzhin07/Zhinsound/actions/runs/52092697731).
+
+## Build 9
+
+Đã xác minh hai gói do người dùng gửi trùng SHA-256 trên GitHub Releases.
+Đã nối Spotify 1.1.0 và YouTube Music 0.2.1 vào giao diện danh mục,
+kiểm tra quyền trước khi bật, tách dữ liệu phiên khỏi build cũ và mở
+bài bằng URL chính thức. Ghi công và đường dẫn mã nguồn tương ứng
+đi kèm IPA trong Cài đặt.

@@ -27,7 +27,13 @@ import platform.Foundation.NSUserDomainMask
 
 @Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
 @OptIn(ExperimentalForeignApi::class)
-actual class Paths {
+actual class Paths actual constructor() {
+    private var namespace: String? = null
+
+    internal constructor(namespace: String) : this() {
+        this.namespace = namespace
+    }
+
     actual fun getApplicationCacheDirPath(): String {
         // Return ios cache dir
         val cacheDirectory: NSURL? = NSFileManager.defaultManager.URLForDirectory(
@@ -37,7 +43,7 @@ actual class Paths {
             create = false,
             error = null)
 
-        return requireNotNull(cacheDirectory?.path)
+        return scoped(requireNotNull(cacheDirectory?.path))
     }
 
     actual fun getApplicationDataDirPath(): String {
@@ -49,7 +55,7 @@ actual class Paths {
             create = false,
             error = null)
 
-        return requireNotNull(documentDirectory?.path)
+        return scoped(requireNotNull(documentDirectory?.path))
     }
 
     actual fun getUserDownloadsDirPath(): String {
@@ -66,4 +72,6 @@ actual class Paths {
     actual fun getMusicCacheDirPath(): String {
         return getApplicationCacheDirPath() + "/music_cache"
     }
+
+    private fun scoped(directory: String): String = namespace?.let { "$directory/$it" } ?: directory
 }

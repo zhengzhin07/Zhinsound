@@ -50,6 +50,33 @@ final class CatalogEntryTests: XCTestCase {
     }
 
     @MainActor
+    func testBothBundledPluginsCanBeEnabled() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+
+        for (source, title) in [("spotify", "Spotify"), ("youTubeMusic", "YouTube Music")] {
+            let sourceButton = app.buttons["catalog-\(source)"]
+            XCTAssertTrue(sourceButton.waitForExistence(timeout: 10))
+            sourceButton.tap()
+            let review = app.buttons["catalog-plugin-review"]
+            XCTAssertTrue(review.waitForExistence(timeout: 20))
+            review.tap()
+            XCTAssertTrue(app.buttons["catalog-plugin-enable"].waitForExistence(timeout: 20))
+            XCTAssertTrue(app.staticTexts[title].firstMatch.exists)
+            capture(app, named: "Quyen-plugin-\(source)")
+            app.buttons["catalog-plugin-enable"].tap()
+            let ready = app.descendants(matching: .any).matching(NSPredicate(
+                format: "identifier == %@ OR identifier == %@", "catalog-plugin-account", "catalog-plugin-query"
+            )).firstMatch
+            let error = app.staticTexts["catalog-plugin-error"].firstMatch
+            XCTAssertTrue(ready.waitForExistence(timeout: 40), error.exists ? error.label : "Plugin did not start")
+            capture(app, named: "Danh-muc-\(source)")
+            app.buttons["Xong"].tap()
+        }
+    }
+
+    @MainActor
     private func capture(_ app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 xcodegen generate --spec project-online.yml
+export ORG_GRADLE_PROJECT_nightly=false
 
 build="$PWD/.xcode-build/online"
 xcodebuild -project ZhinsoundOnline.xcodeproj -scheme Zhinsound \
@@ -14,7 +15,10 @@ app="$build/Build/Products/Release-iphoneos/Zhinsound.app"
 test -x "$app/Zhinsound"
 test -f "$app/NOTICE.txt"
 [[ "$(plutil -extract UIBackgroundModes.0 raw -o - "$app/Info.plist")" == audio ]]
-test ! -e "$app/Frameworks/ComposeApp.framework"
+test -f "$app/Spotify.smplug"
+test -f "$app/YouTubeMusic.smplug"
+cmp -s "$app/Spotify.smplug" Plugins/Spotify.smplug
+cmp -s "$app/YouTubeMusic.smplug" Plugins/YouTubeMusic.smplug
 cmp -s "$app/LICENSE" ../LICENSE
 python3 - "$app" <<'PY'
 from pathlib import Path

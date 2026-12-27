@@ -198,7 +198,7 @@ val sharedModules = module {
 
     // Plugin system
     single { PublicSuffixListRepository.create(get(), get()) } withOptions { createdAtStart() }
-    singleOf(::PluginManager) {
+    single { PluginManager(get(), get(), get()) } withOptions {
         bind<PluginProvider>()
         bind<AudioPluginSource>()
         bind<ScrobblePluginSource>()

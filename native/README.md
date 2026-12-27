@@ -29,8 +29,14 @@ iOS 17 trở lên. Bản SwiftUI cục bộ dùng bundle `app.zhinsound.native`.
   `soundcloud.com/nghe-si/bai-hat` hoặc `soundcloud.com/nghe-si/sets/playlist`.
   Thanh sóng của trình phát dùng để tua. Nút **Mở trong SoundCloud** đưa
   bài đang chọn sang dịch vụ để nghe khi khóa màn hình.
-- **Spotify** và **YouTube Music** mở kết quả tìm kiếm ở dịch vụ tương ứng.
-  Khả năng phát nền, tua và quảng cáo theo tài khoản, khu vực và bài hát.
+- **Spotify** và **YouTube Music** kèm hai plugin danh mục đã xác minh.
+  Chọn nguồn, chọn **Xem quyền plugin → Bật**, đăng nhập nếu plugin yêu cầu,
+  rồi chọn bài để mở trong dịch vụ chính thức. Khả năng phát nền, tua
+  và quảng cáo theo tài khoản, khu vực và bài hát. Có thể mở dịch vụ
+  trực tiếp từ màn nguồn trước khi bật plugin.
 
-Trên macOS có Xcode và XcodeGen, chạy `bash native/Scripts/online_ci.sh`
-để xuất IPA hoặc `bash native/Scripts/online_review.sh` để chạy XCTest.
+Trên macOS có Xcode, XcodeGen, JDK 21 và Rust, chạy
+`bash native/Scripts/online_ci.sh` để xuất IPA hoặc
+`bash native/Scripts/online_review.sh` để chạy XCTest. Hai gói trong
+`Plugins/` là bản phát hành gốc. Nguồn tương ứng và giấy phép có trong
+`OnlineNotice/NOTICE.txt` và màn **Cài đặt → Giấy phép**.

@@ -3,6 +3,17 @@ import XCTest
 @testable import ZhinsoundCore
 
 final class CatalogServiceTests: XCTestCase {
+    func testCatalogTrackLinksStayOnTheOfficialServices() {
+        let spotifyID = String(repeating: "a", count: 22)
+        XCTAssertEqual(CatalogService.spotify.trackURL(id: "spotify:track:" + spotifyID)?.absoluteString,
+                       "https://open.spotify.com/track/" + spotifyID)
+        XCTAssertEqual(CatalogService.youTubeMusic.trackURL(id: "aB_c-D12345")?.absoluteString,
+                       "https://music.youtube.com/watch?v=aB_c-D12345")
+        XCTAssertNil(CatalogService.spotify.trackURL(id: "https://example.org/track"))
+        XCTAssertNil(CatalogService.youTubeMusic.trackURL(id: "aB_c-D12345\n"))
+        XCTAssertNil(CatalogService.soundCloud.trackURL(id: "aB_c-D12345"))
+    }
+
     func testCatalogSearchUsesOfficialHostsAndEncodesSearchText() throws {
         let query = "nhạc Việt + live / remix"
         let spotify = try XCTUnwrap(CatalogService.spotify.browseURL(query: query))

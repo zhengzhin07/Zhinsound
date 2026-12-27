@@ -46,6 +46,21 @@ public enum CatalogService: String, CaseIterable, Identifiable {
         return url.url
     }
 
+    public func trackURL(id: String) -> URL? {
+        switch self {
+        case .spotify:
+            let prefix = "spotify:track:"
+            let key = id.hasPrefix(prefix) ? String(id.dropFirst(prefix.count)) : id
+            guard key.range(of: #"\A[A-Za-z0-9]{22}\z"#, options: .regularExpression) != nil else { return nil }
+            return URL(string: "https://open.spotify.com/track/" + key)
+        case .youTubeMusic:
+            guard id.range(of: #"\A[A-Za-z0-9_-]{11}\z"#, options: .regularExpression) != nil else { return nil }
+            return URL(string: "https://music.youtube.com/watch?v=" + id)
+        case .soundCloud:
+            return nil
+        }
+    }
+
     public static func publicSoundCloudURL(trackLink: String) -> URL? {
         let input = trackLink.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let link = URLComponents(string: input),

@@ -1,5 +1,15 @@
 # Báo cáo Zhinsound iOS
 
+## Build 9 tích hợp hai plugin danh mục
+
+Zhinsound kèm hai tệp gốc đã đối chiếu SHA-256 với GitHub Releases.
+Người dùng xem quyền trước khi bật. Phiên plugin dùng thư mục riêng
+khi nâng cấp từ các bản trước. Kết quả tìm bài mở URL của dịch vụ
+chính thức. SoundCloud tiếp tục có trình phát nhúng trong Zhinsound.
+
+XCTest kiểm tra bật từng plugin trên simulator. Đăng nhập, tìm bài
+trong danh mục trực tuyến và phát nền cần thử bằng tài khoản iPhone.
+
 ## Build 8 chỉ dùng nguồn trực tuyến
 
 - Đã gỡ Jellyfin, bộ nạp plugin, thư viện cục bộ, nhập file và tệp nhạc mẫu
@@ -9,8 +19,8 @@
   chuyển bài sang app chính thức để nghe nền.
 - Spotify và YouTube Music mở tìm kiếm trong dịch vụ tương ứng. Phát nền,
   tua và quảng cáo theo từng dịch vụ, gói tài khoản và bài hát.
-- GitHub Actions đóng gói IPA chưa ký và ảnh simulator. Thao tác nghe,
-  tua và khóa máy với danh mục thật cần được xác nhận trên iPhone.
+- GitHub Actions đã dừng hai lượt build 8 khi chờ runner macOS quá
+  15 phút. Build 9 thay thế bản này.
 
 ### Đối chiếu nguồn của Spotube
 
@@ -19,6 +29,18 @@ công bố chức năng nhập thư viện và dùng nguồn âm thanh riêng. H
 này chưa cung cấp cho Zhinsound quyền phát trực tiếp danh mục tương ứng.
 [Plugin Spotify](https://github.com/sonic-liberation/spotube-plugin-spotify) ·
 [Plugin YouTube Music](https://github.com/piper-plumber/spotube-plugin-youtube-music).
+
+Đã tìm trên GitHub theo nhạc Việt, Creative Commons và phạm vi công cộng.
+Các kết quả phù hợp nhất là dữ liệu nghiên cứu hoặc mã nguồn giao diện.
+Chưa tìm thấy danh mục nhạc Việt rộng có quyền phát miễn phí trong ứng
+dụng bên thứ ba.
+
+Manifest trong tệp `plugin.smplug` người dùng gửi xác định đây là plugin
+Spotify 1.1.0 của Sonic Liberation, giấy phép AGPL-3.0-or-later. Plugin
+khai báo `metadata` và `authentication` với API 2.0.0. Tệp này chỉ nối
+danh mục và đăng nhập. Tệp thứ hai là plugin YouTube Music 0.2.1 của
+piper-plumber, cùng giấy phép, chỉ khai báo `metadata`. Quá trình kiểm
+tra chỉ đọc cấu trúc và manifest.
 
 ## Build 6 đã qua kiểm thử Jellyfin
 

@@ -33,18 +33,31 @@ targets:
           - Screens/WelcomeScreen.swift
       - path: ../LICENSE
         buildPhase: resources
-      - path: ../iosApp/iosApp/NOTICE.txt
+      - path: OnlineNotice/NOTICE.txt
+        buildPhase: resources
+      - path: Plugins/Spotify.smplug
+        buildPhase: resources
+      - path: Plugins/YouTubeMusic.smplug
         buildPhase: resources
     dependencies:
       - package: ZhinsoundCore
+    preBuildScripts:
+      - name: Build the catalog plugin host
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode -PzhinsoundProviderHost=true
+        basedOnDependencyAnalysis: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.zhinsound.player
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ZHINSOUND_ONLINE"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework ComposeApp"
         INFOPLIST_FILE: App/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         APP_DISPLAY_NAME: Zhinsound
-        CURRENT_PROJECT_VERSION: 8
+        CURRENT_PROJECT_VERSION: 9
         MARKETING_VERSION: "6.3.0"
   ZhinsoundUITests:
     type: bundle.ui-testing

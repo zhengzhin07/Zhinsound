@@ -8,11 +8,10 @@ struct CatalogScreen: View {
     let showsSearch: Bool
     @Binding var editing: Bool
 
-    @Environment(\.openURL) private var openURL
     @Environment(\.musicPalette) private var palette
     @FocusState private var searching: Bool
     @State private var query = ""
-    @State private var showSoundCloud = false
+    @State private var selectedService: CatalogService?
 
     var body: some View {
         ScrollView {
@@ -51,27 +50,29 @@ struct CatalogScreen: View {
         .scrollDismissesKeyboard(.interactively)
         .onChange(of: searching) { _, value in editing = value }
         .onDisappear { editing = false }
-        .sheet(isPresented: $showSoundCloud) {
-            SoundCloudScreen(search: query)
-                .environment(\.musicPalette, palette)
-                .tint(palette.tint)
+        .sheet(item: $selectedService) { source in
+            Group {
+                if let plugin = BundledCatalogPlugin(service: source) {
+                    PluginCatalogScreen(plugin: plugin, query: query)
+                } else {
+                    SoundCloudScreen(search: query)
+                }
+            }
+            .environment(\.musicPalette, palette)
+            .tint(palette.tint)
         }
     }
 
     private func choose(_ source: CatalogService) {
         searching = false
-        if source == .soundCloud {
-            showSoundCloud = true
-        } else if let url = source.browseURL(query: query) {
-            openURL(url)
-        }
+        selectedService = source
     }
 
     private func subtitle(for source: CatalogService) -> String {
         switch source {
         case .soundCloud: "Phát liên kết bài hát công khai"
-        case .spotify: "Mở Spotify để nghe"
-        case .youTubeMusic: "Mở YouTube Music để nghe"
+        case .spotify: "Tìm bài và mở trong Spotify"
+        case .youTubeMusic: "Tìm bài và mở trong YouTube Music"
         }
     }
 

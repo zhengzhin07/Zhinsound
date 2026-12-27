@@ -1,0 +1,14 @@
+Zhinsound Online
+
+Plugin runtime from Spotube, Copyright (C) 2026 Kingkor Roy Tirtho and Spotube Contributors.
+Original source: https://github.com/team-spotube/spotube/tree/4f6b0c433c02f4423675760f90a76acf75ff488b
+The modified source and build instructions are in the corresponding Zhinsound-source archive.
+
+Spotify 1.1.0 catalog plugin © Sonic Liberation.
+Corresponding source: https://github.com/sonic-liberation/spotube-plugin-spotify/tree/1.1.0
+
+YouTube Music 0.2.1 catalog plugin © Piper Plumber.
+Corresponding source: https://github.com/piper-plumber/spotube-plugin-youtube-music/tree/0.2.1
+
+These works are distributed under the GNU AGPL v3 or later, without warranty.
+See the bundled LICENSE and the license notices inside each plugin package.

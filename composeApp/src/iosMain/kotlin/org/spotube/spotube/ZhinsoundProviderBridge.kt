@@ -11,12 +11,12 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
-import org.spotube.plugin_interfaces.plugin_apis.audio.AudioSource
-import org.spotube.plugin_interfaces.plugin_apis.audio.StreamProtocol
 import org.spotube.plugin_interfaces.plugin_apis.metadata.search.MetadataSearchResult
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.core.db.Database
@@ -57,9 +57,7 @@ class ZhinsoundProviderPackage internal constructor(
 class ZhinsoundProviderTrack internal constructor(
     val id: String,
     val title: String,
-    val artist: String,
-    val album: String,
-    val duration: Double
+    val artist: String
 )
 
 class ZhinsoundProviderError(message: String) : Exception(message)
@@ -69,20 +67,22 @@ class ZhinsoundProviderBridge : KoinComponent {
     private val manager: PluginManager by inject()
     private val web: WebViewController by inject()
 
-    // The SwiftUI host owns playback. Starting the full Spotube graph would eagerly
-    // construct its CocoaPods player, which requires its own Swift engine factory.
+    // Keep catalog credentials and installation state separate from older IPA builds.
     private fun startProviderRuntime() {
         if (started) return
+        val catalogPaths = Paths("ZhinsoundCatalog")
+        FileSystem.SYSTEM.createDirectories(catalogPaths.getApplicationDataDirPath().toPath())
+        FileSystem.SYSTEM.createDirectories(catalogPaths.getApplicationCacheDirPath().toPath())
         startKoin {
             modules(module {
                 factory { (tag: String?) -> Logger.withTag(tag ?: "Zhinsound") }
-                single { Paths() }
+                single { catalogPaths }
                 single { Database(get()) }
                 single { HttpClientFactory() }
                 single { NavigationCommands() }
                 single { WebViewController(get()) }
                 single { PublicSuffixListRepository.create(get(), get()) }
-                single { PluginManager(get(), get(), get()) }
+                single { PluginManager(get(), get(), get(), includeBuiltIns = false) }
                 single {
                     GitHubClient(
                         httpClient = get<HttpClientFactory>().default,
@@ -96,10 +96,13 @@ class ZhinsoundProviderBridge : KoinComponent {
     }
 
     @Throws(ZhinsoundProviderError::class, CancellationException::class)
-    suspend fun selectedProvider(): ZhinsoundProviderInfo? = onMain("Không đọc được nguồn nhạc.") {
+    suspend fun selectProvider(repository: String): ZhinsoundProviderInfo? = onMain("Không đọc được nguồn nhạc.") {
         val state = manager.state.filterIsInstance<PluginManagerStates.Data>().first()
-        val entry = state.selectedPlugins[PluginAbility.METADATA]?.takeIf { it.supported }
+        val entry = state.plugins.firstOrNull { it.supported && it.repository == repository }
             ?: return@onMain null
+        if (state.selectedPlugins[PluginAbility.METADATA]?.id != entry.id) {
+            manager.setSelectedPlugin(PluginAbility.METADATA, entry)
+        }
         readInfo(entry, activeService(entry))
     }
 
@@ -114,7 +117,7 @@ class ZhinsoundProviderBridge : KoinComponent {
             if (!entry.supported || pending.bytes == null) {
                 manager.dismissInstall()
                 throw ZhinsoundProviderError(
-                    "Cần plugin Spotube tương thích, có cả danh mục và phát nhạc được cấp quyền."
+                    "Plugin này không nằm trong danh sách nguồn danh mục đã xác minh."
                 )
             }
             ZhinsoundProviderPackage(
@@ -199,36 +202,13 @@ class ZhinsoundProviderBridge : KoinComponent {
             val service = activeService(entry)
             service.use {
                 requireAccount(coreAPI.requiresAuthentication, service.loggedInFlow.value)
-                metadataSearchAPI.search(query.trim())
+                val results = withTimeoutOrNull(20.seconds) { metadataSearchAPI.search(query.trim()) }
+                    ?: throw ZhinsoundProviderError("Nguồn tìm kiếm phản hồi chậm. Hãy thử lại.")
+                results
                     .filterIsInstance<MetadataSearchResult.Track>()
                     .map { it.data.toProviderTrack() }
                     .distinctBy { it.id }
                     .take(60)
-            }
-        }
-
-    @Throws(ZhinsoundProviderError::class, CancellationException::class)
-    suspend fun resolveStream(id: String): String =
-        onMain("Nguồn nhạc chưa trả về bản phát được cho bài này.") {
-            val entry = currentEntry()
-            val service = activeService(entry)
-            service.use {
-                requireAccount(coreAPI.requiresAuthentication, service.loggedInFlow.value)
-                val track = metadataTrackAPI.getTrack(id)
-                val sources = audioAPI.getStreamsByTrack(track)
-                for (source in sources.sortedByDescending { it.confidence }.take(6)) {
-                    val candidates = when (source) {
-                        is AudioSource.Streamed -> listOf(source)
-                        is AudioSource.Basic -> audioAPI.getStreamsOfAudioSource(source)
-                    }
-                    val playable = candidates.flatMap { it.streams }.firstOrNull {
-                        it.url.startsWith("https://", ignoreCase = true) &&
-                            (it.protocol == StreamProtocol.HLS ||
-                                (it.protocol == StreamProtocol.PROGRESSIVE && it.container.lowercase() in playableContainers))
-                    }
-                    if (playable != null) return@use playable.url
-                }
-                throw ZhinsoundProviderError("Nguồn này chưa cung cấp URL HTTPS hoặc HLS để phát.")
             }
         }
 
@@ -275,14 +255,18 @@ class ZhinsoundProviderBridge : KoinComponent {
 
     private val PluginEntry.supported: Boolean
         get() = !isBuiltIn && PluginCapability.NEWPIPE !in capabilities &&
-            PluginAbility.METADATA in abilities && PluginAbility.AUDIO in abilities
+            PluginAbility.METADATA in abilities && PluginAbility.AUDIO !in abilities &&
+            repository in catalogRepositories
 
     private fun MetadataTrack.toProviderTrack() = ZhinsoundProviderTrack(
-        id, title, artists.joinToString { it.name }, album?.title.orEmpty(), durationMs / 1000.0
+        id, title, artists.joinToString { it.name }
     )
 
     private companion object {
         var started = false
-        val playableContainers = setOf("aac", "adts", "aif", "aiff", "caf", "flac", "m4a", "mov", "mp3", "mp4", "wav")
+        val catalogRepositories = setOf(
+            "https://github.com/sonic-liberation/spotube-plugin-spotify",
+            "https://github.com/piper-plumber/spotube-plugin-youtube-music"
+        )
     }
 }

@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 xcodegen generate --spec project-online.yml
+export ORG_GRADLE_PROJECT_nightly=false
 
 IFS=$'\t' read -r device model runtime < <(python3 Scripts/select_simulator.py compact)
 printf '%s on %s\n' "$model" "$runtime"
