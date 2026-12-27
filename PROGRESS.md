@@ -96,3 +96,9 @@ này. Gói mã nguồn `Zhinsound-a162e8c-source.zip` đã qua kiểm tra ZIP.
 Đã build và kiểm tra ZIP IPA của commit `a162e8c` ở lần chạy lại #52058582639.
 Artifact #17958815058 đã được GitHub upload và chứa IPA chưa ký cùng mã nguồn
 tương ứng. Job đang kiểm thử đường vào màn Nguồn nhạc trong simulator.
+
+Simulator của `a162e8c` mở app và tab Tìm kiếm được, nhưng tiến trình thoát
+khi vào Nguồn nhạc. Đã xác định bộ khởi tạo Spotube đầy đủ tạo AudioPlayer
+và yêu cầu factory MobileVLCKit mà host SwiftUI không đăng ký. Host giờ
+khởi tạo các dịch vụ plugin cần thiết trong phạm vi xử lý lỗi. Đã tách job
+simulator khỏi đóng gói và thêm xuất báo cáo crash khi test thất bại.

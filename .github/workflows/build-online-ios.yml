@@ -35,7 +35,7 @@ jobs:
         run: |
           xcodebuild -version
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
-          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          rustup target add aarch64-apple-ios
       - name: Check Swift source and core
         run: bash native/Scripts/check.sh
       - name: Build and verify unsigned IPA
@@ -51,11 +51,30 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           include-hidden-files: true
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: Prepare build tools
+        run: |
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          rustup target add aarch64-apple-ios-sim
       - name: Verify the provider screen in the simulator
         run: bash native/Scripts/online_review.sh
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: Zhinsound-Provider-Simulator
           path: native/.xcode-build/online-review/screenshots/
           include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: warn

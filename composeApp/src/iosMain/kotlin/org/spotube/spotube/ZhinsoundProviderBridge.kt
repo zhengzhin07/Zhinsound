@@ -12,13 +12,21 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.koin.core.context.startKoin
+import org.koin.dsl.module
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioSource
 import org.spotube.plugin_interfaces.plugin_apis.audio.StreamProtocol
 import org.spotube.plugin_interfaces.plugin_apis.metadata.search.MetadataSearchResult
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
-import org.spotube.spotube.core.di.initKoin
+import org.spotube.spotube.core.db.Database
+import org.spotube.spotube.core.navigation.NavigationCommands
+import org.spotube.spotube.core.network.HttpClientFactory
+import org.spotube.spotube.core.network.github.GitHubCacheStore
+import org.spotube.spotube.core.network.github.GitHubClient
+import org.spotube.spotube.core.paths.Paths
 import org.spotube.spotube.core.webview.WebViewController
 import org.spotube.spotube.core.zipline.PluginService
+import org.spotube.spotube.core.zipline.permissions.PublicSuffixListRepository
 import org.spotube.spotube.modules.plugin.PluginAbility
 import org.spotube.spotube.modules.plugin.PluginCapability
 import org.spotube.spotube.modules.plugin.PluginEntry
@@ -60,11 +68,29 @@ class ZhinsoundProviderBridge : KoinComponent {
     private val manager: PluginManager by inject()
     private val web: WebViewController by inject()
 
-    init {
-        if (!started) {
-            initKoin()
-            started = true
+    // The SwiftUI host owns playback. Starting the full Spotube graph would eagerly
+    // construct its CocoaPods player, which requires its own Swift engine factory.
+    private fun startProviderRuntime() {
+        if (started) return
+        startKoin {
+            modules(module {
+                single { Paths() }
+                single { Database(get()) }
+                single { HttpClientFactory() }
+                single { NavigationCommands() }
+                single { WebViewController(get()) }
+                single { PublicSuffixListRepository.create(get(), get()) }
+                single { PluginManager(get(), get(), get()) }
+                single {
+                    GitHubClient(
+                        httpClient = get<HttpClientFactory>().default,
+                        store = GitHubCacheStore(get<Database>().githubCacheDataStore),
+                        userAgent = "Zhinsound/${AppBuildInfo.VERSION}"
+                    )
+                }
+            })
         }
+        started = true
     }
 
     @Throws(ZhinsoundProviderError::class, CancellationException::class)
@@ -103,7 +129,9 @@ class ZhinsoundProviderBridge : KoinComponent {
             )
         }
 
-    fun cancelInstall() = manager.dismissInstall()
+    fun cancelInstall() {
+        if (started) manager.dismissInstall()
+    }
 
     @Throws(ZhinsoundProviderError::class, CancellationException::class)
     suspend fun install(): ZhinsoundProviderInfo = onMain("Cài plugin thất bại.") {
@@ -202,12 +230,12 @@ class ZhinsoundProviderBridge : KoinComponent {
             }
         }
 
-    fun activeLoginPage(): Int = if (web.currentPluginId == null) 0 else web.currentSession
+    fun activeLoginPage(): Int = if (!started || web.currentPluginId == null) 0 else web.currentSession
 
     fun loginViewController(session: Int) = zhinsoundLoginViewController(web, session)
 
     fun closeLoginPage(session: Int) {
-        if (web.currentSession == session && web.currentPluginId != null) web.closeWebview()
+        if (started && web.currentSession == session && web.currentPluginId != null) web.closeWebview()
     }
 
     private suspend fun currentEntry(): PluginEntry =
@@ -232,6 +260,7 @@ class ZhinsoundProviderBridge : KoinComponent {
 
     private suspend fun <T> onMain(message: String, block: suspend () -> T): T = withContext(Dispatchers.Main) {
         try {
+            startProviderRuntime()
             block()
         } catch (error: CancellationException) {
             throw error

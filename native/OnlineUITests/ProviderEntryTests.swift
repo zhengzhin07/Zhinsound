@@ -3,6 +3,7 @@ import XCTest
 final class ProviderEntryTests: XCTestCase {
     @MainActor
     func testSearchOpensZhinsoundProviderSheet() throws {
+        continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-uiSkipOnboarding"]
         app.launch()

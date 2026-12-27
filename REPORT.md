@@ -172,3 +172,12 @@ Giải nén gói GitHub để lấy `Zhinsound-SwiftUI-provider-unsigned.ipa` v�
 `Zhinsound-source.zip`. IPA chưa ký, dùng iOS 17 trở lên, bundle
 `app.zhinsound.player`. Lần chạy lại đã biên dịch và kiểm tra gói thành công.
 Bước kiểm thử màn Nguồn nhạc trên simulator đang chạy.
+
+### Sửa lỗi mở Nguồn nhạc
+
+IPA `a162e8c` đã biên dịch, nhưng simulator ghi nhận tiến trình thoát khi
+mở **Nguồn nhạc**. Khởi tạo Koin trước đó kéo theo player MobileVLCKit
+dành cho host Compose. Host SwiftUI đã được đổi sang khởi tạo riêng các
+dịch vụ plugin, mạng, kho cấu hình và phiên web. Player SwiftUI tiếp tục
+dùng AVPlayer. Bản sửa tăng build lên 5 và cần qua kiểm thử simulator
+trước khi dùng để xác nhận lỗi đã hết.
