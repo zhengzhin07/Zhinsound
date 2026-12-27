@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.spotube.spotube.modules.shell
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.use
+import java.io.File
+import kotlin.test.*
+import org.spotube.spotube.core.ui.component.*
+import org.spotube.spotube.core.ui.theming.SpotubeTheme
+import org.spotube.spotube.core.ui.theming.appBackground
+import org.spotube.spotube.modules.home.*
+import org.spotube.spotube.modules.settings.*
+
+@OptIn(ExperimentalComposeUiApi::class)
+class ZhinLayoutTest {
+    private fun flatten(node: SemanticsNode): List<SemanticsNode> =
+        listOf(node) + node.children.flatMap(::flatten)
+
+    @Test fun chartCardAndQueueActionsAreSeparate() {
+        val file = System.getenv("ZHIN_CHART_FIXTURE")?.let(::File)
+        val songs = if (file == null) {
+            List(7) {
+                ChartSong("id-$it", "Bài hát tiếng Việt có tên dài để kiểm tra", "Nghệ sĩ", null, "", "14", it + 1)
+            }
+        } else readVietChart(file.readText()).map { it.copy(cover = null) }
+        assertTrue(songs.size >= 5)
+        for ((w, h) in listOf(320 to 568, 375 to 667, 440 to 956)) {
+            val calls = mutableListOf<Pair<ChartSong, Boolean>>()
+            ImageComposeScene(w, h) {
+                SpotubeTheme(UserSettings(theme = Theme.DARK)) {
+                    Column(Modifier.fillMaxSize().appBackground()) {
+                        ZhinHeading("Trang chủ")
+                        VietChartContent(VietHomeState(false, songs, shelves = VietShelf.entries),
+                            choose = {}, pick = { item, queue -> calls.add(item to queue) })
+                    }
+                }
+            }.use { scene ->
+                repeat(8) { scene.render().close() }
+                scene.render().use { image ->
+                    image.encodeToData()?.use { data ->
+                        File("build/reports/zhin-controls").apply { mkdirs() }
+                            .resolve("chart-$w.png").writeBytes(data.bytes)
+                    }
+                }
+                val buttons = scene.semanticsOwners.flatMap { flatten(it.unmergedRootSemanticsNode) }
+                    .filter { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }
+                    .filter { it.boundsInRoot.width >= 43f && it.boundsInRoot.height >= 43f }
+                assertTrue(buttons.size >= 3, "Expected the hero, a row and its queue control at $w")
+                buttons.forEach { it.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() }
+                assertTrue(calls.contains(songs.first() to true))
+                assertTrue(calls.contains(songs.first() to false))
+            }
+        }
+    }
+}

@@ -83,3 +83,41 @@ Cầu nối iOS đặt ở `composeApp/src/iosMain/kotlin/org/spotube/spotube/Zh
 ## Kiểm tra hai nguồn trên Linux
 
 Trên máy Linux có môi trường build JVM của Spotube, chạy `bash zhinsound-build/qa/catalogs.sh`. Khi các dependency đã có trong cache, có thể thêm `--offline` cho Gradle. Script tạo một thư mục dữ liệu mới trong `build/tmp/` và chạy bốn tiến trình JVM độc lập. Cả bốn dùng lại cùng thư mục tạm, tách biệt thư viện cá nhân. Các bước bao gồm khởi tạo hai plugin, đổi sang Spotify, mở lại rồi gỡ YouTube Music, sau đó xác nhận gói đã gỡ không bị cài lại. Không đăng nhập hoặc bắt đầu phát nhạc. Kiểm tra thành công khi có đủ bốn dòng `PROBE PASS`. Bài kiểm tra này xác nhận API nội bộ đã khởi tạo, chưa kiểm tra nội dung từ dịch vụ bên ngoài.
+
+## Giao diện và đề xuất iOS từ bản 16
+
+Các thay đổi được viết riêng cho Compose Multiplatform. Tệp UIKit
+`iosApp/iosApp/ContentView.swift` cung cấp kính hệ thống từ iOS 26 và nền mờ
+trên iOS cũ. Giữ bộ máy phát, danh mục plugin và đồng bộ lời của Spotube.
+
+- Melotune iOS 1.0.22 do người dùng cung cấp, tác giả Harsh S Shah. Tham khảo
+  Theme.swift, MiniPlayerView và NowPlayingView cho chuyển động bìa và thanh nổi.
+  Thông báo MIT đi kèm trong NOTICE.txt.
+- [Liquid Glass iOS System](https://github.com/sanjaynela/liquid-glass-ios-system/tree/b099778738860674a688766c59acb203ae61e104)
+  gợi ý độ nổi của viền và phản hồi lúc nhấn trong ZhinGlass.
+- [Sur Music iOS](https://github.com/aneesh-1999/sur-music-ios/tree/aeefc0449145745a35b2c5de03e2d8f9ab77416d)
+  gợi ý bố cục tiêu điểm, bộ lọc và hàng điều khiển thu gọn.
+- [SimpMusic iOS](https://github.com/ItzNikk/SimpMusic-iOS/tree/e0bd11f617ab68ddb803ecc0a563985fcb62520e)
+  gợi ý cách tách lớp nền từ ảnh với bìa rõ nét bên trên và cử chỉ chuyển bài.
+- [Sweet Lyrics iOS](https://github.com/Sppqq/sweet-lyrics-ios/tree/a8cc8d34bd50ec893723b91ae03ad44614f0bf43)
+  gợi ý bố cục trang lời và chuyển đổi độ nổi của dòng. ZhinLyricsPanel dùng
+  dữ liệu lời, tùy chỉnh, bộ định thời và bộ vẽ dòng/từ có sẵn của Spotube.
+  Mức đồng bộ tùy thuộc vào dữ liệu lời từng bài.
+
+Đây là các tài liệu tham khảo về thiết kế. Không phân phối mã Swift hay tài sản
+của các dự án trên trong ứng dụng. Xem mã ở
+`composeApp/src/commonMain/kotlin/org/spotube/spotube/`, các thư mục
+`core/ui`, `modules/home`, `modules/shell`, `modules/lyrics`, `modules/search` và `modules/library`.
+
+Trang chủ lấy tên, ảnh và thứ tự từ [Top Songs Việt Nam](https://rss.marketingtools.apple.com/api/v2/vn/music/most-played/100/songs.json)
+của Apple Music. Chỉ giữ những tên có dấu hiệu tiếng Việt, bỏ phần ghi công khi
+nhận diện và đánh số lại trong danh sách đã lọc. Có thể bỏ sót bài có tên nước ngoài
+hoặc nhận nhầm ngôn ngữ. Làm mới bằng cách kéo xuống. Dữ liệu tạm lưu trong bộ nhớ
+30 phút. Nếu mất kết nối, ứng dụng giữ danh sách đã tải hoặc cho phép thử lại.
+Khi chọn bài, ứng dụng tra tên và nghệ sĩ trong nguồn đang chọn. Nếu không khớp,
+ứng dụng báo lỗi. Tìm kiếm thủ công vẫn hỗ trợ mọi ngôn ngữ.
+
+Chạm bìa để đổi giữa khung đúng tỷ lệ và phủ màn hình, vuốt ngang để chuyển bài.
+ZhinArtwork so sánh ảnh bài và album, thử bản lớn trên một số máy chủ ảnh,
+giữ URL có chữ ký và thử lại ảnh gốc khi cần. Không thể phục hồi chi tiết mà
+nguồn ảnh không có.

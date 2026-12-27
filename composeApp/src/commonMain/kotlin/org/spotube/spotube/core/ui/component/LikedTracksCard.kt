@@ -98,6 +98,11 @@ fun LikedTracksCard(
         remotePlaybackController.requestCollectionAddToQueue(RemoteCollectionType.SavedTracks, SAVED_TRACKS_COLLECTION_ID, title)
     }
     val subtitle = stringResource(Res.string.media_saved_songs)
+    if (listMode && LocalZhin.current != null) {
+        ZhinFavorites(modifier, title, subtitle, isPlaying, playLoading, addToQueueLoading,
+            { navigationCommands.navigateTo(Routes.SavedTracks) }, onPlay, onAddToQueue)
+        return
+    }
     if (listMode) {
         PlayableListTile(
             title = title,

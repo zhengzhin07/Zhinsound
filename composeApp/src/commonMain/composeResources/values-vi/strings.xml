@@ -940,4 +940,21 @@
     <string name="settings_crossfade_seconds">%1$d giây</string>
     <string name="settings_smart_transitions_title">Chuyển bài thông minh</string>
     <string name="settings_smart_transitions_subtitle">Bỏ qua khoảng lặng, giữ hiệu ứng nhỏ dần cuối bài và phát album liền mạch</string>
+    <string name="zhin_hot">Thịnh hành</string>
+    <string name="zhin_new">Mới phát hành</string>
+    <string name="zhin_chart">Bảng xếp hạng Việt</string>
+    <string name="zhin_songs">Nhạc Việt</string>
+    <string name="zhin_lead">TÂM ĐIỂM</string>
+    <string name="zhin_chart_source">Chọn lọc từ Top 100 lượt nghe tại Việt Nam · Apple Music</string>
+    <string name="zhin_refresh">Làm mới bảng xếp hạng</string>
+    <string name="zhin_unavailable">Chưa có bài tiếng Việt phù hợp. Kéo xuống để thử lại.</string>
+    <string name="zhin_offline">Chưa tải được bảng xếp hạng Việt Nam. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="zhin_no_match">Nguồn đang dùng chưa có bản khớp cả tên bài và nghệ sĩ.</string>
+    <string name="zhin_blocked">Bạn đã chặn bài hát hoặc nghệ sĩ này.</string>
+    <string name="zhin_play_error">Chưa thể mở bài này. Thử lại hoặc đổi nguồn trong Cài đặt.</string>
+    <string name="zhin_sources">Nguồn nhạc</string>
+    <string name="zhin_today">Nổi bật ở Việt Nam</string>
+    <string name="zhin_tap_cover">Đổi cách hiển thị ảnh bìa</string>
+    <string name="zhin_hotline">Bài hát nổi bật</string>
+    <string name="zhin_ready">Đang tải nhạc Việt…</string>
 </resources>

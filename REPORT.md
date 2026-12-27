@@ -1,5 +1,9 @@
 # Báo cáo Zhinmusic iOS
 
+### 15. Bản 16 với Trang chủ Việt Nam và trình phát mới
+
+Đã sửa giao diện kính, thanh thu gọn, Tìm kiếm, Thư viện, ảnh bìa đúng tỷ lệ, vuốt chuyển bài và màn lời. Trang chủ lọc tên tiếng Việt trong top 100 của Việt Nam, tra bài qua plugin đang dùng khi phát hoặc thêm vào hàng chờ. Không dùng đề xuất quốc tế dự phòng. Bộ lọc chỉ dựa trên siêu dữ liệu và độ nét phụ thuộc vào ảnh có sẵn. Đã qua 176 kiểm thử JVM trọng tâm trên bản sao Linux trước lần chỉnh cuối ở Tìm kiếm và Thư viện. Đang kiểm tra bố cục ba kích thước và build macOS. Ghi công và tài liệu kỹ thuật nằm trong `iosApp/iosApp/NOTICE.txt` và `zhinsound-build/README.md`.
+
 ### 14. Giới hạn xác minh trên iOS
 
 Job **device** cho bản 15 thành công. GitHub đã hủy job **simulator** cả trong lượt chạy riêng do không cấp được máy Mac arm64. Chưa có kết quả iOS Simulator cho bản 15, gồm việc hiển thị vùng máy và tìm kiếm sau khi khởi động. [Ảnh kiểm tra bản 14](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986573836) ở `compact-first.png` và `large-first.png` cho thấy có danh mục trực tuyến ở lần mở đầu trên SE 3 và 17 Pro Max. Chưa xác nhận đăng nhập, phát bài cụ thể, tua, tải, lời đồng bộ và phát nền trên máy thật. Ảnh danh mục không chứng minh khả năng phát của từng mục.

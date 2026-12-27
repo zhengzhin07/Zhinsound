@@ -1,6 +1,17 @@
 package org.spotube.spotube.modules.shell
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.lerp
+import org.spotube.spotube.core.ui.theming.isLightAppearance
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
@@ -58,6 +69,8 @@ internal fun ZhinTabs(
     badge: @Composable () -> Unit
 ) {
     val fraction = LocalDockProgress.current
+    val design = LocalZhin.current
+    val light = isLightAppearance()
     val shell = LocalAppShellViewModel.current
     val items = bottombarTabs.filterIsInstance<NavigationItem.Tab<*>>().filter { it.route != Routes.Settings }
     @Composable fun tab(item: NavigationItem.Tab<*>, target: Modifier) {
@@ -77,9 +90,43 @@ internal fun ZhinTabs(
     Box(modifier.navigationBarsPadding().height(68.dp).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center) {
         if (fraction < 0.5f) {
-            ZhinGlass(Modifier.widthIn(max = 308.dp).fillMaxWidth(0.89f - 0.44f * fraction).height(56.dp)) {
-                Row(Modifier.fillMaxSize().padding(4.dp)) {
-                    items.forEach { tab(it, Modifier.weight(1f).fillMaxHeight()) }
+            val selectedIndex = items.indexOfFirst { it.route == navigationState.topLevelRoute }
+            val cursor by animateFloatAsState(selectedIndex.coerceAtLeast(0).toFloat(),
+                if (design?.reduceMotion == true) snap() else spring(dampingRatio = .81f, stiffness = 430f))
+            ZhinGlass(Modifier.widthIn(max = 360.dp).fillMaxWidth(.96f - .28f * fraction).height(60.dp)) {
+                BoxWithConstraints(Modifier.fillMaxSize().padding(4.dp)) {
+                    val tabWidth = maxWidth / items.size
+                    if (selectedIndex >= 0) {
+                        Box(Modifier.offset(x = tabWidth * cursor).width(tabWidth).fillMaxHeight()
+                            .background(Brush.linearGradient(listOf(
+                                Color(0xFFAD53DB).copy(.55f), Color(0xFF7732BB).copy(.30f))), CircleShape))
+                    }
+                    Row(Modifier.fillMaxSize()) {
+                        items.forEachIndexed { index, item ->
+                            val current = index == selectedIndex
+                            val tint = when {
+                                current && !light -> Color.White
+                                current -> Color(0xFF310B50)
+                                else -> AppTheme.colors.onSurface.copy(.81f)
+                            }
+                            Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
+                                .semantics { selected = current }
+                                .clickable(role = Role.Tab) {
+                                    design?.feedback()
+                                    shell?.setCollapsed(false)
+                                    navigator.navigate(item.route)
+                                }, contentAlignment = Alignment.Center) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    AppIcon(item.icon, null, Modifier.size(21.dp), tint = tint)
+                                    Text(stringResource(item.title), color = tint, fontSize = 11.sp, lineHeight = 14.sp,
+                                        fontWeight = if (current) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                if (item.route == Routes.Library) Box(Modifier.align(Alignment.TopEnd)) { badge() }
+                            }
+                        }
+                    }
                 }
             }
         } else {
@@ -99,12 +146,20 @@ internal fun ZhinMiniPlayer(
     val tight = LocalDockProgress.current > 0.45f
     val playing = state.isPlaying || state.isBuffering
     val ink = AppTheme.colors.onSurface
-    ZhinGlass(modifier.fillMaxWidth().height(56.dp)) {
+    val progress = LocalDockProgress.current.coerceIn(0f, 1f)
+    val artSize = lerp(43.dp, 36.dp, progress)
+    ZhinGlass(modifier.fillMaxWidth().height(56.dp), lerp(20.dp, 28.dp, progress)) {
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
+            listOf(ZhinAccent.copy(.23f), Color.Transparent, Color(0x127E83FF)))))
         Row(Modifier.fillMaxSize().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(if (tight) 36.dp else 42.dp).clip(CircleShape).background(ZhinSky),
+            Box(Modifier.size(artSize).clip(RoundedCornerShape(lerp(12.dp, 18.dp, progress))).background(ZhinSky),
                 contentAlignment = Alignment.Center) {
                 AppIcon(Iconsax.IconsaxMusic, null, Modifier.size(20.dp), tint = Color(0xFFE4B4FA))
                 state.coverModel?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+            }
+            if (playing && !tight) {
+                ZhinBars(if (isLightAppearance()) ZhinAccent else Color(0xFFE2BBFF),
+                    Modifier.padding(start = 8.dp).size(15.dp))
             }
             Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
                 Text(state.title, color = ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
@@ -119,6 +174,6 @@ internal fun ZhinMiniPlayer(
                 enabled = canSkip, onClick = onNext)
         }
         PlayerLinearProgressBar(state.progress, state.bufferedProgress, state.isBuffering,
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 20.dp).height(2.dp))
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 20.dp).height(2.5.dp))
     }
 }

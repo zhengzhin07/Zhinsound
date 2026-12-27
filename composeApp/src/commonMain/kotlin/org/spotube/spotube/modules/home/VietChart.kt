@@ -1,0 +1,125 @@
+// Zhinmusic • SPDX-License-Identifier: AGPL-3.0-or-later
+package org.spotube.spotube.modules.home
+
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.*
+import org.spotube.spotube.core.network.HttpClientFactory
+import kotlin.time.TimeSource
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.hours
+
+internal enum class VietShelf { Popular, Recent, Pop, Rap, Soul }
+
+internal data class ChartSong(
+    val id: String, val title: String, val artist: String, val cover: String?,
+    val date: String, val genre: String, val rank: Int
+) {
+    val query get() = "$title $artist"
+    fun matches(candidate: String, artists: List<String>): Boolean {
+        if (variant.containsMatchIn(candidate) && !variant.containsMatchIn(title)) return false
+        val expected = foldTitle(title)
+        val actual = foldTitle(shortTitle(candidate))
+        if (expected.isEmpty()) return false
+        val credited = splitArtists(artist)
+        val performers = artists.flatMap(::splitArtists).filter { it.isNotEmpty() && it in credited }
+        if (performers.isEmpty()) return false
+        return actual == expected || performers.any { actual == it + expected || actual == expected + it }
+    }
+}
+
+private val variant = Regex("""\b(cover|karaoke|lofi|sped up|slowed|remix|instrumental|live|nightcore|piano|acoustic)\b""", RegexOption.IGNORE_CASE)
+private val credits = Regex("""\s*[\[(](?:feat(?:uring)?\.?|ft\.?|official|lyrics?|visualizer|music video|from\s|.*soundtrack).*""", RegexOption.IGNORE_CASE)
+private val separator = Regex("""\s*(?:,| & | feat\.? | x | ft\.? )\s*""", RegexOption.IGNORE_CASE)
+private fun shortTitle(text: String) = text.replace(credits, "").trim()
+private fun splitArtists(text: String) = text.split(separator).map { foldTitle(it.removeSuffix(" - Topic")) }
+
+private val foldMap = buildMap<Char,Char> {
+    listOf("aàáảãạăằắẳẵặâầấẩẫậ", "eèéẻẽẹêềếểễệ", "iìíỉĩị", "oòóỏõọôồốổỗộơờớởỡợ",
+        "uùúủũụưừứửữự", "yỳýỷỹỵ", "dđ").forEach { group ->
+        group.forEach { put(it, group.first()) }
+    }
+}
+
+internal fun foldTitle(text: String) = buildString {
+    for (c in text.lowercase()) if (c.isLetterOrDigit()) append(foldMap[c] ?: c)
+}
+
+private val vietMark = Regex("[ăđơư\\u1ea0-\\u1ef9\\u031b\\u0309\\u0323\\u0306]")
+private val vietWords = setOf("anh","em","mình","yêu","chúng","ta","và","như","tình","khi","về","không",
+    "thôi","qua","chưa","ai","vì","cho","nhau","hoa","mơ","nơi","là","rồi","quên","vui","thanh","năm",
+    "sao","thương","nhớ","ngày","nhà","tôi","nàng","môi","tay","tìm","trong","xuân","từng","đi","đêm")
+private val words = Regex("""[^\p{L}\p{M}]+""")
+
+/** The VN chart contains international hits as well. Prefer omission over loose matches.
+ * Credits, artist names and soundtrack tags are not evidence of the song language. */
+internal fun isVietnameseTitle(text: String): Boolean {
+    val base = text.substringBefore('(').substringBefore('[').lowercase().trim()
+    if (base.isBlank() || base.any { it.isLetter() && it !in 'a'..'z' && it !in foldMap }) return false
+    if (vietMark.containsMatchIn(base)) return true
+    val tokens = base.split(words).filter { it.isNotEmpty() }
+    val accented = base.any { it in foldMap && it !in 'a'..'z' }
+    return (accented && tokens.any { it in vietWords }) ||
+        (tokens.size > 1 && tokens.all { it in vietWords })
+}
+
+internal fun readVietChart(body: String): List<ChartSong> {
+    val feed = Json.parseToJsonElement(body).jsonObject.getValue("feed").jsonObject
+    require(feed["country"]?.jsonPrimitive?.content?.lowercase() == "vn")
+    fun JsonObject.field(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty().trim()
+    val unique = mutableSetOf<String>()
+    val result = mutableListOf<ChartSong>()
+    for (element in feed.getValue("results").jsonArray.take(100)) {
+        val entry = element as? JsonObject ?: continue
+        val title = shortTitle(entry.field("name"))
+        val artist = entry.field("artistName")
+        val id = entry.field("id")
+        if (entry.field("kind") != "songs" || !isVietnameseTitle(title) ||
+            artist.isBlank() || id.isBlank() || !unique.add(id)) continue
+        val art = entry.field("artworkUrl100").takeIf {
+            it.startsWith("https://") && it.substringAfter("https://").substringBefore('/').endsWith(".mzstatic.com")
+        }?.replace("/100x100bb.", "/600x600bb.")
+        val genre = (entry["genres"] as? JsonArray)?.filterIsInstance<JsonObject>()
+            ?.map { it.field("genreId") }?.firstOrNull { it != "34" }.orEmpty()
+        result += ChartSong(id, title, artist, art, entry.field("releaseDate"), genre, result.size + 1)
+    }
+    return result
+}
+
+internal fun List<ChartSong>.shelf(filter: VietShelf) = when (filter) {
+    VietShelf.Popular -> this
+    VietShelf.Recent -> sortedByDescending { it.date }
+    VietShelf.Pop -> filter { it.genre == "14" }
+    VietShelf.Rap -> filter { it.genre == "18" }
+    VietShelf.Soul -> filter { it.genre == "15" }
+}
+
+/** Only chart metadata is requested here. The selected Spotube plugin resolves playback. */
+internal class VietChartRepository(private val client: HttpClientFactory) {
+    private val lock = Mutex()
+    private var fetched: TimeSource.Monotonic.ValueTimeMark? = null
+    private var songs: List<ChartSong> = emptyList()
+
+    suspend fun read(force: Boolean = false): List<ChartSong> = lock.withLock {
+        if (!force && songs.isNotEmpty() && (fetched?.elapsedNow() ?: 1.hours) < 30.minutes) {
+            return@withLock songs
+        }
+        val result = withContext(Dispatchers.IO) {
+            withTimeout(15_000) {
+                val response = client.default.get("https://rss.marketingtools.apple.com/api/v2/vn/music/most-played/100/songs.json")
+                check(response.status.isSuccess())
+                readVietChart(response.bodyAsText())
+            }
+        }
+        songs = result
+        fetched = TimeSource.Monotonic.markNow()
+        result
+    }
+}

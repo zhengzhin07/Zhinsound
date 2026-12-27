@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package org.spotube.spotube.modules
+
+import kotlin.test.*
+import org.spotube.spotube.modules.home.*
+
+class ZhinHomeTest {
+    private val body = """
+        {"feed":{"country":"vn","results":[
+         {"kind":"songs","name":"Foreign title (feat. Nhạc Việt)","artistName":"Nghệ sĩ Việt","id":"0"},
+         {"kind":"songs","name":"Ngày Mới (feat. Lúa)","artistName":"An & Đông","id":"1","releaseDate":"2025-01-02","genres":[{"genreId":"14"}]},
+         {"kind":"songs","name":"Ngày Mới","artistName":"An","id":"1"},
+         {"kind":"songs","name":"Đêm trên phố","artistName":"Lan","id":"2","releaseDate":"2026-01-02","genres":[{"genreId":"18"}]},
+         {"kind":"albums","name":"Mắt Đen","artistName":"An","id":"9"},
+         {"kind":"songs","name":"À Paris","artistName":"Noah","id":"4"}
+        ]}}
+    """.trimIndent()
+
+    @Test fun onlyDomesticTitlesFromVietnamSongChart() {
+        val songs = readVietChart(body)
+        assertEquals(listOf("Ngày Mới","Đêm trên phố"), songs.map { it.title })
+        assertEquals(listOf(1,2), songs.map { it.rank })
+        assertFails { readVietChart(body.replace("\"vn\"", "\"us\"")) }
+        assertFails { readVietChart("{}") }
+    }
+
+    @Test fun shelvesAreSubsetsOfChart() {
+        val songs = readVietChart(body)
+        assertEquals("1", songs.shelf(VietShelf.Pop).single().id)
+        assertEquals("2", songs.shelf(VietShelf.Rap).single().id)
+        assertTrue(songs.shelf(VietShelf.Soul).isEmpty())
+        assertEquals(listOf("2","1"), songs.shelf(VietShelf.Recent).map { it.id })
+    }
+
+    @Test fun rejectHomonymsAndOtherVersions() {
+        val track = readVietChart(body).first()
+        assertTrue(track.matches("NGAY MOI (Official Audio)", listOf("An")))
+        assertTrue(track.matches("Ngày Mới", listOf("Đông - Topic")))
+        assertFalse(track.matches("Ngày Mới", listOf("Another artist")))
+        assertFalse(track.matches("Ngày Mới (Remix)", listOf("An")))
+        assertFalse(track.matches("Ngày Mới", emptyList()))
+    }
+
+    @Test fun accentsInCreditsNeverQualify() {
+        assertFalse(isVietnameseTitle("Sunset [Bản thu]"))
+        assertFalse(isVietnameseTitle("Bésame"))
+        assertFalse(isVietnameseTitle("그대여"))
+        assertFalse(isVietnameseTitle("你好"))
+        assertTrue(isVietnameseTitle("hạ trắng"))
+        assertTrue(isVietnameseTitle("mắt nai"))
+    }
+}

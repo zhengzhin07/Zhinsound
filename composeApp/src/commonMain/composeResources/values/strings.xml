@@ -1585,4 +1585,21 @@
     <string name="zhin_sort_za">Title Z–A</string>
     <string name="zhin_music">Music</string>
     <string name="zhin_clear">Clear search</string>
+    <string name="zhin_hot">Trending</string>
+    <string name="zhin_new">Newest</string>
+    <string name="zhin_chart">Vietnamese charts</string>
+    <string name="zhin_songs">Vietnamese music</string>
+    <string name="zhin_lead">SPOTLIGHT</string>
+    <string name="zhin_chart_source">Selected from Apple Music’s 100 most played songs in Vietnam</string>
+    <string name="zhin_refresh">Refresh the charts</string>
+    <string name="zhin_unavailable">No Vietnamese tracks available. Pull down to try again.</string>
+    <string name="zhin_offline">Could not load the Vietnam chart. Check your connection and try again.</string>
+    <string name="zhin_no_match">No matching title and artist found on this source.</string>
+    <string name="zhin_blocked">You blocked this track or artist.</string>
+    <string name="zhin_play_error">Cannot open this track. Try again or change the source in Settings.</string>
+    <string name="zhin_sources">Music sources</string>
+    <string name="zhin_today">Trending in Vietnam</string>
+    <string name="zhin_tap_cover">Change artwork layout</string>
+    <string name="zhin_hotline">Featured tracks</string>
+    <string name="zhin_ready">Loading the Vietnam chart…</string>
 </resources>

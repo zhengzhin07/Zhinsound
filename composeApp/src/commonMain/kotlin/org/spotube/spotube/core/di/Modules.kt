@@ -76,6 +76,8 @@ import org.spotube.spotube.modules.jam.JamViewModel
 import org.spotube.spotube.modules.downloads.DownloadManager
 import org.spotube.spotube.modules.downloads.DownloadsViewModel
 import org.spotube.spotube.modules.home.HomeScreenRepository
+import org.spotube.spotube.modules.home.VietChartRepository
+import org.spotube.spotube.modules.home.VietHomeViewModel
 import org.spotube.spotube.modules.home.HomeScreenViewModel
 import org.spotube.spotube.modules.plugin.MetadataAuthViewModel
 import org.spotube.spotube.modules.library.LibraryRepository
@@ -161,6 +163,8 @@ val sharedModules = module {
     viewModelOf(::AlternativeTrackContentViewModel)
 
     // Home
+    singleOf(::VietChartRepository)
+    viewModelOf(::VietHomeViewModel)
     singleOf(::HomeScreenRepository)
     viewModelOf(::HomeScreenViewModel)
     viewModelOf(::MetadataAuthViewModel)

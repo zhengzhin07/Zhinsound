@@ -1,6 +1,11 @@
 package org.spotube.spotube.modules.search
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -54,6 +59,11 @@ internal fun ZhinSearchField(
             AppIcon(Iconsax.IconsaxSearch, null, tint = ink, modifier = Modifier.size(21.dp))
             BasicTextField(
                 value = query, onValueChange = edit, singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    focus.clearFocus()
+                    if (query.isNotBlank()) choose(query.trim())
+                }),
                 textStyle = TextStyle(fontSize = 16.sp, color = ink),
                 cursorBrush = SolidColor(ink),
                 modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
@@ -131,15 +141,16 @@ internal fun ZhinDiscovery(choose: (String) -> Unit) {
                 }
                 itemsIndexed(categories, key = { _, pair -> pair.first }) { index, (name, image) ->
                     val color = Color(swatches[index % swatches.size])
-                    Box(Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(17.dp))
-                        .background(Brush.linearGradient(listOf(color, Color(0xFF191427))))
+                    Box(Modifier.fillMaxWidth().heightIn(min = 109.dp).clip(RoundedCornerShape(19.dp))
+                        .background(Brush.linearGradient(listOf(color, Color(0xFF211839))))
+                        .border(.7.dp, Color.White.copy(.16f), RoundedCornerShape(19.dp))
                         .clickable(role = Role.Button) {
                             appearance?.feedback()
                             focus.clearFocus()
                             choose(name)
                         }) {
-                        Box(Modifier.align(Alignment.CenterEnd).offset(x = 12.dp, y = 8.dp).rotate(17f)
-                            .size(65.dp).clip(RoundedCornerShape(10.dp)).background(color),
+                        Box(Modifier.align(Alignment.CenterEnd).offset(x = 16.dp, y = 14.dp).rotate(15f)
+                            .size(76.dp).shadow(9.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)).background(color),
                             contentAlignment = Alignment.Center) {
                             AppIcon(Iconsax.IconsaxMusic, null, tint = Color.White.copy(alpha = .58f),
                                 modifier = Modifier.size(32.dp))
@@ -147,7 +158,7 @@ internal fun ZhinDiscovery(choose: (String) -> Unit) {
                         }
                         Text(name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                             lineHeight = 20.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 52.dp, bottom = 12.dp))
+                            modifier = Modifier.padding(start = 13.dp, top = 13.dp, end = 60.dp, bottom = 13.dp))
                     }
                 }
             }

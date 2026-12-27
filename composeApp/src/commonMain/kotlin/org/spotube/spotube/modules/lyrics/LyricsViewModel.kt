@@ -234,8 +234,8 @@ class LyricsViewModel(
                     header.value = TrackHeader(
                         title = track.title,
                         artists = track.artists.joinToString(", ") { artist -> artist.name },
-                        coverUrl = (track.album?.thumbnails ?: track.thumbnails)
-                            ?.firstOrNull()?.url.orEmpty()
+                        coverUrl = (track.thumbnails.orEmpty() + track.album?.thumbnails.orEmpty())
+                            .filter { it.url.isNotBlank() }.maxByOrNull { it.width.toLong() * it.height }?.url.orEmpty()
                     )
                 }
                 if (trackId != null && trackId != currentTrackId) {

@@ -21,12 +21,15 @@ private final class GlassKit: NSObject, ZhinUIKit {
     func createGlass() -> UIView {
         let effect: UIVisualEffect
         if #available(iOS 26.0, *) {
-            effect = UIGlassEffect(style: .regular)
+            let treatment = UIGlassEffect(style: .regular)
+            treatment.tintColor = UIColor(red: 0.14, green: 0.11, blue: 0.23, alpha: 0.30)
+            effect = treatment
         } else {
             effect = UIBlurEffect(style: .systemThinMaterial)
         }
         let glass = UIVisualEffectView(effect: effect)
         glass.overrideUserInterfaceStyle = .dark
+        glass.layer.cornerCurve = .continuous
         glass.isUserInteractionEnabled = false
         glass.accessibilityElementsHidden = true
         return glass

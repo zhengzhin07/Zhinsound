@@ -1,5 +1,13 @@
 package org.spotube.spotube.core.ui.component
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
@@ -47,7 +55,8 @@ internal interface ZhinDesign {
 internal val LocalZhin = staticCompositionLocalOf<ZhinDesign?> { null }
 internal val ZhinAccent = Color(0xFF9B35C8)
 internal val ZhinSky = Brush.verticalGradient(
-    0f to Color(0xFF151F42), 0.24f to Color(0xFF080D1F), 0.54f to Color.Black
+    0f to Color(0xFF191D43), 0.28f to Color(0xFF10122B),
+    0.54f to Color(0xFF090915), 0.92f to Color(0xFF050509)
 )
 
 @Composable
@@ -59,13 +68,16 @@ internal fun ZhinGlass(
     val design = LocalZhin.current
     val light = isLightAppearance()
     val shape = RoundedCornerShape(radius)
-    val edge = if (light) Color.Black else Color.White
-    Box(modifier.clip(shape).border(0.7.dp, edge.copy(alpha = 0.19f), shape)) {
+    val edge = if (light) Color(0xFF594476) else Color(0xFFECE5FF)
+    val glint = Brush.linearGradient(listOf(edge.copy(alpha = .38f),
+        edge.copy(alpha = .10f), edge.copy(alpha = .22f)))
+    Box(modifier.shadow(10.dp, shape, clip = false, ambientColor = Color(0x29040310),
+        spotColor = Color(0x55050312)).clip(shape).border(.75.dp, glint, shape)) {
         if (design != null && !design.reduceTransparency) {
             design.Material(Modifier.matchParentSize())
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
-                if (light) Color(0xD8FFFFFF) else Color(0xAF252437),
-                if (light) Color(0xCBF2F2F7) else Color(0xCC11111D)
+                if (light) Color(0xD8FFFFFF) else Color(0xBA27253D),
+                if (light) Color(0xCBF2F2F7) else Color(0xCF100F1B)
             ))))
         } else {
             Box(Modifier.matchParentSize().background(if (light) Color(0xFFF2F2F7) else Color(0xFF25252D)))
@@ -86,10 +98,15 @@ internal fun ZhinAction(
     onClick: () -> Unit
 ) {
     val design = LocalZhin.current
+    val presses = remember { MutableInteractionSource() }
+    val down by presses.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (down && design?.reduceMotion != true) .93f else 1f,
+        if (design?.reduceMotion == true) snap() else spring(dampingRatio = .73f, stiffness = 550f))
     Box(
-        modifier.defaultMinSize(44.dp, 44.dp).clip(CircleShape)
+        modifier.defaultMinSize(44.dp, 44.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape)
             .semantics { if (active != null) selected = active }
-            .clickable(enabled = enabled, role = if (active == null) Role.Button else Role.Tab) {
+            .clickable(interactionSource = presses, indication = null, enabled = enabled, role = if (active == null) Role.Button else Role.Tab) {
                 design?.feedback()
                 onClick()
             },
@@ -105,7 +122,7 @@ internal fun ZhinHeading(title: String, trailing: @Composable RowScope.() -> Uni
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), color = AppTheme.colors.onSurface,
-            fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 32.sp,
+            fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 33.sp,
             lineHeight = 39.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         trailing()
     }
@@ -122,7 +139,7 @@ internal fun ZhinAvatar() {
             commands.navigateTo(Routes.Settings)
         }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(34.dp).clip(CircleShape).background(
-            Brush.linearGradient(listOf(Color(0xFF7655CE), Color(0xFF481A63))))) {
+            Brush.linearGradient(listOf(Color(0xFFDEA7FF), Color(0xFF9940D2), Color(0xFF57259A))))) {
             val d = size.minDimension
             drawCircle(Color.White, d * .18f, Offset(d / 2, d * .36f))
             drawCircle(Color.White, d * .35f, Offset(d / 2, d * .96f))
@@ -131,3 +148,28 @@ internal fun ZhinAvatar() {
 }
 
 internal val LocalZhinCardWidth = compositionLocalOf<Dp?> { null }
+
+/** Small active indicator. The resting mark never starts a repeating animation. */
+@Composable
+internal fun ZhinBars(tint: Color, modifier: Modifier = Modifier, animated: Boolean = true) {
+    val phase = if (animated && LocalZhin.current?.reduceMotion != true) {
+        androidx.compose.animation.core.rememberInfiniteTransition(label = "indicator")
+            .animateFloat(
+                initialValue = 0f, targetValue = 6.2831855f,
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                    androidx.compose.animation.core.tween(1040, easing = androidx.compose.animation.core.LinearEasing)
+                ), label = "bars"
+            )
+    } else null
+    Canvas(modifier) {
+        val step = size.width / 5
+        repeat(5) { index ->
+            val x = step * (index + .5f)
+            val fraction = phase?.let { .57f + .31f * kotlin.math.sin(it.value + index * 1.4f) }
+                ?: when (index) { 1 -> .93f; 2 -> .59f; 3 -> .77f; else -> .32f }
+            val offset = size.height * fraction * .4f
+            drawLine(tint, Offset(x, center.y - offset), Offset(x, center.y + offset), step * .60f,
+                androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+    }
+}

@@ -210,12 +210,12 @@ fun LyricsView(
 
     BoxWithConstraints(modifier) {
         val styles = remember(maxWidth, settings.sizePercent, textColor, density, design) {
-            val base = (maxWidth * 0.07f).coerceIn(if (design != null) 24.dp else 30.dp, 56.dp) * (settings.sizePercent / 100f)
+            val base = (maxWidth * (if (design != null) .076f else .07f)).coerceIn(if (design != null) 24.dp else 30.dp, 56.dp) * (settings.sizePercent / 100f)
             val fontSize = with(density) { base.toSp() }
             lyricsTextStyles(fontSize, textColor, with(density) { base.toPx() }, base)
         }
         val fadeEdge = maxHeight * 0.14f
-        val topPadding = if (hasSynced) maxHeight * 0.3f else fadeEdge
+        val topPadding = if (hasSynced) maxHeight * (if (design != null) .34f else .3f) else fadeEdge
         val bottomPadding = if (hasSynced) maxHeight * 0.6f else maxOf(48.dp, fadeEdge)
         val effects = remember(settings, motion) {
             LyricsEffects(
@@ -275,11 +275,14 @@ fun LyricsView(
                             time = time,
                             styles = styles,
                             color = textColor,
-                            blurDp = if (settings.blurInactiveLines && !live && !userScrolling) lineBlurDp(distance) else 0f,
+                            blurDp = if (settings.blurInactiveLines && !live && !userScrolling && design?.reduceTransparency != true) {
+                                if (design == null) lineBlurDp(distance) else lineBlurDp((distance - 1).coerceAtLeast(0)).coerceAtMost(2.5f)
+                            } else 0f,
                             showRomanized = settings.showRomanization,
                             effects = effects,
                             onClick = {
                                 autoScroll = true
+                                design?.feedback()
                                 onSeek(line.start)
                             }
                         )
@@ -419,15 +422,17 @@ private fun VocalLine(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val surface = org.spotube.spotube.core.ui.component.LocalZhin.current
+    val still = surface?.reduceMotion == true
     val targetAlpha = when (phase) {
         LinePhase.Active -> 1f
-        LinePhase.Sung -> SUNG_LINE_ALPHA
-        LinePhase.Upcoming -> UPCOMING_LINE_ALPHA
+        LinePhase.Sung -> if (surface == null) SUNG_LINE_ALPHA else .61f
+        LinePhase.Upcoming -> if (surface == null) UPCOMING_LINE_ALPHA else .72f
     }
     val alpha by animateFloatAsState(if (hovered) 1f else targetAlpha, tween(200, easing = LineEasing))
     val blur by animateFloatAsState(if (hovered) 0f else blurDp, tween(300))
     val lineScale by animateFloatAsState(
-        if (phase == LinePhase.Active && !line.isWordSynced) 1.05f else 1f,
+        if (phase == LinePhase.Active && !line.isWordSynced && !still) 1.05f else 1f,
         tween(200, easing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f))
     )
     val density = LocalDensity.current
@@ -442,7 +447,7 @@ private fun VocalLine(
                 .fillMaxWidth()
                 .padding(
                     start = if (line.oppositeAligned) 48.dp else if (centered) 24.dp else 0.dp,
-                    end = if (line.oppositeAligned) 0.dp else if (centered) 24.dp else 48.dp
+                    end = if (line.oppositeAligned) 0.dp else if (centered) 24.dp else if (surface != null) 16.dp else 48.dp
                 )
                 .graphicsLayer {
                     this.alpha = alpha

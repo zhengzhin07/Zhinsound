@@ -137,7 +137,11 @@ val navigationModule = module {
     singleOf(::NavigationCommands)
     navigation<Routes.Home> {
         MetadataPluginGuard(heading = Res.string.nav_home) {
-            HomeScreen(viewModel = koinViewModel())
+            if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+                org.spotube.spotube.modules.home.VietHomeScreen()
+            } else {
+                HomeScreen(viewModel = koinViewModel())
+            }
         }
     }
     navigation<Routes.Search> {

@@ -109,6 +109,11 @@ fun LyricsScreen(
         )
     }
 
+    if (onClose != null && org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+        ZhinLyricsPanel(uiState, viewModel, modifier, onClose) { showOptions = true }
+        return
+    }
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -191,7 +196,7 @@ fun LyricsScreen(
 }
 
 @Composable
-private fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsViewModel) {
+internal fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsViewModel) {
     when {
         uiState.isLoading -> CenteredMessage {
             MillenniumBarsLoader(size = 48.dp)

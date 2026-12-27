@@ -18,6 +18,9 @@
 package org.spotube.spotube.modules.library
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -234,8 +237,9 @@ private fun LibraryTabs(state: LibraryToolbarUiState, onTabSelected: (LibraryTab
                 Text(stringResource(tab.titleResource),
                     color = if (selected) androidx.compose.ui.graphics.Color.White else AppTheme.colors.onSurface,
                     fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-                    modifier = Modifier.clip(CircleShape)
-                        .background(if (selected) ZhinAccent else AppTheme.colors.onSurface.copy(alpha = .12f))
+                    modifier = Modifier.clip(CircleShape).semantics { this.selected = selected }
+                        .background(if (selected) ZhinAccent else AppTheme.colors.onSurface.copy(alpha = .085f))
+                        .border(.7.dp, AppTheme.colors.onSurface.copy(.13f), CircleShape)
                         .clickable(role = Role.Tab) { zhin.feedback(); onTabSelected(tab) }
                         .padding(horizontal = 16.dp, vertical = 12.dp))
             } else MillenniumButton(
