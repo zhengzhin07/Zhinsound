@@ -4,6 +4,7 @@
  */
 package org.spotube.spotube
 
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterIsInstance
@@ -74,6 +75,7 @@ class ZhinsoundProviderBridge : KoinComponent {
         if (started) return
         startKoin {
             modules(module {
+                factory { (tag: String?) -> Logger.withTag(tag ?: "Zhinsound") }
                 single { Paths() }
                 single { Database(get()) }
                 single { HttpClientFactory() }
