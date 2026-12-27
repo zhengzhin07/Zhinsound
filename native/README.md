@@ -15,6 +15,6 @@ Liquid Glass trên iOS 26. Thiết bị cũ dùng vật liệu SwiftUI và tùy 
   của bản native lên nhánh `build/night`. Khi thành công, tải artifact
   **Zhinsound-native-unsigned**, giải nén rồi ký IPA bằng LCSign với
   Bundle ID `app.zhinsound.native` nếu profile hỗ trợ.
-- Artifact **Zhinsound-Simulator-Review** chứa ảnh, tên mẫu iPhone và
+- Các artifact **Zhinsound-Simulator-compact** và **Zhinsound-Simulator-large** chứa ảnh, tên mẫu iPhone và
   kết quả kiểm thử. Test độ tương phản và thao tác màn khóa trên thiết bị
   thật cần được ghi riêng.

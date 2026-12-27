@@ -36,7 +36,7 @@ rm -rf -- "$stage"
 
 review_simulators() {
     local failed=0
-    for family in compact large; do
+    for family in "$@"; do
         if ! IFS=$'\t' read -r device model runtime < <(python3 Scripts/select_simulator.py "$family"); then
             echo "Unavailable simulator: $family" | tee -a .xcode-build/screenshots/devices.txt
             failed=1
@@ -52,8 +52,9 @@ review_simulators() {
             -derivedDataPath .xcode-build/simulator -resultBundlePath "$result" \
             CODE_SIGNING_ALLOWED=NO || status=$?
         if [[ -d "$result" ]]; then
-            xcrun xcresulttool export attachments --path "$result" \
-                --output-path ".xcode-build/screenshots/$family"
+            output=".xcode-build/screenshots/$family"
+            xcrun xcresulttool export attachments --path "$result" --output-path "$output"
+            xcrun xcresulttool get test-results summary --path "$result" > "$output/test-summary.json"
         fi
         xcrun simctl shutdown "$device"
         if ((status != 0)); then
@@ -66,7 +67,13 @@ review_simulators() {
 
 case "${1:-all}" in
     package) package_ipa ;;
-    review) review_simulators ;;
-    all) package_ipa; review_simulators ;;
+    review)
+        case "${2:-all}" in
+            compact|large) review_simulators "$2" ;;
+            all) review_simulators compact large ;;
+            *) echo "Use review compact, review large or review all" >&2; exit 2 ;;
+        esac
+        ;;
+    all) package_ipa; review_simulators compact large ;;
     *) echo "Use package, review or all" >&2; exit 2 ;;
 esac

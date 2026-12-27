@@ -64,13 +64,13 @@ Mini player đã nối tiến trình thật, phát/dừng, chuyển bài bằng 
 | Mã giao diện | Đã phân tích cú pháp Swift, kiểm tra cấu hình dự án và shell |
 | Dữ liệu mẫu | MP3 18,024 giây, M4A và FLAC 18 giây. Cả ba giải mã được và có ảnh bìa được nhúng |
 | Accessibility | Đã viết nhánh giao diện cho giảm chuyển động, giảm độ trong suốt và test chữ lớn. Chưa có kết quả từ simulator |
-| Xcode, ảnh chụp và IPA | Xcode macOS đã build IPA. Simulator đang chạy |
+| Xcode, ảnh chụp và IPA | Xcode macOS đã build IPA. Hai simulator đều đạt kiểm thử |
 
 ### Ảnh và IPA
 
 Workflow **Build Zhinsound SwiftUI** đặt ở `.github/workflows/build-native-ios.yml`.
 Nó có logic chọn iPhone SE và Pro Max, chụp các màn ở sáu theme và lưu vào
-artifact **Zhinsound-Simulator-Review**. Chưa có ảnh simulator để đính kèm.
+các artifact **Zhinsound-Simulator-compact** và **Zhinsound-Simulator-large**. Chưa có ảnh simulator để đính kèm.
 File IPA chưa ký có trong artifact [Zhinsound-native-unsigned](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326/artifacts/17948922846). Cách ký và cấu hình nằm trong `native/README.md`.
 
 Bản native là mục tiêu SwiftUI phát tệp cục bộ trong cùng dự án Zhinsound. Các
@@ -99,3 +99,11 @@ Run macOS đầu tiên của Zhinsound: [GitHub Actions #52043446326](https://gi
 ## 16. IPA đầu tiên
 
 Xcode đã build và GitHub đã lưu IPA ở run [52043446326](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326). Đã tải lại và xác minh gói `Zhinsound-native-unsigned.ipa`, 2.815.143 byte, SHA-256 `dc475f2e37f819e1e777ac4bca79fb60204ce692fc6ed442d209dfaf9071aa38`. Bundle ID `app.zhinsound.native`, iOS tối thiểu 17.0. Bước simulator đang chạy.
+
+## 17. Kết quả simulator đầu tiên
+
+Run [52043446326](https://github.com/zhengzhin07/Zhinsound/actions/runs/52043446326)
+đạt 8/8 test lõi và 4/4 test UI trên mỗi máy: iPhone SE thế hệ 3 và
+iPhone 17 Pro Max, cùng iOS 26.5. Xcode đã xuất ảnh cho sáu theme, nhưng
+upload-artifact bỏ qua thư mục ẩn. Workflow đã tách hai máy thành các job
+riêng và giới hạn dữ liệu upload vào thư mục ảnh của từng máy.

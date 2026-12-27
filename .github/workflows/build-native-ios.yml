@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-review:
+  package:
     if: github.event_name != 'pull_request' || (github.head_ref == 'build/night' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: macos-latest
     timeout-minutes: 100
@@ -50,13 +50,33 @@ jobs:
           path: native/.xcode-build/Zhinsound-native-unsigned.ipa
           if-no-files-found: error
           compression-level: 0
+
+  simulator:
+    if: github.event_name != 'pull_request' || (github.head_ref == 'build/night' && github.event.pull_request.head.repo.full_name == github.repository)
+    name: Simulator (${{ matrix.family }})
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [compact, large]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null; then
+            brew install xcodegen
+          fi
       - name: Simulator tests and screenshots
-        run: bash native/Scripts/ios_ci.sh review
+        run: bash native/Scripts/ios_ci.sh review "${{ matrix.family }}"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Zhinsound-Simulator-Review
+          name: Zhinsound-Simulator-${{ matrix.family }}
           path: |
-            native/.xcode-build/screenshots/
-            native/.xcode-build/*.xcresult
-          if-no-files-found: warn
+            native/.xcode-build/screenshots/devices.txt
+            native/.xcode-build/screenshots/${{ matrix.family }}/
+          include-hidden-files: true
+          if-no-files-found: error
