@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/build-ios.yml'
       - 'iosApp/**'
+      - 'native/Plugins/*.smplug'
       - 'zhinsound-build/*.sh'
       - 'zhinsound-build/verify_ipa.py'
       - 'composeApp/src/iosMain/**'

@@ -48,11 +48,19 @@ build. Bản vá bỏ khởi tạo cầu ghi log Rust trên iOS vẫn có trong
 1. Trên nhánh `build/night`, đẩy commit có thay đổi trong `composeApp/src/commonMain`, `commonTest`, `mobileMain`, `iosMain`, `iosApp`, script build hoặc workflow. GitHub sẽ chạy [Build Zhinmusic iOS](https://github.com/zhengzhin07/Zhinsound/actions/workflows/build-ios.yml?query=branch%3Abuild%2Fnight). Nếu workflow đã có trên nhánh mặc định thì cũng có thể chọn **Run workflow** và chọn nhánh này.
 2. Mở lần chạy có mã commit tương ứng. Job **device** dùng macOS và Xcode để biên dịch ứng dụng Kotlin của Spotube. Sau khi thành công, tải **Zhinmusic-iOS-unsigned** trong **Artifacts**. Giải nén một lần để nhận `Zhinmusic.ipa`. Tệp này chưa ký. Với LCSign, nhập IPA, chọn chứng chỉ và provisioning profile tương thích, ký rồi cài.
 3. **Zhinmusic-source** chứa mã nguồn ứng với IPA. Giữ mã nguồn, LICENSE và NOTICE khi chia sẻ bản sửa đổi theo AGPL. **Zhinmusic-screens** chứa ảnh chụp từ job **simulator** nếu job đã chạy được đến bước chụp. Kiểm tra riêng trạng thái của cả hai job và bộ test.
-4. Lần đầu mở, chọn plugin metadata và nguồn phát tương thích ở phần quản lý plugin. Nếu nguồn yêu cầu đăng nhập, hoàn tất ở đó. Không có nhạc mẫu hoặc tài khoản nhúng. Mở Cài đặt từ hình đại diện trên Trang chủ, Tìm kiếm hoặc Thư viện.
+4. Từ bản 14, cài mới sẽ chuẩn bị nguồn rồi vào Trang chủ. Có thể đổi ở **ảnh đại diện → Cài đặt → Quản lý plugin → Siêu dữ liệu**. Không có nhạc mẫu hoặc tài khoản nhúng.
+
+## Hai gói đi kèm trên iOS từ bản 14
+
+Xcode chép nguyên hai tệp từ `native/Plugins/` vào tài nguyên ứng dụng. Mỗi gói chỉ được khởi tạo tự động khi khớp SHA-256 và qua bộ kiểm tra cài đặt của Spotube. YouTube Music 0.2.1 của Piper Plumber là danh mục mặc định. Spotify 1.1.0 của Sonic Liberation dùng để chuyển sang khi muốn. Hai plugin có thể dùng mạng, bộ nhớ riêng và WebView theo phạm vi khai báo. Không tự đăng nhập. Tên nguồn, giấy phép và địa chỉ dự án có trong `iosApp/iosApp/NOTICE.txt`.
+
+Lần khởi động tiếp theo giữ lựa chọn và các thay đổi của bạn, kể cả khi bạn đã gỡ một plugin. Nếu đã có nguồn đang chọn, cài đè không tự đổi nguồn. Trình quản lý plugin gốc vẫn xử lý cập nhật và quyền bổ sung. Ứng dụng cần Internet để tải danh mục, việc hiện bài và phát được phụ thuộc từng dịch vụ, tài khoản và khu vực. Không tự phát nhạc khi mở.
+
+Bài kiểm tra trình mô phỏng tạo tệp kết quả cho hai lần khởi động, kiểm tra đăng ký giao diện tìm kiếm và duyệt cho hai nguồn, âm thanh và lời, kiểm tra số lần cài không tăng. Không phát thử nội dung hoặc dùng tài khoản trong CI.
 
 ## Kiểm tra sau khi đóng gói
 
-Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinmusic.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
+Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinmusic.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, mã băm hai gói và mô-đun Zipline, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
 
 Trong **Cài đặt → Quản lý plugin**, nhà cung cấp **Siêu dữ liệu** phụ trách danh mục, **Âm thanh** phụ trách luồng phát và **Lời bài hát** cấp lời. Các khả năng này có thể đến từ những plugin khác nhau. Một bài hiện trong kết quả tìm kiếm vẫn cần nguồn âm thanh tương thích để phát. Sau khi cài đặt, hãy đối chiếu trên cùng nguồn, tài khoản và vùng với bản Spotube đang dùng.
 

@@ -202,6 +202,7 @@ fun App(
     // The app always renders the shell + NavDisplay; onboarding is just the start destination.
     // When it is completed the destination flips to Home and the navigation state is rebuilt.
     val startRoute = when (reviewScene) {
+        "welcome" -> Routes.Welcome
         "home" -> Routes.Home
         "library" -> Routes.Library
         "search" -> Routes.Search
@@ -214,6 +215,10 @@ fun App(
     )
     val navigator = remember(navigationState) {
         Navigator(navigationState)
+    }
+
+    if (reviewScene == "plugins") {
+        LaunchedEffect(navigator) { navigator.navigate(Routes.Plugins) }
     }
 
     // Below the navigation state, so switching languages keeps the current screen.

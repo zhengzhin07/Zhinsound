@@ -1,5 +1,8 @@
 """Verify a Zhinmusic device archive before offering it for signing."""
 import argparse
+import hashlib
+import io
+import json
 from pathlib import Path, PurePosixPath
 import plistlib
 import struct
@@ -33,6 +36,22 @@ def verify(ipa):
             require(archive.getinfo(resources + resource).file_size > 0, f"Empty {resource}")
         for item, source in (("LICENSE.txt", "LICENSE"), ("NOTICE.txt", "iosApp/iosApp/NOTICE.txt")):
             require(archive.read(base + item) == (root / source).read_bytes(), f"Wrong {item}")
+        for filename, digest in (
+            ("YouTubeMusic.smplug", "8f13d727a048be4fafb350026414a889e70cc7325ff5618fd8a5dbd25296faf3"),
+            ("Spotify.smplug", "5d83f273d425b18288c9d0bad37f1c4b357182a8f8625a71f161942cb211082e"),
+        ):
+            package = archive.read(base + filename)
+            require(hashlib.sha256(package).hexdigest() == digest, f"Unexpected package {filename}")
+            with zipfile.ZipFile(io.BytesIO(package)) as plugin:
+                require(plugin.testzip() is None, f"Damaged plugin {filename}")
+                entry = json.loads(plugin.read("plugin.json"))
+                require("metadata" in entry["abilities"], "Missing catalog capability")
+                modules = json.loads(plugin.read("manifest.zipline.json"))["modules"]
+                require(bool(modules), "No modules")
+                for module in modules.values():
+                    data = plugin.read(module["url"])
+                    require(hashlib.sha256(data).hexdigest() == module["sha256"], "Module mismatch")
+                print("Catalog", entry["name"], entry["version"], len(modules), "modules")
         binary = base + info["CFBundleExecutable"]
         with archive.open(binary) as stream:
             magic, cpu, subtype, kind = struct.unpack("<IIII", stream.read(16))

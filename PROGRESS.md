@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 9. Bản 14 tích hợp sẵn nguồn nhạc
+
+Đã thêm hai gói do người dùng cung cấp vào tài nguyên của target iOS, xác minh SHA-256 của cả 22 mô-đun. Lần cài mới chọn danh mục YouTube Music, giữ Spotify để chuyển nguồn và giữ bộ phát gốc. Đã sửa việc đổi nhà cung cấp mà vẫn thấy dữ liệu Trang chủ cũ. Script mô phỏng kiểm tra các dịch vụ sau lần mở đầu và lần mở lại. Chờ xác nhận macOS và thiết bị. Bản 13 được thay thế bởi bản 14.
+
 ### 8. Kiểm tra bản 12 và chuẩn bị bản 13
 
 Bản 12 (cc52c00) đã qua [GitHub Actions](https://github.com/zhengzhin07/Zhinsound/actions/runs/52099298165), gồm kiểm thử iOS Simulator, ảnh chụp 5 màn trên iPhone SE 3 và iPhone 17 Pro Max với iOS 26.5, và kiểm tra tệp IPA. SHA-256 của IPA chưa ký là `fc0dafaa8cc8c532226d9759ba5e5093bf50fb801539116e74c08e114083f673`. Bản 13 tăng tương phản kính, giữ hướng dẫn chọn nguồn phía trên tab, thêm hình nốt nhạc khi thiếu bìa và lấy vùng máy cho lần cài mới. 57 kiểm thử JVM đạt trên bản sao kiểm thử riêng trước khi tinh chỉnh độ tương phản. Chưa kiểm tra đăng nhập hoặc phát nhạc với nhà cung cấp thực tế.

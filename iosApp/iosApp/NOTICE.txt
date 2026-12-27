@@ -4,3 +4,9 @@ Copyright (C) 2026 Kingkor Roy Tirtho and Spotube Contributors.
 Redistribution is permitted under the GNU AGPL v3 or later, without warranty. The full license is included as LICENSE.txt.
 Original source: https://github.com/team-spotube/spotube/tree/4f6b0c433c02f4423675760f90a76acf75ff488b
 The Zhinmusic-source archive contains the modified source and build script.
+
+Bundled catalog plugins, unchanged, licensed under AGPL-3.0-or-later
+YouTube Music 0.2.1 by Piper Plumber
+https://github.com/piper-plumber/spotube-plugin-youtube-music
+Spotify 1.1.0 by Sonic Liberation
+https://github.com/sonic-liberation/spotube-plugin-spotify

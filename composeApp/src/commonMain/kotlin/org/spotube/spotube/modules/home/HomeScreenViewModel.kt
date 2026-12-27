@@ -30,7 +30,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
@@ -88,7 +87,9 @@ class HomeScreenViewModel(
             pluginManager.selectedMetadataPlugin
                 .filterNotNull()
                 .flatMapLatest { it.loggedInFlow }
-                .distinctUntilChanged().collect {
+                // Two successive providers can have the same login status.
+                .collect {
+                    repository.invalidateCaches()
                     loadInitialData()
                 }
         }

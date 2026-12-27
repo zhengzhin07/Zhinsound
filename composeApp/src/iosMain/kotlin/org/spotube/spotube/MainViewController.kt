@@ -29,11 +29,22 @@ import com.yushosei.newpipe.util.DefaultDownloaderImpl
 import org.spotube.spotube.core.di.initKoin
 import org.spotube.spotube.core.diagnostics.IosDiagnostics
 import org.spotube.spotube.core.webview.SafariUserAgent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import okio.SYSTEM
+import org.koin.compose.koinInject
+import org.spotube.spotube.modules.plugin.PluginAbility
+import org.spotube.spotube.modules.plugin.PluginManager
+import org.spotube.spotube.modules.plugin.PluginManagerStates
+import org.spotube.spotube.modules.plugin.ZhinCatalog
+import org.spotube.spotube.modules.plugin.provisionZhinCatalogs
+import org.spotube.spotube.modules.welcome.WelcomeRepository
+import platform.Foundation.NSBundle
 
 fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(configure = {
     // Before anything else, so that startup crashes are recorded
@@ -44,7 +55,12 @@ fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(con
     androidx.compose.runtime.CompositionLocalProvider(
         org.spotube.spotube.core.ui.component.LocalZhin provides appearance.design
     ) {
-        InitNewPipe { App(reviewScene = appearance.review) }
+        InitNewPipe {
+            App(reviewScene = appearance.review)
+            if (appearance.review == "first" || appearance.review == "home") {
+                VerifyCatalogServices(appearance.review.orEmpty())
+            }
+        }
     }
 }
 
@@ -52,14 +68,61 @@ fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(con
 fun InitNewPipe(
     content: @Composable () -> Unit
 ) {
+    val manager = koinInject<PluginManager>()
+    val welcome = koinInject<WelcomeRepository>()
     var isInitialized by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         NewPipe.init(DefaultDownloaderImpl.initDefault())
+        try {
+            val ready = manager.provisionZhinCatalogs { catalog ->
+                val path = checkNotNull(NSBundle.mainBundle.pathForResource(catalog.name, "smplug"))
+                FileSystem.SYSTEM.read(path.toPath()) { readByteArray() }
+            }
+            if (ready && welcome.shouldShowOnboarding.value) {
+                welcome.completeOnboarding()
+                welcome.shouldShowOnboarding.first { !it }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The original setup and plugin screens remain usable if a package is damaged.
+            Logger.withTag("ZhinCatalog").e(e) { "Local catalog setup failed" }
+        }
         isInitialized = true
     }
 
     if (isInitialized) {
         content()
+    }
+}
+
+/** Simulator review only. Resolve interfaces without starting playback or logging account data. */
+@Composable
+private fun VerifyCatalogServices(scene: String) {
+    val manager = koinInject<PluginManager>()
+    LaunchedEffect(scene) {
+        val result = runCatching {
+            withTimeout(20_000) {
+                val data = manager.state.filterIsInstance<PluginManagerStates.Data>().first()
+                val primary = checkNotNull(ZhinCatalog.YouTubeMusic.installedIn(data))
+                val alternative = checkNotNull(ZhinCatalog.Spotify.installedIn(data))
+                check(data.selectedPlugins[PluginAbility.METADATA]?.id == primary.id)
+                check(data.plugins.count { PluginAbility.METADATA in it.abilities } == 2)
+                manager.selectedMetadataPlugin.first { it?.pluginId == primary.id }!!.use {
+                    metadataBrowseAPI
+                    metadataSearchAPI
+                }
+                manager.selectedAudioPlugin.first { it != null }!!.use { audioAPI }
+                manager.selectedLyricsPlugin.first { it != null }!!.use { lyricsAPI }
+                manager.withPluginService(alternative) {
+                    metadataBrowseAPI
+                    metadataSearchAPI
+                }
+                "ready generation=" + data.generation
+            }
+        }.getOrElse { "failed " + it::class.simpleName }
+        val path = manager.paths.getApplicationCacheDirPath().toPath() / "zhin-$scene.txt"
+        FileSystem.SYSTEM.write(path) { writeUtf8(result) }
     }
 }

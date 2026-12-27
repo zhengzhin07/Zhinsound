@@ -898,7 +898,12 @@ class PluginManager(
     }
 
     private suspend fun getPluginPermissionError(pluginEntry: PluginEntry): String? {
-        val suffixes = publicSuffixes.get()
+        // Exact hostnames are validated locally. Wildcards still require the public suffix list.
+        val suffixes = if (pluginEntry.cookieDomains.any { '*' in it }) {
+            publicSuffixes.get()
+        } else {
+            PublicSuffixList.Unavailable
+        }
         val invalid = PluginPermissionValidator.invalidCookieDomains(pluginEntry.cookieDomains, suffixes)
         if (invalid.isEmpty()) return null
         // Wildcards are only checkable against a downloaded list; say so instead of calling them invalid.
