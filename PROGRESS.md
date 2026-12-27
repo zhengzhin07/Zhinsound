@@ -48,3 +48,5 @@ Repo dự án là [zhengzhin07/Zhinsound](https://github.com/zhengzhin07/Zhinsou
 - 13. Rà lại bố cục compact: Đã cho thanh nổi nhường chỗ khi tìm kiếm đang mở bàn phím để tăng vùng kết quả trên màn nhỏ. Kiểm tra cú pháp và test kịch bản bàn phím đã được cập nhật. Chưa có simulator để đối chiếu ảnh.
 
 - 14. Đổi nhận diện sang Zhinsound: Đã cập nhật hai target iOS, Bundle ID, icon, metadata tệp mẫu, workflow và tên đầu ra. Repo mới đã được xác nhận.
+
+- 15. GitHub: Nhánh build/night đã push. GitHub chưa nhận workflow khi main chỉ có README. Đã nối lịch sử nhánh vào commit khởi tạo của repo và bổ sung trigger PR cùng kiểm tra SDK.

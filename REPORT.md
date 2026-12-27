@@ -90,3 +90,7 @@ Target SwiftUI dùng Bundle ID `app.zhinsound.native`. Bản Compose dùng
 target Xcode, icon chữ Z, tên nghệ sĩ mẫu, tài liệu và artifact đều dùng
 Zhinsound. Thông báo bản quyền và giấy phép của các thành phần mã nguồn
 mở được kèm cùng mã.
+
+## 15. Đưa mã lên repo
+
+Mã Zhinsound đã được đẩy lên nhánh `build/night`. GitHub trả 404 khi chạy thủ công workflow chưa đăng ký trên nhánh mặc định. Đã chuẩn bị trigger từ nhánh triển khai và PR nội bộ để chạy trên runner macOS.

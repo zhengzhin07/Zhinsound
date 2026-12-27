@@ -8,6 +8,12 @@ on:
     paths:
       - 'native/**'
       - '.github/workflows/build-native-ios.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'native/**'
+      - '.github/workflows/build-native-ios.yml'
 
 permissions:
   contents: read
@@ -18,6 +24,7 @@ concurrency:
 
 jobs:
   build-and-review:
+    if: github.event_name != 'pull_request' || (github.head_ref == 'build/night' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: macos-latest
     timeout-minutes: 100
     steps:
@@ -27,6 +34,8 @@ jobs:
       - name: Toolchain
         run: |
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
           swift --version
           if ! command -v xcodegen >/dev/null; then
             brew install xcodegen
