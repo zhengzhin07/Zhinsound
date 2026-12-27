@@ -102,3 +102,8 @@ khi vào Nguồn nhạc. Đã xác định bộ khởi tạo Spotube đầy đ�
 và yêu cầu factory MobileVLCKit mà host SwiftUI không đăng ký. Host giờ
 khởi tạo các dịch vụ plugin cần thiết trong phạm vi xử lý lỗi. Đã tách job
 simulator khỏi đóng gói và thêm xuất báo cáo crash khi test thất bại.
+
+Lượt #52069825369 đang chạy kiểm thử simulator cho runtime đã tách. Job IPA
+trong cùng lượt bị GitHub hủy vì không cấp runner và không thể chạy lại
+khi job simulator còn hoạt động. Đã tách workflow đóng gói và simulator
+để có thể chạy lại độc lập. Mã ứng dụng của hai lượt trùng nhau.
