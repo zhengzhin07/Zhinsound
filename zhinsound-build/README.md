@@ -79,3 +79,7 @@ Các tệp Kotlin dùng chung nằm dưới `composeApp/src/commonMain/kotlin/or
 | Mở đầu | `modules/welcome/pages/BrandingPage.kt`, `modules/welcome/WelcomeVisuals.kt` |
 
 Cầu nối iOS đặt ở `composeApp/src/iosMain/kotlin/org/spotube/spotube/ZhinAppearance.kt`, `MainViewController.kt` cùng thư mục và `iosApp/iosApp/ContentView.swift`. Luồng này không biên dịch ứng dụng SwiftUI độc lập trong thư mục `native`. Script chụp ảnh chỉ dùng bộ chọn simulator Python ở đó.
+
+## Kiểm tra hai nguồn trên Linux
+
+Trên máy Linux có môi trường build JVM của Spotube, chạy `bash zhinsound-build/qa/catalogs.sh`. Khi các dependency đã có trong cache, có thể thêm `--offline` cho Gradle. Script tạo một thư mục dữ liệu mới trong `build/tmp/` và chạy bốn tiến trình JVM độc lập. Cả bốn dùng lại cùng thư mục tạm, tách biệt thư viện cá nhân. Các bước bao gồm khởi tạo hai plugin, đổi sang Spotify, mở lại rồi gỡ YouTube Music, sau đó xác nhận gói đã gỡ không bị cài lại. Không đăng nhập hoặc bắt đầu phát nhạc. Kiểm tra thành công khi có đủ bốn dòng `PROBE PASS`. Bài kiểm tra này xác nhận API nội bộ đã khởi tạo, chưa kiểm tra nội dung từ dịch vụ bên ngoài.

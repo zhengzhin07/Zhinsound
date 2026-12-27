@@ -1,0 +1,10 @@
+gradle.projectsEvaluated {
+  def p = rootProject.findProject(':composeApp')
+  if (p == null) return
+  p.tasks.register("probeClasspath") {
+    dependsOn p.tasks.named('jvmTestClasses')
+    doLast {
+      new File(System.getProperty("zhin.test.home"), "probe.classpath").text = p.tasks.getByName("jvmTest").classpath.asPath
+    }
+  }
+}

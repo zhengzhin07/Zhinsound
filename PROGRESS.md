@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 10. Xác minh nguồn ở bản 14
+
+168 kiểm thử đã đạt, không bỏ qua trường hợp nào. Đã chạy thêm bốn tiến trình JVM với bộ quản lý plugin, Zipline và hai gói thật. Cài mới khởi tạo cả hai gói đúng một lần, chọn YouTube Music và giữ các nguồn âm thanh, lời gốc. Mở lại và đổi sang Spotify thành công, giữ nguyên sau khi khởi động lại. Gỡ YouTube Music và mở lại không tự cài lại. Mã kiểm tra nằm ở `zhinsound-build/qa/` và `composeApp/src/jvmTest/kotlin/org/spotube/spotube/catalogtest/`. Thử nghiệm dùng bản sao Linux đã bỏ cấu hình build Android do thiếu SDK, không đăng nhập hoặc phát bài. Trạng thái iOS ở [lần dựng bản 14](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302).
+
 ### 9. Bản 14 tích hợp sẵn nguồn nhạc
 
 Đã thêm hai gói do người dùng cung cấp vào tài nguyên của target iOS, xác minh SHA-256 của cả 22 mô-đun. Lần cài mới chọn danh mục YouTube Music, giữ Spotify để chuyển nguồn và giữ bộ phát gốc. Đã sửa việc đổi nhà cung cấp mà vẫn thấy dữ liệu Trang chủ cũ. Script mô phỏng kiểm tra các dịch vụ sau lần mở đầu và lần mở lại. Chờ xác nhận macOS và thiết bị. Bản 13 được thay thế bởi bản 14.
