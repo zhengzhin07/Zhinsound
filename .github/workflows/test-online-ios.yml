@@ -6,6 +6,7 @@ on:
     branches: [build/night]
     paths:
       - 'native/App/**'
+      - 'native/Sources/ZhinsoundCore/**'
       - 'native/project-online.yml'
       - 'native/Scripts/online_review.sh'
       - 'native/Scripts/jellyfin_fixture.py'

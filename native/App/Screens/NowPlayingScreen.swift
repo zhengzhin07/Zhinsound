@@ -94,11 +94,13 @@ struct NowPlayingScreen: View {
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            #if !ZHINSOUND_ONLINE
             if !player.isStreaming {
                 let saved = library.snapshot.favorites.contains(track.id)
                 SymbolButton(symbol: saved ? "heart.fill" : "heart", label: saved ? "Bỏ yêu thích" : "Yêu thích",
                              tint: saved ? palette.tint : .white) { library.toggleFavorite(track.id) }
             }
+            #endif
         }
     }
 

@@ -3,13 +3,19 @@ import UIKit
 import ZhinsoundCore
 
 enum StudioTab: String, CaseIterable, Identifiable {
-    case home, library, search, settings
+    case home
+    #if !ZHINSOUND_ONLINE
+    case library
+    #endif
+    case search, settings
 
     var id: Self { self }
     var title: String {
         switch self {
         case .home: "Trang chủ"
+        #if !ZHINSOUND_ONLINE
         case .library: "Thư viện"
+        #endif
         case .search: "Tìm kiếm"
         case .settings: "Cài đặt"
         }
@@ -17,7 +23,9 @@ enum StudioTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .home: "house.fill"
+        #if !ZHINSOUND_ONLINE
         case .library: "music.note.list"
+        #endif
         case .search: "magnifyingglass"
         case .settings: "gearshape"
         }

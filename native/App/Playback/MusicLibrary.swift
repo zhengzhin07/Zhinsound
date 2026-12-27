@@ -6,12 +6,14 @@ import ZhinsoundCore
 @MainActor
 final class MusicLibrary: ObservableObject {
     @Published private(set) var snapshot = LibrarySnapshot()
+    #if !ZHINSOUND_ONLINE
     @Published private(set) var isImporting = false
-    @Published var errorText: String?
 
     private static let demoNames = [
         "neon-rain": "Mưa Neon", "first-light": "Vệt Bình Minh", "horizon": "Đường Chân Trời",
     ]
+    #endif
+    @Published var errorText: String?
 
     private let folder: URL
     private let manifest: URL
@@ -28,6 +30,7 @@ final class MusicLibrary: ObservableObject {
         folder = root.appendingPathComponent("ZhinsoundLibrary", isDirectory: true)
         manifest = folder.appendingPathComponent("library.json")
         artworkCache.countLimit = 24
+        #if !ZHINSOUND_ONLINE
         do {
             try fm.createDirectory(at: folder, withIntermediateDirectories: true)
             if fm.fileExists(atPath: manifest.path) {
@@ -36,6 +39,7 @@ final class MusicLibrary: ObservableObject {
         } catch {
             errorText = error.localizedDescription
         }
+        #endif
     }
 
     var tracks: [Track] { snapshot.tracks }
@@ -59,6 +63,7 @@ final class MusicLibrary: ObservableObject {
         snapshot.lyrics[track.id].map { Lyrics($0) }
     }
 
+    #if !ZHINSOUND_ONLINE
     func setLyrics(_ url: URL, for track: Track) {
         do {
             let lyrics = try MediaReader.readLyrics(url)
@@ -67,6 +72,7 @@ final class MusicLibrary: ObservableObject {
             errorText = error.localizedDescription
         }
     }
+    #endif
 
     func toggleFavorite(_ id: UUID) {
         update { value in
@@ -120,6 +126,7 @@ final class MusicLibrary: ObservableObject {
         return true
     }
 
+    #if !ZHINSOUND_ONLINE
     func importFiles(_ urls: [URL], demo: Bool = false) async {
         guard !isImporting else { return }
         isImporting = true
@@ -179,6 +186,7 @@ final class MusicLibrary: ObservableObject {
         }
         await importFiles(pending, demo: true)
     }
+    #endif
 
     @discardableResult
     private func update(_ mutate: (inout LibrarySnapshot) -> Void) -> Bool {

@@ -11,6 +11,8 @@ struct ProviderScreen: View {
     let play: (Track, URL) -> Void
     let invalidateStream: () -> Void
 
+    private static let packageTypes: [UTType] = [.zip] + (UTType(filenameExtension: "smplug").map { [$0] } ?? [])
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.musicPalette) private var palette
     @State private var bridge: ZhinsoundProviderBridge?
@@ -48,7 +50,7 @@ struct ProviderScreen: View {
             .accessibilityIdentifier("screen-provider")
         }
         .interactiveDismissDisabled(busy)
-        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.zip, .data]) { result in
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: Self.packageTypes) { result in
             switch result {
             case .failure(let error): errorText = error.localizedDescription
             case .success(let url): review(url)
@@ -131,7 +133,7 @@ struct ProviderScreen: View {
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("provider-jellyfin")
             }
-            Button(provider == nil ? "Chọn tệp plugin" : "Cài plugin khác") {
+            Button(provider == nil ? "Thêm plugin nguồn nhạc" : "Đổi plugin nguồn nhạc") {
                 isImporting = true
             }
             .buttonStyle(.bordered)

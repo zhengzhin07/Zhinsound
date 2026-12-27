@@ -60,6 +60,16 @@ final class ProviderEntryTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [moving], timeout: 20), .completed)
         capture("nguon-nhac-dang-phat", app)
 
+        let beforeBackground = elapsedSeconds(progress)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+        Thread.sleep(forTimeInterval: 5)
+        app.activate()
+        XCTAssertTrue(progress.waitForExistence(timeout: 10))
+        XCTAssertGreaterThanOrEqual(elapsedSeconds(progress) - beforeBackground, 4,
+                                    "The Jellyfin stream must advance while the app is in the background.")
+        capture("nguon-nhac-phat-nen", app)
+
         app.buttons["player-close"].tap()
         provider.tap()
         XCTAssertTrue(account.waitForExistence(timeout: 15))
@@ -69,6 +79,17 @@ final class ProviderEntryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Cần đăng nhập"].waitForExistence(timeout: 20))
         app.buttons["Xong"].tap()
         XCTAssertFalse(player.exists)
+    }
+
+    @MainActor
+    private func elapsedSeconds(_ element: XCUIElement) -> Int {
+        let time = (element.value as? String)?.split(separator: " ").first
+        let components = time?.split(separator: ":").compactMap { Int($0) }
+        guard let components, components.count == 2 else {
+            XCTFail("Cannot read elapsed time from the playback progress.")
+            return 0
+        }
+        return components[0] * 60 + components[1]
     }
 
     @MainActor

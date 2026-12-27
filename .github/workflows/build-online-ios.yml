@@ -5,7 +5,8 @@ on:
   push:
     branches: [build/night]
     paths:
-      - 'native/App/Online/**'
+      - 'native/App/**'
+      - 'native/Sources/ZhinsoundCore/**'
       - 'native/project-online.yml'
       - 'native/Scripts/online_ci.sh'
       - 'composeApp/build.gradle.kts'

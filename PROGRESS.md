@@ -139,3 +139,12 @@ Xcode BUILD SUCCEEDED, IPA đã qua kiểm tra ZIP và xác nhận khóa Info.pl
 của màn đăng nhập. SHA-256 IPA
 `99c4f9b47324b3d141c786e24999ff223bea9a2cd69ccae2eb55afe3f87a82d7`.
 Simulator và IPA cùng commit. Link tải hiện tại và ảnh test ở đầu REPORT.md.
+
+## Build 7
+
+Đã thêm màn nguồn trực tuyến với Jellyfin, player SoundCloud chính thức
+và đường tìm kiếm trong Spotify, YouTube Music. Build trực tuyến đã bỏ
+màn nhập âm thanh, thư viện cục bộ và tệp nhạc mẫu khỏi IPA. Bộ phát
+Jellyfin đặt chính sách phát nền; XCTest kiểm tra tiến trình sau khi
+về màn hình chính. Swift Core đã qua 10 test, gồm kiểm tra các URL dịch
+vụ và bảo vệ đầu vào link SoundCloud.

@@ -15,9 +15,17 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [Info.plist, Media]
-      - path: App/Media
-        buildPhase: resources
+        excludes:
+          - Info.plist
+          - Media
+          - Playback/MediaReader.swift
+          - Screens/CollectionScreen.swift
+          - Screens/HomeScreen.swift
+          - Screens/LibraryScreen.swift
+          - Screens/LyricsScreen.swift
+          - Screens/SearchScreen.swift
+          - Screens/TrackRow.swift
+          - Screens/WelcomeScreen.swift
       - path: ../LICENSE
         buildPhase: resources
       - path: ../iosApp/iosApp/NOTICE.txt
@@ -40,12 +48,12 @@ targets:
         INFOPLIST_FILE: App/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         APP_DISPLAY_NAME: Zhinsound
-        CURRENT_PROJECT_VERSION: 6
+        CURRENT_PROJECT_VERSION: 7
         MARKETING_VERSION: "6.3.0"
   ZhinsoundUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests, OnlineUITests]
+    sources: [OnlineUITests]
     dependencies:
       - target: Zhinsound
     settings:

@@ -176,31 +176,3 @@ struct LibraryScreen: View {
         }
     }
 }
-
-struct CollectionRow: View {
-    let title: String
-    let subtitle: String
-    let symbol: String
-    @Environment(\.musicPalette) private var palette
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 20))
-                .frame(width: 43, height: 43)
-                .foregroundStyle(palette.tint)
-                .background(palette.panel, in: RoundedRectangle(cornerRadius: 11))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline).foregroundStyle(.white).lineLimit(2)
-                Text(subtitle).font(.caption).foregroundStyle(palette.muted)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(palette.muted)
-                .accessibilityHidden(true)
-        }
-        .frame(minHeight: 48)
-        .padding(.vertical, 4)
-        .contentShape(Rectangle())
-    }
-}

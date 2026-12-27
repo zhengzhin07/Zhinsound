@@ -30,7 +30,8 @@ status=0
 xcodebuild -project ZhinsoundOnline.xcodeproj -scheme Zhinsound \
     -destination "platform=iOS Simulator,id=$device" \
     -derivedDataPath "$build" -resultBundlePath "$result" -parallel-testing-enabled NO \
-    -only-testing:ZhinsoundUITests/ProviderEntryTests CODE_SIGNING_ALLOWED=NO test || status=$?
+    -only-testing:ZhinsoundUITests/ProviderEntryTests \
+    -only-testing:ZhinsoundUITests/CatalogEntryTests CODE_SIGNING_ALLOWED=NO test || status=$?
 if [[ -d "$result" ]]; then
     mkdir -p "$build/screenshots"
     xcrun xcresulttool export attachments --path "$result" --output-path "$build/screenshots" || true

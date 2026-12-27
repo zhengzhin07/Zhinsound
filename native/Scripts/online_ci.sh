@@ -15,7 +15,18 @@ app="$build/Build/Products/Release-iphoneos/Zhinsound.app"
 test -x "$app/Zhinsound"
 test -f "$app/NOTICE.txt"
 [[ "$(plutil -extract CADisableMinimumFrameDurationOnPhone raw -o - "$app/Info.plist")" == true ]]
+[[ "$(plutil -extract UIBackgroundModes.0 raw -o - "$app/Info.plist")" == audio ]]
 cmp -s "$app/LICENSE" ../LICENSE
+python3 - "$app" <<'PY'
+from pathlib import Path
+import sys
+
+audio_extensions = {".mp3", ".m4a", ".flac", ".lrc", ".aac", ".wav", ".ogg", ".aiff"}
+files = [path for path in Path(sys.argv[1]).rglob("*") if path.is_file()]
+bundled_music = [str(path) for path in files if path.suffix.lower() in audio_extensions]
+assert not bundled_music, f"Online build contains bundled music: {bundled_music}"
+print("Verified that the online build contains no music or lyric files.")
+PY
 stage="$(mktemp -d "$build/package.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/Payload"

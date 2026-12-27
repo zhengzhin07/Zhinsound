@@ -1,5 +1,7 @@
 import SwiftUI
+#if !ZHINSOUND_ONLINE
 import UniformTypeIdentifiers
+#endif
 import ZhinsoundCore
 
 private enum StudioSheet: String, Identifiable {
@@ -17,21 +19,65 @@ struct StudioRoot: View {
     @AppStorage("music.autoAccent") private var autoAccent = true
     @AppStorage("music.manualAccent") private var manualAccent = -1
     @State private var trackAccent: UInt32?
+    #if !ZHINSOUND_ONLINE
     @AppStorage("music.onboardingDone") private var onboardingDone = false
     @State private var showWelcome = false
     @State private var didEvaluateWelcome = false
     @State private var importAfterWelcome = false
+    @State private var importer = false
+    @State private var showLyrics = false
+    #endif
     @State private var tab: StudioTab = .home
     @State private var editingSearch = false
     @State private var isPlayerOpen = false
-    @State private var importer = false
-    @State private var showLyrics = false
     @State private var sheet: StudioSheet?
     @Namespace private var covers
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scene
 
     var body: some View {
+        #if ZHINSOUND_ONLINE
+        studio
+        #else
+        studio
+            .fileImporter(isPresented: $importer, allowedContentTypes: MediaReader.allowedTypes,
+                          allowsMultipleSelection: true) { result in
+                switch result {
+                case .success(let files): Task { await library.importFiles(files) }
+                case .failure(let error): library.errorText = error.localizedDescription
+                }
+            }
+            .fullScreenCover(isPresented: $showWelcome, onDismiss: {
+                if importAfterWelcome {
+                    importAfterWelcome = false
+                    openImporter()
+                }
+            }) {
+                WelcomeScreen(library: library, onFinish: finishWelcome, onImport: {
+                    importAfterWelcome = true
+                    finishWelcome()
+                })
+                .environment(\.musicPalette, effectivePalette)
+                .preferredColorScheme(.dark)
+                .interactiveDismissDisabled()
+            }
+            .fullScreenCover(isPresented: $showLyrics) {
+                LyricsScreen(library: library, player: player)
+                    .environment(\.musicPalette, effectivePalette)
+                    .preferredColorScheme(.dark)
+            }
+            .onAppear {
+                guard !didEvaluateWelcome else { return }
+                didEvaluateWelcome = true
+                if StudioTestFlags.has("-uiForceOnboarding") ||
+                    (!onboardingDone && !StudioTestFlags.has("-uiSkipOnboarding")) {
+                    showWelcome = true
+                }
+            }
+        #endif
+    }
+
+    private var studio: some View {
         ZStack {
             StudioBackdrop()
             screen
@@ -41,7 +87,7 @@ struct StudioRoot: View {
                 .accessibilityHidden(isPlayerOpen)
             if isPlayerOpen {
                 NowPlayingScreen(library: library, player: player, close: closePlayer,
-                                 onLyrics: player.isStreaming ? nil : { showLyrics = true }, onQueue: { sheet = .queue },
+                                 onLyrics: lyricsAction, onQueue: { sheet = .queue },
                                  onSleep: { sheet = .sleep }, coverNamespace: covers)
                     .transition((reduceMotion || StudioTestFlags.reduceEffects) ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
@@ -49,13 +95,6 @@ struct StudioRoot: View {
         }
         .environment(\.musicPalette, effectivePalette)
         .tint(effectivePalette.tint)
-        .fileImporter(isPresented: $importer, allowedContentTypes: MediaReader.allowedTypes,
-                      allowsMultipleSelection: true) { result in
-            switch result {
-            case .success(let files): Task { await library.importFiles(files) }
-            case .failure(let error): library.errorText = error.localizedDescription
-            }
-        }
         .sheet(item: $sheet) { choice in
             Group {
                 switch choice {
@@ -73,37 +112,10 @@ struct StudioRoot: View {
             .environment(\.musicPalette, effectivePalette)
             .preferredColorScheme(.dark)
         }
-        .fullScreenCover(isPresented: $showWelcome, onDismiss: {
-            if importAfterWelcome {
-                importAfterWelcome = false
-                openImporter()
-            }
-        }) {
-            WelcomeScreen(library: library, onFinish: finishWelcome, onImport: {
-                importAfterWelcome = true
-                finishWelcome()
-            })
-            .environment(\.musicPalette, effectivePalette)
-            .preferredColorScheme(.dark)
-            .interactiveDismissDisabled()
-        }
-        .fullScreenCover(isPresented: $showLyrics) {
-            LyricsScreen(library: library, player: player)
-                .environment(\.musicPalette, effectivePalette)
-                .preferredColorScheme(.dark)
-        }
         .alert("Zhinsound", isPresented: errorPresented) {
             Button("Đóng", role: .cancel) { clearError() }
         } message: {
             Text(library.errorText ?? player.errorText ?? "")
-        }
-        .onAppear {
-            guard !didEvaluateWelcome else { return }
-            didEvaluateWelcome = true
-            if StudioTestFlags.has("-uiForceOnboarding") ||
-                (!onboardingDone && !StudioTestFlags.has("-uiSkipOnboarding")) {
-                showWelcome = true
-            }
         }
         .onChange(of: player.track?.id, initial: true) { _, _ in
             trackAccent = player.track.flatMap(library.artwork(for:)).flatMap(ArtworkAccent.extract(from:))
@@ -122,7 +134,26 @@ struct StudioRoot: View {
         return palette
     }
 
-    private var screen: some View {
+    private var lyricsAction: (() -> Void)? {
+        #if ZHINSOUND_ONLINE
+        nil
+        #else
+        player.isStreaming ? nil : { showLyrics = true }
+        #endif
+    }
+
+    @ViewBuilder private var screen: some View {
+        #if ZHINSOUND_ONLINE
+        if tab == .settings {
+            SettingsScreen(theme: $theme, autoAccent: $autoAccent, manualAccent: $manualAccent,
+                           sleep: { sheet = .sleep }, openProvider: { sheet = .provider })
+        } else {
+            CatalogScreen(showsSearch: tab == .search, editing: $editingSearch,
+                          openJellyfin: { sheet = .provider }, preparePlayback: {
+                if player.isPlaying { player.pause(restoreOtherAudio: true) }
+            })
+        }
+        #else
         Group {
             if tab == .library {
                 NavigationStack {
@@ -133,21 +164,14 @@ struct StudioRoot: View {
                         }
                 }
             } else if tab == .search {
-                SearchScreen(library: library, player: player, editing: $editingSearch, openProvider: providerAction)
+                SearchScreen(library: library, player: player, editing: $editingSearch)
             } else if tab == .settings {
                 SettingsScreen(theme: $theme, autoAccent: $autoAccent, manualAccent: $manualAccent,
-                               sleep: { sheet = .sleep }, openProvider: providerAction)
+                               sleep: { sheet = .sleep })
             } else {
                 HomeScreen(library: library, play: play, onImport: openImporter)
             }
         }
-    }
-
-    private var providerAction: (() -> Void)? {
-        #if ZHINSOUND_ONLINE
-        return { sheet = .provider }
-        #else
-        return nil
         #endif
     }
 
@@ -175,6 +199,7 @@ struct StudioRoot: View {
         player.errorText = nil
     }
 
+    #if !ZHINSOUND_ONLINE
     private func finishWelcome() {
         onboardingDone = true
         showWelcome = false
@@ -186,6 +211,7 @@ struct StudioRoot: View {
     }
 
     private func play(_ track: Track, _ tracks: [Track]) { player.play(track, from: tracks) }
+    #endif
 
     private func openPlayer() {
         withAnimation((reduceMotion || StudioTestFlags.reduceEffects) ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {

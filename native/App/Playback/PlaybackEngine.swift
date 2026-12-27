@@ -39,6 +39,7 @@ final class PlaybackEngine: ObservableObject {
 
     init(library: MusicLibrary) {
         self.library = library
+        player.audiovisualBackgroundPlaybackPolicy = .continuesIfPossible
         observeAudioSession()
         installRemoteCommands()
         tick = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.20, preferredTimescale: 600),
@@ -63,12 +64,14 @@ final class PlaybackEngine: ObservableObject {
     var duration: Double { track?.duration ?? 0 }
     var canNext: Bool { track != nil && (!queue.upcoming.isEmpty || queue.repeatMode == .all) }
 
+    #if !ZHINSOUND_ONLINE
     func play(_ chosen: Track, from tracks: [Track]) {
         onlineTrack = nil
         let list = tracks.contains(where: { $0.id == chosen.id }) ? tracks : [chosen]
         queue.start(list.map(\.id), at: chosen.id)
         load(chosen)
     }
+    #endif
 
     func playStream(_ track: Track, url: URL) {
         onlineTrack = (track, url)
@@ -84,13 +87,19 @@ final class PlaybackEngine: ObservableObject {
 
     func queuedTrack(id: UUID) -> Track? {
         if let onlineTrack, onlineTrack.track.id == id { return onlineTrack.track }
+        #if ZHINSOUND_ONLINE
+        return nil
+        #else
         return library.track(id: id)
+        #endif
     }
 
+    #if !ZHINSOUND_ONLINE
     func enqueue(_ track: Track) {
         if self.track == nil { play(track, from: [track]) } else { queue.add(track.id) }
         syncRemoteAvailability()
     }
+    #endif
 
     func togglePlay() {
         if isPlaying { pause() } else { resume() }
@@ -203,7 +212,15 @@ final class PlaybackEngine: ObservableObject {
         itemError = nil
         itemStatus = nil
         let streamURL = onlineTrack.flatMap { $0.track.id == chosen.id ? $0.url : nil }
-        let item = AVPlayerItem(url: streamURL ?? library.mediaURL(for: chosen))
+        #if ZHINSOUND_ONLINE
+        guard let url = streamURL else {
+            errorText = "Nguồn nhạc chưa cung cấp luồng phát cho bài này."
+            return
+        }
+        #else
+        let url = streamURL ?? library.mediaURL(for: chosen)
+        #endif
+        let item = AVPlayerItem(url: url)
         track = chosen
         timeline.elapsed = 0
         player.replaceCurrentItem(with: item)
@@ -222,7 +239,9 @@ final class PlaybackEngine: ObservableObject {
             }
         }
         resume()
+        #if !ZHINSOUND_ONLINE
         if isPlaying && streamURL == nil { library.recordPlay(chosen.id) }
+        #endif
         syncRemoteAvailability()
     }
 
