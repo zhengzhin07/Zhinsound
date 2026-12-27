@@ -5,6 +5,7 @@ struct SearchScreen: View {
     @ObservedObject var library: MusicLibrary
     @ObservedObject var player: PlaybackEngine
     @Binding var editing: Bool
+    var openProvider: (() -> Void)? = nil
     @State private var query = ""
     @FocusState private var focused: Bool
     @Environment(\.musicPalette) private var palette
@@ -13,6 +14,14 @@ struct SearchScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
                 ScreenHeading(title: "Tìm kiếm", subtitle: "Tìm trong nhạc lưu trên máy")
+                if let openProvider {
+                    Button(action: openProvider) {
+                        CollectionRow(title: "Tìm trong nguồn nhạc", subtitle: "Đăng nhập và tìm trực tuyến",
+                                      symbol: "dot.radiowaves.left.and.right")
+                    }
+                    .buttonStyle(PressFeedback())
+                    .accessibilityIdentifier("search-provider")
+                }
                 field
                 results
             }

@@ -64,3 +64,10 @@ Job iPhone SE của lượt xuất ảnh #52046546643 bị GitHub hủy sau 15 p
 Pro Max đã tải lên [artifact ảnh 17950863696](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643/artifacts/17950863696), 4/4 test UI đạt trên iOS 26.5. Đã yêu cầu GitHub chạy lại đúng job iPhone SE.
 
 - 18. GitHub Actions đạt ở lần chạy lại job SE. IPA và hai bộ ảnh đã phát hành trong Artifacts của [run 52046546643](https://github.com/zhengzhin07/Zhinsound/actions/runs/52046546643).
+
+## Tích hợp nguồn nhạc trong giao diện SwiftUI
+
+Đã tách target IPA dùng giao diện Zhinsound và lớp plugin Spotube. Đã nối
+quyền cài plugin, tài khoản, tìm bài và phát URL do nguồn trả về vào các
+màn SwiftUI. Giữ màn Compose cũ trong target độc lập, giữ AGPL và ghi công
+trong mục Giấy phép. Đang chạy bước kiểm tra và build trên nhánh `build/night`.

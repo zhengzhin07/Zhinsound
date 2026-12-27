@@ -24,7 +24,7 @@ struct QueueScreen: View {
                             .listRowBackground(Color.clear)
                     } else {
                         ForEach(Array(player.queue.upcoming.enumerated()), id: \.offset) { index, id in
-                            if let track = library.track(id: id) {
+                            if let track = player.queuedTrack(id: id) {
                                 Button {
                                     selectionHaptic()
                                     player.playUpcoming(at: index)

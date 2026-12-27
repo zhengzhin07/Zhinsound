@@ -5,6 +5,7 @@ struct SettingsScreen: View {
     @Binding var autoAccent: Bool
     @Binding var manualAccent: Int
     let sleep: () -> Void
+    var openProvider: (() -> Void)? = nil
     @Environment(\.musicPalette) private var palette
 
     var body: some View {
@@ -98,6 +99,14 @@ struct SettingsScreen: View {
             }
             .buttonStyle(PressFeedback())
             .accessibilityIdentifier("settings-sleep")
+            if let openProvider {
+                Button(action: openProvider) {
+                    CollectionRow(title: "Nguồn nhạc", subtitle: "Đăng nhập và kết nối thư viện",
+                                  symbol: "person.crop.circle.badge.checkmark")
+                }
+                .buttonStyle(PressFeedback())
+                .accessibilityIdentifier("settings-provider")
+            }
             LicenseButton()
         }
     }
@@ -133,6 +142,10 @@ private struct LicenseButton: View {
         guard let url = Bundle.main.url(forResource: "LICENSE", withExtension: nil),
               let text = try? String(contentsOf: url, encoding: .utf8)
         else { return "Giấy phép GNU AGPL v3 đi kèm mã nguồn dự án Zhinsound." }
+        if let noticeURL = Bundle.main.url(forResource: "NOTICE", withExtension: "txt"),
+           let notice = try? String(contentsOf: noticeURL, encoding: .utf8) {
+            return notice + "\n\n" + text
+        }
         return text
     }
 }

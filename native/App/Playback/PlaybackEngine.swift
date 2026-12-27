@@ -35,6 +35,7 @@ final class PlaybackEngine: ObservableObject {
     private var remoteTargets: [(MPRemoteCommand, Any)] = []
     private var sleepTask: Task<Void, Never>?
     private var resumeAfterInterruption = false
+    private var onlineTrack: (track: Track, url: URL)?
 
     init(library: MusicLibrary) {
         self.library = library
@@ -58,13 +59,32 @@ final class PlaybackEngine: ObservableObject {
         sleepTask?.cancel()
     }
 
+    var isStreaming: Bool { track != nil && track?.id == onlineTrack?.track.id }
     var duration: Double { track?.duration ?? 0 }
     var canNext: Bool { track != nil && (!queue.upcoming.isEmpty || queue.repeatMode == .all) }
 
     func play(_ chosen: Track, from tracks: [Track]) {
+        onlineTrack = nil
         let list = tracks.contains(where: { $0.id == chosen.id }) ? tracks : [chosen]
         queue.start(list.map(\.id), at: chosen.id)
         load(chosen)
+    }
+
+    func playStream(_ track: Track, url: URL) {
+        onlineTrack = (track, url)
+        queue.start([track.id], at: track.id)
+        load(track)
+    }
+
+    func stopStream() {
+        guard let onlineTrack else { return }
+        removeTrack(onlineTrack.track)
+        self.onlineTrack = nil
+    }
+
+    func queuedTrack(id: UUID) -> Track? {
+        if let onlineTrack, onlineTrack.track.id == id { return onlineTrack.track }
+        return library.track(id: id)
     }
 
     func enqueue(_ track: Track) {
@@ -78,7 +98,7 @@ final class PlaybackEngine: ObservableObject {
 
     private func resume() {
         guard track != nil else { return }
-        if elapsed >= duration - 0.08 { seek(to: 0) }
+        if duration > 0 && elapsed >= duration - 0.08 { seek(to: 0) }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default)
@@ -109,21 +129,21 @@ final class PlaybackEngine: ObservableObject {
     }
 
     func next() {
-        if let id = queue.next(manual: true), let following = library.track(id: id) { load(following) }
+        if let id = queue.next(manual: true), let following = queuedTrack(id: id) { load(following) }
         syncRemoteAvailability()
     }
 
     func previous() {
         if elapsed > 3 || queue.history.isEmpty {
             seek(to: 0)
-        } else if let id = queue.previous(), let prior = library.track(id: id) {
+        } else if let id = queue.previous(), let prior = queuedTrack(id: id) {
             load(prior)
         }
         syncRemoteAvailability()
     }
 
     func playUpcoming(at index: Int) {
-        if let id = queue.playUpcoming(at: index), let chosen = library.track(id: id) { load(chosen) }
+        if let id = queue.playUpcoming(at: index), let chosen = queuedTrack(id: id) { load(chosen) }
     }
 
     func removeUpcoming(at indexes: IndexSet) {
@@ -182,7 +202,8 @@ final class PlaybackEngine: ObservableObject {
         itemEnd = nil
         itemError = nil
         itemStatus = nil
-        let item = AVPlayerItem(url: library.mediaURL(for: chosen))
+        let streamURL = onlineTrack.flatMap { $0.track.id == chosen.id ? $0.url : nil }
+        let item = AVPlayerItem(url: streamURL ?? library.mediaURL(for: chosen))
         track = chosen
         timeline.elapsed = 0
         player.replaceCurrentItem(with: item)
@@ -194,19 +215,21 @@ final class PlaybackEngine: ObservableObject {
             .sink { [weak self] _ in self?.playbackFailed() }
         itemStatus = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             guard item.status == .failed else { return }
-            let message = item.error?.localizedDescription
+            let message = streamURL != nil ? "Luồng phát đã hết hạn hoặc không khả dụng. Hãy mở lại bài từ nguồn nhạc."
+                : item.error?.localizedDescription
             Task { @MainActor [weak self] in
                 if self?.track?.id == chosen.id { self?.playbackFailed(message) }
             }
         }
         resume()
-        if isPlaying { library.recordPlay(chosen.id) }
+        if isPlaying && streamURL == nil { library.recordPlay(chosen.id) }
         syncRemoteAvailability()
     }
 
     private func playbackFailed(_ message: String? = nil) {
         pause(restoreOtherAudio: true)
-        errorText = message ?? "Không phát được bài này. Hãy kiểm tra lại tệp âm thanh."
+        errorText = message ?? (isStreaming ? "Không mở được luồng. Hãy mở lại bài từ nguồn nhạc."
+                                           : "Không phát được bài này. Hãy kiểm tra lại tệp âm thanh.")
     }
 
     private func finished() {
@@ -215,7 +238,7 @@ final class PlaybackEngine: ObservableObject {
             timeline.elapsed = duration
             scheduleSleep(nil)
             publishNowPlaying()
-        } else if let id = queue.next(), let next = library.track(id: id) {
+        } else if let id = queue.next(), let next = queuedTrack(id: id) {
             if track?.id == id {
                 seek(to: 0)
                 resume()

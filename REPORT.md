@@ -125,3 +125,21 @@ Pro Max đã tải lên [artifact ảnh 17950863696](https://github.com/zhengzhi
 - GitHub Actions đã chạy 8/8 test lõi Swift. Cả hai simulator chạy iOS 26.5.
 - Rà mẫu ảnh SE thấy chữ Việt ở màn chào, thư viện, lời, tìm kiếm và cài đặt hiển thị đủ. Một số ảnh Đang phát được lấy ngay trong lúc mở mini player, còn thấy nền Trang chủ trong khung chuyển động. Các ảnh đó minh họa chuyển cảnh. Bố cục chữ lớn trong Settings cuộn theo chiều dọc. Giảm chuyển động và độ trong suốt được thử qua cấu hình UI test.
 - Cài và ký bằng LCSign, điều khiển trên màn hình khóa và phát nền cần xác nhận trên iPhone thật.
+
+## Giao diện Zhinsound với nguồn nhạc Spotube
+
+IPA rebrand trước đây giữ chương trình Spotube đã biên dịch. Target
+`native/project-online.yml` dùng entrypoint SwiftUI của Zhinsound và liên
+kết runtime plugin của Spotube từ cùng checkout. Vào **Cài đặt → Nguồn
+nhạc** hoặc **Tìm kiếm → Tìm trong nguồn nhạc** để chọn plugin Spotube do
+thư viện được cấp quyền cung cấp, xem quyền, đăng nhập trong phiên của
+Zhinsound, tìm và phát. Nguồn cần hỗ trợ cả MetadataAPI và AudioAPI cùng
+luồng HTTPS phù hợp với AVPlayer. Mục **Giấy phép** kèm thông báo nguồn
+Spotube và toàn văn AGPL.
+
+- GitHub Actions `Build Zhinsound SwiftUI with providers` đóng gói IPA và
+  mã nguồn từ cùng commit.
+- Bản này dùng iOS 17 trở lên, bundle `app.zhinsound.player`.
+- Chưa xác thực dịch vụ nhạc ngoài bằng tài khoản thật. Cần provider tương
+  thích, được cấp quyền và tự cài trong Zhinsound. Phiên đăng nhập của IPA
+  cũ không được chuyển qua.

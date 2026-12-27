@@ -4,6 +4,9 @@ import ZhinsoundCore
 
 private enum StudioSheet: String, Identifiable {
     case queue, sleep
+    #if ZHINSOUND_ONLINE
+    case provider
+    #endif
     var id: Self { self }
 }
 
@@ -38,7 +41,7 @@ struct StudioRoot: View {
                 .accessibilityHidden(isPlayerOpen)
             if isPlayerOpen {
                 NowPlayingScreen(library: library, player: player, close: closePlayer,
-                                 onLyrics: { showLyrics = true }, onQueue: { sheet = .queue },
+                                 onLyrics: player.isStreaming ? nil : { showLyrics = true }, onQueue: { sheet = .queue },
                                  onSleep: { sheet = .sleep }, coverNamespace: covers)
                     .transition((reduceMotion || StudioTestFlags.reduceEffects) ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .zIndex(1)
@@ -58,6 +61,13 @@ struct StudioRoot: View {
                 switch choice {
                 case .queue: QueueScreen(library: library, player: player)
                 case .sleep: SleepScreen(player: player)
+                #if ZHINSOUND_ONLINE
+                case .provider:
+                    ProviderScreen(play: { track, url in
+                        sheet = nil
+                        player.playStream(track, url: url)
+                    }, invalidateStream: player.stopStream)
+                #endif
                 }
             }
             .environment(\.musicPalette, effectivePalette)
@@ -123,14 +133,22 @@ struct StudioRoot: View {
                         }
                 }
             } else if tab == .search {
-                SearchScreen(library: library, player: player, editing: $editingSearch)
+                SearchScreen(library: library, player: player, editing: $editingSearch, openProvider: providerAction)
             } else if tab == .settings {
                 SettingsScreen(theme: $theme, autoAccent: $autoAccent, manualAccent: $manualAccent,
-                               sleep: { sheet = .sleep })
+                               sleep: { sheet = .sleep }, openProvider: providerAction)
             } else {
                 HomeScreen(library: library, play: play, onImport: openImporter)
             }
         }
+    }
+
+    private var providerAction: (() -> Void)? {
+        #if ZHINSOUND_ONLINE
+        return { sheet = .provider }
+        #else
+        return nil
+        #endif
     }
 
     private var chrome: some View {
