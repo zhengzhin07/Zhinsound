@@ -1,5 +1,13 @@
 # Báo cáo Zhinmusic iOS
 
+### 8. Kiểm tra bản 12 và chuẩn bị bản 13
+
+Bản 12 (cc52c00) đã qua [GitHub Actions](https://github.com/zhengzhin07/Zhinsound/actions/runs/52099298165), gồm kiểm thử iOS Simulator, ảnh chụp 5 màn trên iPhone SE 3 và iPhone 17 Pro Max với iOS 26.5, và kiểm tra tệp IPA. SHA-256 của IPA chưa ký là `fc0dafaa8cc8c532226d9759ba5e5093bf50fb801539116e74c08e114083f673`. Bản 13 tăng tương phản kính, giữ hướng dẫn chọn nguồn phía trên tab, thêm hình nốt nhạc khi thiếu bìa và lấy vùng máy cho lần cài mới. 57 kiểm thử JVM đạt trên bản sao kiểm thử riêng trước khi tinh chỉnh độ tương phản. Chưa kiểm tra đăng nhập hoặc phát nhạc với nhà cung cấp thực tế.
+
+### 7. Rà soát bản dịch và đóng gói
+
+Đã thêm 28 chuỗi còn thiếu. 140 khóa được gọi trực tiếp trong các tệp Kotlin đã sửa đều có bản tiếng Việt. Kiểm tra 55 chuỗi tiếng Việt mới hoặc thay đổi không thấy sai biến định dạng. Mã phát âm thanh iOS, giao diện plugin và tải xuống không thay đổi so với 8cc3191. Kiểm tra tệp bằng zhinsound-build/verify_ipa.py từ chối đúng gói Zhinsound cũ. Máy Linux đã biên dịch thư viện Rust của bản sao kiểm thử tạm. Các kiểm tra này chưa chứng minh việc phát nhạc trên máy thật.
+
 ### 6. Kiểm tra tích hợp bản 12
 
 Hai test JUnit/Kotlin đã đạt và 36 tệp Kotlin qua kiểm tra cú pháp. Lượt macOS đầu phát hiện Koin không chọn được giữa Paths() và Paths(namespace). Đã chỉ định Paths() cho ứng dụng, giữ nguyên thư mục riêng của cầu nối cũ. Bổ sung nhãn VoiceOver cho thao tác mở trình phát và tôn trọng quyền đổi bài trong Jam. Bản 12 cần chạy lại CI.

@@ -64,8 +64,8 @@ internal fun ZhinGlass(
         if (design != null && !design.reduceTransparency) {
             design.Material(Modifier.matchParentSize())
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
-                Color.White.copy(alpha = if (light) 0.48f else 0.13f),
-                if (light) Color(0x80F2F2F7) else Color(0x55252530)
+                if (light) Color(0xD8FFFFFF) else Color(0xAF252437),
+                if (light) Color(0xCBF2F2F7) else Color(0xCC11111D)
             ))))
         } else {
             Box(Modifier.matchParentSize().background(if (light) Color(0xFFF2F2F7) else Color(0xFF25252D)))

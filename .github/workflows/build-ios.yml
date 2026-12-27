@@ -8,6 +8,7 @@ on:
       - '.github/workflows/build-ios.yml'
       - 'iosApp/**'
       - 'zhinsound-build/*.sh'
+      - 'zhinsound-build/verify_ipa.py'
       - 'composeApp/src/iosMain/**'
       - 'composeApp/src/mobileMain/**'
       - 'composeApp/src/commonMain/**'
@@ -52,6 +53,7 @@ jobs:
         run: |
           bash zhinsound-build/build_ios.sh
           unzip -tq build/zhinsound-ios/Zhinmusic.ipa
+          python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinmusic.ipa
           shasum -a 256 build/zhinsound-ios/Zhinmusic.ipa
       - uses: actions/upload-artifact@v7
         if: matrix.variant == 'device'

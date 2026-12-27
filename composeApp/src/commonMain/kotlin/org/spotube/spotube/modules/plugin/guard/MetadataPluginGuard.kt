@@ -152,16 +152,16 @@ private fun NoMetadataPluginScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(bottom = LocalAppShellBottomInset.current)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = LocalAppShellBottomInset.current),
+                .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center) {
             Column(
                 modifier = Modifier
                     .widthIn(max = 420.dp)
-                    .padding(vertical = 24.dp),
+                    .padding(vertical = if (LocalZhin.current != null) 10.dp else 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                verticalArrangement = Arrangement.spacedBy(if (LocalZhin.current != null) 11.dp else 16.dp)) {
                 HeroBadge()
 
                 Text(
@@ -236,7 +236,7 @@ private fun HeroBadge() {
     val primary = AppTheme.colors.primary
     Box(
         modifier = Modifier
-            .size(104.dp)
+            .size(if (LocalZhin.current != null) 76.dp else 104.dp)
             .clip(CircleShape)
             .background(Brush.radialGradient(listOf(primary.copy(alpha = 0.22f), primary.copy(alpha = 0f)))),
         contentAlignment = Alignment.Center) {

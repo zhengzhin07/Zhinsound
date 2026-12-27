@@ -44,7 +44,12 @@ internal fun ZhinPlayer(
     val closeText = stringResource(Res.string.player_collapse_content_description)
     val playing = state.isPlaying || state.isBuffering
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AsyncImage(state.coverModel, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(ZhinSky)) {
+            AppIcon(Iconsax.IconsaxMusic, null,
+                Modifier.align(Alignment.TopCenter).fillMaxWidth(.28f).fillMaxHeight(.48f),
+                tint = Color(0xFF9B84BC))
+        }
+        state.coverModel?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color(0x66000000), .24f to Color.Transparent, .55f to Color(0x99000000),
             .7f to Color(0xDE030309), 1f to Color(0xFF040308))))

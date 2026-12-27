@@ -50,6 +50,12 @@ build. Bản vá bỏ khởi tạo cầu ghi log Rust trên iOS vẫn có trong
 3. **Zhinmusic-source** chứa mã nguồn ứng với IPA. Giữ mã nguồn, LICENSE và NOTICE khi chia sẻ bản sửa đổi theo AGPL. **Zhinmusic-screens** chứa ảnh chụp từ job **simulator** nếu job đã chạy được đến bước chụp. Kiểm tra riêng trạng thái của cả hai job và bộ test.
 4. Lần đầu mở, chọn plugin metadata và nguồn phát tương thích ở phần quản lý plugin. Nếu nguồn yêu cầu đăng nhập, hoàn tất ở đó. Không có nhạc mẫu hoặc tài khoản nhúng. Mở Cài đặt từ hình đại diện trên Trang chủ, Tìm kiếm hoặc Thư viện.
 
+## Kiểm tra sau khi đóng gói
+
+Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinmusic.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
+
+Trong **Cài đặt → Quản lý plugin**, nhà cung cấp **Siêu dữ liệu** phụ trách danh mục, **Âm thanh** phụ trách luồng phát và **Lời bài hát** cấp lời. Các khả năng này có thể đến từ những plugin khác nhau. Một bài hiện trong kết quả tìm kiếm vẫn cần nguồn âm thanh tương thích để phát. Sau khi cài đặt, hãy đối chiếu trên cùng nguồn, tài khoản và vùng với bản Spotube đang dùng.
+
 ## Đường dẫn giao diện
 
 Các tệp Kotlin dùng chung nằm dưới `composeApp/src/commonMain/kotlin/org/spotube/spotube/`.

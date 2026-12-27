@@ -141,9 +141,9 @@ internal fun ZhinDiscovery(choose: (String) -> Unit) {
                         Box(Modifier.align(Alignment.CenterEnd).offset(x = 12.dp, y = 8.dp).rotate(17f)
                             .size(65.dp).clip(RoundedCornerShape(10.dp)).background(color),
                             contentAlignment = Alignment.Center) {
-                            if (image != null) AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            else AppIcon(Iconsax.IconsaxMusic, null, tint = Color.White.copy(alpha = .58f),
+                            AppIcon(Iconsax.IconsaxMusic, null, tint = Color.White.copy(alpha = .58f),
                                 modifier = Modifier.size(32.dp))
+                            if (image != null) AsyncImage(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         }
                         Text(name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                             lineHeight = 20.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,

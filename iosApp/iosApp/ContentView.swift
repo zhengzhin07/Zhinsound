@@ -26,6 +26,7 @@ private final class GlassKit: NSObject, ZhinUIKit {
             effect = UIBlurEffect(style: .systemThinMaterial)
         }
         let glass = UIVisualEffectView(effect: effect)
+        glass.overrideUserInterfaceStyle = .dark
         glass.isUserInteractionEnabled = false
         glass.accessibilityElementsHidden = true
         return glass

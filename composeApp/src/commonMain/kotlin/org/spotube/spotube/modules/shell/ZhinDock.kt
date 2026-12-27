@@ -26,6 +26,7 @@ import org.spotube.spotube.core.audioplayer.crossfade.NowPlayingDisplay
 import org.spotube.spotube.core.navigation.*
 import org.spotube.spotube.core.ui.component.*
 import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.resources.iconsax.*
 import spotube.composeapp.generated.resources.*
 
@@ -100,8 +101,11 @@ internal fun ZhinMiniPlayer(
     val ink = AppTheme.colors.onSurface
     ZhinGlass(modifier.fillMaxWidth().height(56.dp)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(state.coverModel, null, Modifier.size(if (tight) 36.dp else 42.dp)
-                .clip(CircleShape).background(ink.copy(alpha = .14f)), contentScale = ContentScale.Crop)
+            Box(Modifier.size(if (tight) 36.dp else 42.dp).clip(CircleShape).background(ZhinSky),
+                contentAlignment = Alignment.Center) {
+                AppIcon(Iconsax.IconsaxMusic, null, Modifier.size(20.dp), tint = Color(0xFFE4B4FA))
+                state.coverModel?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+            }
             Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
                 Text(state.title, color = ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
                     lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

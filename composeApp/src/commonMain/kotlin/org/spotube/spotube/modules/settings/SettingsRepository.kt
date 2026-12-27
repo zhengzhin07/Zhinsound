@@ -55,7 +55,9 @@ class SettingsRepository(private val database: Database) : UserSettingsStore {
     }
 
     private val defaults = if (org.spotube.spotube.getPlatform().type == org.spotube.spotube.PlatformType.IOS) {
+        val region = androidx.compose.ui.text.intl.Locale.current.region
         UserSettings(
+            country = CountryCode.entries.firstOrNull { it.code.equals(region, ignoreCase = true) } ?: CountryCode.BD,
             theme = Theme.DARK, selectedThemeId = org.spotube.spotube.core.ui.theming.engine.BuiltInThemes.MODERN_ID,
             themeParameters = mapOf("builtin:modern.accent" to "orchid", "builtin:modern.radius" to "12")
         )
