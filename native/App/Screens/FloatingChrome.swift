@@ -76,6 +76,7 @@ struct FloatingTabBar: View {
     }
 }
 
+#if !ZHINSOUND_ONLINE
 struct MiniPlayer: View {
     let track: Track
     @ObservedObject var player: PlaybackEngine
@@ -127,3 +128,4 @@ struct MiniPlayer: View {
         })
     }
 }
+#endif

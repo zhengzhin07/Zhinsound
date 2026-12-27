@@ -1,4 +1,4 @@
-name: Test Zhinsound provider screen
+name: Test Zhinsound Online
 
 on:
   workflow_dispatch:
@@ -9,11 +9,9 @@ on:
       - 'native/Sources/ZhinsoundCore/**'
       - 'native/project-online.yml'
       - 'native/Scripts/online_review.sh'
-      - 'native/Scripts/jellyfin_fixture.py'
-      - 'native/Scripts/start_jellyfin_fixture.sh'
+      - 'native/Scripts/select_simulator.py'
       - 'native/OnlineUITests/**'
-      - 'composeApp/build.gradle.kts'
-      - 'composeApp/src/iosMain/kotlin/org/spotube/spotube/Zhinsound*.kt'
+      - '.github/workflows/test-online-ios.yml'
 
 permissions:
   contents: read
@@ -21,7 +19,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,23 +27,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: false
       - name: Prepare build tools
         run: |
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
-          rustup target add aarch64-apple-ios-sim
-      - name: Verify the provider screen in the simulator
+      - name: Verify the online catalog in the simulator
         run: bash native/Scripts/online_review.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Zhinsound-Provider-Simulator
+          name: Zhinsound-Online-Simulator
           path: native/.xcode-build/online-review/screenshots/
           include-hidden-files: true
           if-no-files-found: warn

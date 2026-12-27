@@ -7,8 +7,6 @@ import ZhinsoundCore
 struct CatalogScreen: View {
     let showsSearch: Bool
     @Binding var editing: Bool
-    let openJellyfin: () -> Void
-    let preparePlayback: () -> Void
 
     @Environment(\.openURL) private var openURL
     @Environment(\.musicPalette) private var palette
@@ -42,15 +40,6 @@ struct CatalogScreen: View {
                         .buttonStyle(PressFeedback())
                         .accessibilityIdentifier("catalog-\(source.rawValue)")
                     }
-                    Button {
-                        searching = false
-                        openJellyfin()
-                    } label: {
-                        CollectionRow(title: "Jellyfin", subtitle: "Nghe từ thư viện trên máy chủ của bạn",
-                                      symbol: "dot.radiowaves.left.and.right")
-                    }
-                    .buttonStyle(PressFeedback())
-                    .accessibilityIdentifier(showsSearch ? "search-provider" : "home-provider")
                 }
                 .padding(14)
                 .studioGlass(18)
@@ -63,7 +52,7 @@ struct CatalogScreen: View {
         .onChange(of: searching) { _, value in editing = value }
         .onDisappear { editing = false }
         .sheet(isPresented: $showSoundCloud) {
-            SoundCloudScreen(search: query, preparePlayback: preparePlayback)
+            SoundCloudScreen(search: query)
                 .environment(\.musicPalette, palette)
                 .tint(palette.tint)
         }
@@ -97,14 +86,13 @@ struct CatalogScreen: View {
 
 private struct SoundCloudScreen: View {
     let search: String
-    let preparePlayback: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.musicPalette) private var palette
     @FocusState private var editing: Bool
     @State private var trackLink = ""
-    @State private var playbackURL: URL?
+    @State private var selectedTrack: URL?
     @State private var invalidLink = false
 
     var body: some View {
@@ -120,7 +108,7 @@ private struct SoundCloudScreen: View {
                         }
                         .buttonStyle(PressFeedback())
                     }
-                    TextField("Dán liên kết bài hát hoặc playlist", text: $trackLink)
+                    TextField("Liên kết SoundCloud", text: $trackLink, prompt: Text("soundcloud.com/nghe-si/bai-hat"))
                         .focused($editing)
                         .textContentType(.URL)
                         .keyboardType(.URL)
@@ -134,15 +122,23 @@ private struct SoundCloudScreen: View {
                         .disabled(trackLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("soundcloud-play")
 
-                    if let playbackURL {
+                    if let selectedTrack,
+                       let playbackURL = CatalogService.soundCloudPlayerURL(trackLink: selectedTrack.absoluteString) {
                         SoundCloudWidget(url: playbackURL)
                             .id(playbackURL)
                             .frame(height: 330)
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                             .accessibilityIdentifier("soundcloud-widget")
-                        Text("Giữ màn hình này mở trong khi nghe trên SoundCloud.")
+                        Text("Chạm thanh sóng để tua. Để nghe khi khóa màn hình, mở bài trong app SoundCloud.")
                             .font(.caption)
                             .foregroundStyle(palette.muted)
+                        Button {
+                            dismiss()
+                            openURL(selectedTrack)
+                        } label: {
+                            Label("Mở trong SoundCloud", systemImage: "arrow.up.right.square")
+                        }
+                        .buttonStyle(.bordered)
                     }
                 }
                 .padding(MusicLayout.inset)
@@ -163,13 +159,12 @@ private struct SoundCloudScreen: View {
     }
 
     private func loadTrack() {
-        guard let url = CatalogService.soundCloudPlayerURL(trackLink: trackLink) else {
+        guard let url = CatalogService.publicSoundCloudURL(trackLink: trackLink) else {
             invalidLink = true
             return
         }
         editing = false
-        preparePlayback()
-        playbackURL = url
+        selectedTrack = url
     }
 }
 

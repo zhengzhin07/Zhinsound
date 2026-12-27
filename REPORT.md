@@ -1,16 +1,16 @@
 # Báo cáo Zhinsound iOS
 
-## Build 7 chỉ dùng nguồn trực tuyến
+## Build 8 chỉ dùng nguồn trực tuyến
 
-- Gói iOS trực tuyến bỏ màn nhập file âm thanh, bài mẫu và thư viện cục bộ.
-  Dữ liệu nhạc cũ trên máy vẫn thuộc về người dùng.
-- Trang **Nguồn nhạc** có Jellyfin, SoundCloud, Spotify và YouTube Music.
-  SoundCloud dùng player chính thức từ liên kết bài hát hoặc playlist
-  công khai. Spotify và YouTube Music mở tìm kiếm trong dịch vụ tương ứng.
-- Jellyfin dùng AVPlayer với chế độ phát nền và nút điều khiển màn hình khóa.
-  XCTest kiểm tra tiến trình phát tiếp tục trong lúc app ở nền.
-- Chế độ phát nền của Spotify và YouTube Music do app của dịch vụ điều khiển.
-  SoundCloud nhúng phát khi màn trình phát đang mở.
+- Đã gỡ Jellyfin, bộ nạp plugin, thư viện cục bộ, nhập file và tệp nhạc mẫu
+  khỏi target iOS Online. Target SwiftUI chỉ cần Xcode và XcodeGen.
+- SoundCloud nhận liên kết bài hát hoặc playlist công khai và dùng player
+  chính thức. Tua bằng thanh sóng với bài hỗ trợ. Nút mở trong SoundCloud
+  chuyển bài sang app chính thức để nghe nền.
+- Spotify và YouTube Music mở tìm kiếm trong dịch vụ tương ứng. Phát nền,
+  tua và quảng cáo theo từng dịch vụ, gói tài khoản và bài hát.
+- GitHub Actions đóng gói IPA chưa ký và ảnh simulator. Thao tác nghe,
+  tua và khóa máy với danh mục thật cần được xác nhận trên iPhone.
 
 ## Build 6 đã qua kiểm thử Jellyfin
 

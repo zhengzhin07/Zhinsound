@@ -1,14 +1,9 @@
 import SwiftUI
-#if !ZHINSOUND_ONLINE
 import UniformTypeIdentifiers
-#endif
 import ZhinsoundCore
 
 private enum StudioSheet: String, Identifiable {
     case queue, sleep
-    #if ZHINSOUND_ONLINE
-    case provider
-    #endif
     var id: Self { self }
 }
 
@@ -19,14 +14,12 @@ struct StudioRoot: View {
     @AppStorage("music.autoAccent") private var autoAccent = true
     @AppStorage("music.manualAccent") private var manualAccent = -1
     @State private var trackAccent: UInt32?
-    #if !ZHINSOUND_ONLINE
     @AppStorage("music.onboardingDone") private var onboardingDone = false
     @State private var showWelcome = false
     @State private var didEvaluateWelcome = false
     @State private var importAfterWelcome = false
     @State private var importer = false
     @State private var showLyrics = false
-    #endif
     @State private var tab: StudioTab = .home
     @State private var editingSearch = false
     @State private var isPlayerOpen = false
@@ -36,9 +29,6 @@ struct StudioRoot: View {
     @Environment(\.scenePhase) private var scene
 
     var body: some View {
-        #if ZHINSOUND_ONLINE
-        studio
-        #else
         studio
             .fileImporter(isPresented: $importer, allowedContentTypes: MediaReader.allowedTypes,
                           allowsMultipleSelection: true) { result in
@@ -74,7 +64,6 @@ struct StudioRoot: View {
                     showWelcome = true
                 }
             }
-        #endif
     }
 
     private var studio: some View {
@@ -100,13 +89,6 @@ struct StudioRoot: View {
                 switch choice {
                 case .queue: QueueScreen(library: library, player: player)
                 case .sleep: SleepScreen(player: player)
-                #if ZHINSOUND_ONLINE
-                case .provider:
-                    ProviderScreen(play: { track, url in
-                        sheet = nil
-                        player.playStream(track, url: url)
-                    }, invalidateStream: player.stopStream)
-                #endif
                 }
             }
             .environment(\.musicPalette, effectivePalette)
@@ -135,25 +117,10 @@ struct StudioRoot: View {
     }
 
     private var lyricsAction: (() -> Void)? {
-        #if ZHINSOUND_ONLINE
-        nil
-        #else
         player.isStreaming ? nil : { showLyrics = true }
-        #endif
     }
 
     @ViewBuilder private var screen: some View {
-        #if ZHINSOUND_ONLINE
-        if tab == .settings {
-            SettingsScreen(theme: $theme, autoAccent: $autoAccent, manualAccent: $manualAccent,
-                           sleep: { sheet = .sleep }, openProvider: { sheet = .provider })
-        } else {
-            CatalogScreen(showsSearch: tab == .search, editing: $editingSearch,
-                          openJellyfin: { sheet = .provider }, preparePlayback: {
-                if player.isPlaying { player.pause(restoreOtherAudio: true) }
-            })
-        }
-        #else
         Group {
             if tab == .library {
                 NavigationStack {
@@ -172,7 +139,6 @@ struct StudioRoot: View {
                 HomeScreen(library: library, play: play, onImport: openImporter)
             }
         }
-        #endif
     }
 
     private var chrome: some View {
@@ -199,7 +165,6 @@ struct StudioRoot: View {
         player.errorText = nil
     }
 
-    #if !ZHINSOUND_ONLINE
     private func finishWelcome() {
         onboardingDone = true
         showWelcome = false
@@ -211,7 +176,6 @@ struct StudioRoot: View {
     }
 
     private func play(_ track: Track, _ tracks: [Track]) { player.play(track, from: tracks) }
-    #endif
 
     private func openPlayer() {
         withAnimation((reduceMotion || StudioTestFlags.reduceEffects) ? .easeInOut(duration: 0.15) : .spring(response: 0.40, dampingFraction: 0.87)) {

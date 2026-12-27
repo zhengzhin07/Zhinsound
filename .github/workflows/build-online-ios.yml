@@ -1,4 +1,4 @@
-name: Build Zhinsound SwiftUI with providers
+name: Build Zhinsound Online
 
 on:
   workflow_dispatch:
@@ -9,8 +9,7 @@ on:
       - 'native/Sources/ZhinsoundCore/**'
       - 'native/project-online.yml'
       - 'native/Scripts/online_ci.sh'
-      - 'composeApp/build.gradle.kts'
-      - 'composeApp/src/iosMain/kotlin/org/spotube/spotube/Zhinsound*.kt'
+      - 'native/Tests/**'
       - '.github/workflows/build-online-ios.yml'
 
 permissions:
@@ -19,23 +18,15 @@ permissions:
 jobs:
   ipa:
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: false
       - name: Prepare build tools
         run: |
           xcodebuild -version
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
-          rustup target add aarch64-apple-ios
       - name: Check Swift source and core
         run: bash native/Scripts/check.sh
       - name: Build and verify unsigned IPA
@@ -44,10 +35,14 @@ jobs:
         run: git archive --format=zip --prefix=Zhinsound/ --output=Zhinsound-source.zip HEAD
       - uses: actions/upload-artifact@v7
         with:
-          name: Zhinsound-SwiftUI-provider-unsigned
-          path: |
-            native/.xcode-build/online/Zhinsound-SwiftUI-provider-unsigned.ipa
-            Zhinsound-source.zip
+          name: Zhinsound-online-unsigned
+          path: native/.xcode-build/online/Zhinsound-online-unsigned.ipa
           if-no-files-found: error
           compression-level: 0
           include-hidden-files: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Zhinsound-source
+          path: Zhinsound-source.zip
+          if-no-files-found: error
+          compression-level: 0

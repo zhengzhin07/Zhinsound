@@ -3,7 +3,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 xcodegen generate --spec project-online.yml
-export ORG_GRADLE_PROJECT_nightly=false
 
 build="$PWD/.xcode-build/online"
 xcodebuild -project ZhinsoundOnline.xcodeproj -scheme Zhinsound \
@@ -14,8 +13,8 @@ xcodebuild -project ZhinsoundOnline.xcodeproj -scheme Zhinsound \
 app="$build/Build/Products/Release-iphoneos/Zhinsound.app"
 test -x "$app/Zhinsound"
 test -f "$app/NOTICE.txt"
-[[ "$(plutil -extract CADisableMinimumFrameDurationOnPhone raw -o - "$app/Info.plist")" == true ]]
 [[ "$(plutil -extract UIBackgroundModes.0 raw -o - "$app/Info.plist")" == audio ]]
+test ! -e "$app/Frameworks/ComposeApp.framework"
 cmp -s "$app/LICENSE" ../LICENSE
 python3 - "$app" <<'PY'
 from pathlib import Path
@@ -31,7 +30,7 @@ stage="$(mktemp -d "$build/package.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/Payload"
 ditto "$app" "$stage/Payload/Zhinsound.app"
-ipa="$build/Zhinsound-SwiftUI-provider-unsigned.ipa"
+ipa="$build/Zhinsound-online-unsigned.ipa"
 rm -f -- "$ipa"
 ( cd "$stage" && zip -qry "$ipa" Payload )
 unzip -tq "$ipa"

@@ -3,35 +3,21 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 xcodegen generate --spec project-online.yml
-export ORG_GRADLE_PROJECT_nightly=false
 
 IFS=$'\t' read -r device model runtime < <(python3 Scripts/select_simulator.py compact)
 printf '%s on %s\n' "$model" "$runtime"
 xcrun simctl boot "$device" || true
 build="$PWD/.xcode-build/online-review"
 mkdir -p "$build"
-fixture="$(mktemp -d "$build/jellyfin.XXXXXXXX")"
-cleanup() {
-    if [[ -f "$fixture/pid" ]]; then kill "$(cat "$fixture/pid")" 2>/dev/null || true; fi
-    if [[ -f "$fixture/requests.log" ]]; then
-        mkdir -p "$build/screenshots"
-        cp "$fixture/requests.log" "$build/screenshots/jellyfin-requests.log"
-    fi
-    rm -rf -- "$fixture"
-    xcrun simctl shutdown "$device" || true
-}
-trap cleanup EXIT
+trap 'xcrun simctl shutdown "$device" || true' EXIT
 xcrun simctl bootstatus "$device" -b
-bash Scripts/start_jellyfin_fixture.sh "$fixture"
-xcrun simctl keychain "$device" add-root-cert "$fixture/root.cer"
 
-result="$build/provider.xcresult"
+result="$build/catalog.xcresult"
 status=0
 xcodebuild -project ZhinsoundOnline.xcodeproj -scheme Zhinsound \
     -destination "platform=iOS Simulator,id=$device" \
     -derivedDataPath "$build" -resultBundlePath "$result" -parallel-testing-enabled NO \
-    -only-testing:ZhinsoundUITests/ProviderEntryTests \
-    -only-testing:ZhinsoundUITests/CatalogEntryTests CODE_SIGNING_ALLOWED=NO test || status=$?
+    CODE_SIGNING_ALLOWED=NO test || status=$?
 if [[ -d "$result" ]]; then
     mkdir -p "$build/screenshots"
     xcrun xcresulttool export attachments --path "$result" --output-path "$build/screenshots" || true

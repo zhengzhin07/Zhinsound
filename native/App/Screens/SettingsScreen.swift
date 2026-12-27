@@ -4,14 +4,14 @@ struct SettingsScreen: View {
     @Binding var theme: MusicTheme
     @Binding var autoAccent: Bool
     @Binding var manualAccent: Int
-    let sleep: () -> Void
-    var openProvider: (() -> Void)? = nil
+    let sleep: (() -> Void)?
+    var supportsArtworkAccent = true
     @Environment(\.musicPalette) private var palette
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MusicLayout.section) {
-                ScreenHeading(title: "Cài đặt", subtitle: "Giao diện và phát nhạc")
+                ScreenHeading(title: "Cài đặt", subtitle: supportsArtworkAccent ? "Giao diện và phát nhạc" : "Giao diện")
                 themes
                 accents
                 utilities
@@ -69,12 +69,14 @@ struct SettingsScreen: View {
     private var accents: some View {
         VStack(alignment: .leading, spacing: 11) {
             Text("Màu nhấn").font(.headline).accessibilityAddTraits(.isHeader)
-            Toggle("Lấy màu từ ảnh bìa", isOn: $autoAccent)
-                .accessibilityIdentifier("settings-auto-accent")
-            Text("Dùng màu của chủ đề khi bài hát không có ảnh bìa.")
-                .font(.caption)
-                .foregroundStyle(palette.muted)
-            Divider()
+            if supportsArtworkAccent {
+                Toggle("Lấy màu từ ảnh bìa", isOn: $autoAccent)
+                    .accessibilityIdentifier("settings-auto-accent")
+                Text("Dùng màu của chủ đề khi bài hát không có ảnh bìa.")
+                    .font(.caption)
+                    .foregroundStyle(palette.muted)
+                Divider()
+            }
             ColorPicker("Chọn màu thủ công", selection: Binding(
                 get: { manualAccent >= 0 ? Color.hex(UInt32(manualAccent)) : theme.palette.tint },
                 set: {
@@ -82,7 +84,7 @@ struct SettingsScreen: View {
                     manualAccent = Int(hex)
                     autoAccent = false
                 }), supportsOpacity: false)
-            if manualAccent >= 0 || autoAccent {
+            if manualAccent >= 0 || (supportsArtworkAccent && autoAccent) {
                 Button("Đặt lại theo chủ đề") { manualAccent = -1; autoAccent = false }
                     .foregroundStyle(palette.tint)
                     .frame(minHeight: 44)
@@ -94,18 +96,12 @@ struct SettingsScreen: View {
 
     private var utilities: some View {
         VStack(spacing: 9) {
-            Button(action: sleep) {
-                CollectionRow(title: "Hẹn giờ ngủ", subtitle: "Tự dừng phát nhạc", symbol: "moon.stars")
-            }
-            .buttonStyle(PressFeedback())
-            .accessibilityIdentifier("settings-sleep")
-            if let openProvider {
-                Button(action: openProvider) {
-                    CollectionRow(title: "Nguồn nhạc", subtitle: "Đăng nhập và kết nối thư viện",
-                                  symbol: "person.crop.circle.badge.checkmark")
+            if let sleep {
+                Button(action: sleep) {
+                    CollectionRow(title: "Hẹn giờ ngủ", subtitle: "Tự dừng phát nhạc", symbol: "moon.stars")
                 }
                 .buttonStyle(PressFeedback())
-                .accessibilityIdentifier("settings-provider")
+                .accessibilityIdentifier("settings-sleep")
             }
             LicenseButton()
         }

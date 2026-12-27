@@ -140,11 +140,13 @@ của màn đăng nhập. SHA-256 IPA
 `99c4f9b47324b3d141c786e24999ff223bea9a2cd69ccae2eb55afe3f87a82d7`.
 Simulator và IPA cùng commit. Link tải hiện tại và ảnh test ở đầu REPORT.md.
 
-## Build 7
+## Build 8
 
-Đã thêm màn nguồn trực tuyến với Jellyfin, player SoundCloud chính thức
-và đường tìm kiếm trong Spotify, YouTube Music. Build trực tuyến đã bỏ
-màn nhập âm thanh, thư viện cục bộ và tệp nhạc mẫu khỏi IPA. Bộ phát
-Jellyfin đặt chính sách phát nền; XCTest kiểm tra tiến trình sau khi
-về màn hình chính. Swift Core đã qua 10 test, gồm kiểm tra các URL dịch
-vụ và bảo vệ đầu vào link SoundCloud.
+Đã dừng build 7 trước khi phát hành theo yêu cầu gỡ Jellyfin. Target Online
+dùng SwiftUI, WebKit và ZhinsoundCore. Trang chủ và Tìm kiếm có SoundCloud,
+Spotify và YouTube Music. SoundCloud dùng player chính thức và có nút mở
+bài trong dịch vụ. Cài đặt có sáu chủ đề và màu nhấn thủ công.
+
+Đã thay bài kiểm tra tích hợp Jellyfin bằng kiểm tra các nguồn còn lại,
+URL SoundCloud, màn tìm kiếm và đổi chủ đề. Script đóng gói xác nhận
+IPA Online không có ComposeApp, tệp nhạc hoặc tệp lời.

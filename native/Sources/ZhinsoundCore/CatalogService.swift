@@ -46,7 +46,7 @@ public enum CatalogService: String, CaseIterable, Identifiable {
         return url.url
     }
 
-    public static func soundCloudPlayerURL(trackLink: String) -> URL? {
+    public static func publicSoundCloudURL(trackLink: String) -> URL? {
         let input = trackLink.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let link = URLComponents(string: input),
               link.scheme?.lowercased() == "https",
@@ -60,12 +60,18 @@ public enum CatalogService: String, CaseIterable, Identifiable {
             return nil
         }
 
+        return URL(string: "https://soundcloud.com/" + parts.joined(separator: "/"))
+    }
+
+    public static func soundCloudPlayerURL(trackLink: String) -> URL? {
+        guard let link = publicSoundCloudURL(trackLink: trackLink) else { return nil }
+
         var widget = URLComponents()
         widget.scheme = "https"
         widget.host = "w.soundcloud.com"
         widget.path = "/player/"
         widget.queryItems = [
-            URLQueryItem(name: "url", value: "https://soundcloud.com/" + parts.joined(separator: "/")),
+            URLQueryItem(name: "url", value: link.absoluteString),
             URLQueryItem(name: "auto_play", value: "false")
         ]
         return widget.url

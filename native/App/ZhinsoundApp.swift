@@ -21,8 +21,10 @@ enum AppIdentity {
 @main
 @MainActor
 struct ZhinsoundApp: App {
+    #if !ZHINSOUND_ONLINE
     @StateObject private var library: MusicLibrary
     @StateObject private var player: PlaybackEngine
+    #endif
 
     init() {
         if StudioTestFlags.has("-uiTesting") {
@@ -30,21 +32,31 @@ struct ZhinsoundApp: App {
                 UserDefaults.standard.removeObject(forKey: key)
             }
         }
+        #if !ZHINSOUND_ONLINE
         let library = MusicLibrary()
         _library = StateObject(wrappedValue: library)
         _player = StateObject(wrappedValue: PlaybackEngine(library: library))
+        #endif
     }
 
     var body: some Scene {
         WindowGroup {
             if StudioTestFlags.largeType {
-                StudioRoot(library: library, player: player)
+                root
                     .preferredColorScheme(.dark)
                     .dynamicTypeSize(.accessibility2)
             } else {
-                StudioRoot(library: library, player: player)
+                root
                     .preferredColorScheme(.dark)
             }
         }
+    }
+
+    private var root: some View {
+        #if ZHINSOUND_ONLINE
+        OnlineStudioRoot()
+        #else
+        StudioRoot(library: library, player: player)
+        #endif
     }
 }

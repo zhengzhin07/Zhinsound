@@ -19,26 +19,18 @@ Liquid Glass trên iOS 26. Thiết bị cũ dùng vật liệu SwiftUI và tùy 
   kết quả kiểm thử. Test độ tương phản và thao tác màn khóa trên thiết bị
   thật cần được ghi riêng.
 
-## IPA SwiftUI có nguồn nhạc
+## Zhinsound Online
 
-Nhánh `build/night` có workflow **Build Zhinsound SwiftUI with providers**.
-Artifact có IPA chưa ký và mã nguồn từ cùng commit. IPA dùng bundle
-`app.zhinsound.player` và cần iOS 17 trở lên. IPA SwiftUI cục bộ của workflow
-cũ dùng bundle `app.zhinsound.native`.
+Workflow **Build Zhinsound Online** ở nhánh `build/night` xuất IPA chưa ký
+và mã nguồn cùng commit. IPA dùng bundle `app.zhinsound.player` và cần
+iOS 17 trở lên. Bản SwiftUI cục bộ dùng bundle `app.zhinsound.native`.
 
-1. Mở **Cài đặt → Nguồn nhạc → Kết nối Jellyfin**. Zhinsound tải gói từ bản
-   phát hành Jellyfin 1.0.0 của tác giả plugin và kiểm tra checksum.
-2. Xem quyền rồi chọn **Cài**. Chọn **Đăng nhập**, nhập địa chỉ HTTPS và tài
-   khoản máy chủ Jellyfin của bạn, hoặc tài khoản do quản trị viên cấp.
-3. Tìm bài trong cùng màn hình và chạm kết quả để phát bằng mini player
-   và màn Đang phát của Zhinsound.
-4. Có thể chọn một tệp plugin Spotube tương thích từ Files. Plugin cần
-   cả MetadataAPI và AudioAPI và cung cấp URL phát HTTPS tương thích
-   AVPlayer. Phiên đăng nhập được mở mới trong Zhinsound.
+- **SoundCloud** dùng trình phát chính thức cho liên kết công khai dạng
+  `soundcloud.com/nghe-si/bai-hat` hoặc `soundcloud.com/nghe-si/sets/playlist`.
+  Thanh sóng của trình phát dùng để tua. Nút **Mở trong SoundCloud** đưa
+  bài đang chọn sang dịch vụ để nghe khi khóa màn hình.
+- **Spotify** và **YouTube Music** mở kết quả tìm kiếm ở dịch vụ tương ứng.
+  Khả năng phát nền, tua và quảng cáo theo tài khoản, khu vực và bài hát.
 
-Mã nguồn và giấy phép của [plugin Jellyfin](https://github.com/durkimat/spotube-plugin-jellyfin/tree/v1.0.0)
-do durkimat công bố. Ứng dụng kèm thông báo ghi công Spotube và giấy phép
-AGPL trong **Cài đặt → Giấy phép**.
-
-Để build target này trên máy macOS có Xcode, XcodeGen, JDK 21 và toolchain
-Rust theo repo, chạy `bash native/Scripts/online_ci.sh` từ thư mục gốc.
+Trên macOS có Xcode và XcodeGen, chạy `bash native/Scripts/online_ci.sh`
+để xuất IPA hoặc `bash native/Scripts/online_review.sh` để chạy XCTest.
