@@ -7,9 +7,15 @@ Commit `9fc4cd0` đã qua XCTest trên iPhone SE, iOS 26.5. Test cài plugin,
 Máy chủ Jellyfin mô phỏng trả HTTP 200 khi đăng nhập, HTTP 206 cho luồng
 MP3 và HTTP 204 lúc đăng xuất. [Ảnh, nhật ký và kết quả XCTest](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482507/artifacts/17966908417).
 
-[Lượt đóng gói IPA build 6](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482521)
-đang dùng đúng commit đã kiểm thử. Kiểm thử không dùng tài khoản hay
-thư viện Jellyfin thật.
+[Tải IPA build 6 và mã nguồn cùng commit](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482521/artifacts/17966973656).
+Gói có `Zhinsound-SwiftUI-provider-unsigned.ipa` và `Zhinsound-source.zip`.
+IPA dùng iOS 17 trở lên, bundle `app.zhinsound.player`, build 6. Ký bằng
+LCsign sau khi giải nén gói GitHub. SHA-256 của IPA
+`99c4f9b47324b3d141c786e24999ff223bea9a2cd69ccae2eb55afe3f87a82d7`.
+
+Trong ứng dụng, mở **Cài đặt → Nguồn nhạc → Kết nối Jellyfin** và đăng nhập
+vào máy chủ HTTPS được cấp quyền. Kiểm thử dùng thư viện mẫu của dự án.
+Spotify và YouTube Music chưa có luồng phát được tích hợp trong build 6.
 
 ## Bản 5 dùng để đối chiếu lỗi
 

@@ -133,3 +133,9 @@ Build 6 `9fc4cd0` qua 1/1 XCTest toàn luồng trên iPhone SE iOS 26.5.
 Máy chủ mẫu xác nhận đăng nhập 200, luồng MP3 206 và đăng xuất 204.
 Đã kiểm tra ảnh màn Đang phát có tiến trình 0:02. Ảnh và log nằm trong
 artifact #17966908417. Job IPA #52082482521 vẫn đang đóng gói.
+
+Đã xuất IPA build 6 và mã nguồn trùng commit `9fc4cd0` ở artifact #17966973656.
+Xcode BUILD SUCCEEDED, IPA đã qua kiểm tra ZIP và xác nhận khóa Info.plist
+của màn đăng nhập. SHA-256 IPA
+`99c4f9b47324b3d141c786e24999ff223bea9a2cd69ccae2eb55afe3f87a82d7`.
+Simulator và IPA cùng commit. Link tải hiện tại và ảnh test ở đầu REPORT.md.
