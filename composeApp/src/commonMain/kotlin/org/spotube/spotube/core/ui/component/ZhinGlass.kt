@@ -1,6 +1,15 @@
 package org.spotube.spotube.core.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.contentDescription
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import org.spotube.spotube.core.navigation.NavigationCommands
+import org.spotube.spotube.core.navigation.Routes
+import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.settings_screen_title
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -98,5 +107,24 @@ internal fun ZhinHeading(title: String, trailing: @Composable RowScope.() -> Uni
             fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 32.sp,
             lineHeight = 39.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         trailing()
+    }
+}
+
+@Composable
+internal fun ZhinAvatar() {
+    val commands = koinInject<NavigationCommands>()
+    val settings = stringResource(Res.string.settings_screen_title)
+    val appearance = LocalZhin.current
+    Box(Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = settings }
+        .clickable(role = Role.Button) {
+            appearance?.feedback()
+            commands.navigateTo(Routes.Settings)
+        }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(34.dp).clip(CircleShape).background(
+            Brush.linearGradient(listOf(Color(0xFF7655CE), Color(0xFF481A63))))) {
+            val d = size.minDimension
+            drawCircle(Color.White, d * .18f, Offset(d / 2, d * .36f))
+            drawCircle(Color.White, d * .35f, Offset(d / 2, d * .96f))
+        }
     }
 }

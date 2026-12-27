@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 2. Thanh điều hướng và trình phát nhỏ
+
+Ba tab trên iPhone, avatar mở Cài đặt, thu gọn theo cuộn và mở trình phát bằng thao tác vuốt. Tiến độ và điều khiển lấy từ hàng chờ gốc. Ẩn thanh phát khi chưa chọn bài. Đang chờ máy macOS để kiểm tra.
+
 ### 1. Theme, kính và bản dựng iOS
 
 Nhánh build/night dùng target iosApp của Spotube 6.3.0. Tên hiển thị Zhinmusic, bundle app.zhinsound.player. Thêm lớp kính UIKit, tùy chọn trợ năng, nền navy và màu tím. GitHub Actions build workspace với CocoaPods và chụp màn hình. Kiểm tra Gradle tại Linux bị chặn ở Foojay. Các bản SwiftUI trước đã dừng.

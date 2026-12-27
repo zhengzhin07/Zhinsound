@@ -105,6 +105,12 @@ fun AppFloatingPlayer(
         }
     }
 
+    if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+        ZhinMiniPlayer(playerUiState, if (onExpand == null) modifier else modifier.clickable(onClick = onExpand),
+            ::onPlayPause) { scope.launch { audioPlayer.skipToNext() } }
+        return
+    }
+
     FloatingPlayerContent(
         playerUiState = playerUiState,
         modifier = modifier,

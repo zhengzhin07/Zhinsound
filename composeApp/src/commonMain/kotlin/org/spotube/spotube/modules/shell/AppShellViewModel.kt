@@ -44,7 +44,8 @@ data class LyricsOverlayState(
 
 data class CompactChromeUiState(
     val measuredBottomBarHeight: Dp? = null,
-    val hideFloatingPlayer: Boolean = false
+    val hideFloatingPlayer: Boolean = false,
+    val collapsed: Boolean = false
 )
 
 class AppShellViewModel : ViewModel() {
@@ -62,6 +63,10 @@ class AppShellViewModel : ViewModel() {
 
     fun onBottomBarMeasured(height: Dp) {
         if (height > 0.dp) compactChrome.update { it.copy(measuredBottomBarHeight = height) }
+    }
+
+    fun setCollapsed(collapsed: Boolean) {
+        compactChrome.update { it.copy(collapsed = collapsed) }
     }
 
     fun setCompactPlayerHidden(hidden: Boolean) {

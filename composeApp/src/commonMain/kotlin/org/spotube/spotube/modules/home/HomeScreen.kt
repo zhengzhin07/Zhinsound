@@ -169,6 +169,9 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
 
             },
             actions = {
+                if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+                    org.spotube.spotube.core.ui.component.ZhinAvatar()
+                }
                 if (isSmallScreen) {
                     MillenniumIconButton(
                         onClick = { navigationCommands.navigateTo(Routes.Devices) },

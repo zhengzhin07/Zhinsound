@@ -102,7 +102,7 @@ private fun CompactSettingsScreen(settingsViewModel: SettingsViewModel) {
             title = {
                 Text(stringResource(Res.string.settings_screen_title))
             },
-            backButton = false
+            backButton = org.spotube.spotube.core.ui.component.LocalZhin.current != null
         )
         CompactSettingsContent(
             settings = settingsState,

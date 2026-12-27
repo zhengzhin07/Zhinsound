@@ -39,6 +39,10 @@ fun AppBottombar(
     modifier: Modifier = Modifier,
     libraryBadge: @Composable () -> Unit = { DownloadBadgeIndicator() }
 ) {
+    if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+        ZhinTabs(navigator, navigationState, modifier, libraryBadge)
+        return
+    }
     MillenniumBottomNavigationBar(modifier = modifier) {
         bottombarTabs.filterIsInstance<NavigationItem.Tab<*>>()
             .forEach { tab ->

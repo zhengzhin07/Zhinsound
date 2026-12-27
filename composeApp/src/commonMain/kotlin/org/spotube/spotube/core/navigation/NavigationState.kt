@@ -166,7 +166,9 @@ class Navigator(val navigationState: NavigationState) : KoinComponent {
     }
 
     fun navigate(route: NavKey) {
-        if (route in TOP_LEVEL_ROUTES) {
+        val detailSettings = route == Routes.Settings &&
+            org.spotube.spotube.getPlatform().type == org.spotube.spotube.PlatformType.IOS
+        if (route in TOP_LEVEL_ROUTES && !detailSettings) {
             val targetStack = navigationState.backStacks[navigationState.topLevelRoute]
             if (targetStack != null) {
                 // Clear everything except the very first entry (the root)

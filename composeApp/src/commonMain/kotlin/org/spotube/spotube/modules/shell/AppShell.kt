@@ -39,6 +39,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import org.spotube.spotube.core.ui.component.LocalZhin
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -215,7 +219,7 @@ fun AppShell(
             }
         }) {
         val useSidebar = viewModel.useSidebar()
-        val chromeUiState by viewModel.compactChromeUiState.collectAsState()
+        val chromeUiState = viewModel.dockState()
         val density = LocalDensity.current
         val navigationBarInset = with(density) {
             WindowInsets.navigationBars.getBottom(this).toDp()
@@ -408,7 +412,7 @@ internal fun CompactPlayerOverlay(
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    val chromeUiState by viewModel.compactChromeUiState.collectAsState()
+    val chromeUiState = viewModel.dockState()
 
     val floatingPlayerHeightPx = with(density) { viewModel.floatingPlayerHeight.toPx() }
     val navBarInsetPx = WindowInsets.navigationBars.getBottom(density).toFloat()
@@ -467,8 +471,21 @@ internal fun CompactPlayerOverlay(
     var expandedPlayerComposed by remember { mutableStateOf(false) }
     if (expandedPlayerVisible) expandedPlayerComposed = true
 
+    val design = LocalZhin.current
+    val dockEnabled = design != null && !chromeUiState.hideFloatingPlayer
+    val route = navigationState.backStacks[navigationState.topLevelRoute]?.lastOrNull()
+    androidx.compose.runtime.LaunchedEffect(route, dockEnabled) { viewModel.setCollapsed(false) }
+    val compact by animateFloatAsState(
+        if (dockEnabled && chromeUiState.collapsed) 1f else 0f,
+        animationSpec = if (design?.reduceMotion == true) snap() else spring(dampingRatio = 0.93f, stiffness = 350f)
+    )
+    val scroll = remember(density, viewModel, route) {
+        DockScrollConnection(with(density) { 24.dp.toPx() }, viewModel::setCollapsed)
+    }
+    CompositionLocalProvider(LocalDockProgress provides compact.coerceIn(0f, 1f)) {
     Box(modifier = Modifier.fillMaxSize()) {
-        content()
+        if (design == null) content()
+        else Box(Modifier.fillMaxSize().then(if (dockEnabled) Modifier.nestedScroll(scroll) else Modifier)) { content() }
 
         UnstyledBottomSheet(
             state = sheetState,
@@ -491,7 +508,12 @@ internal fun CompactPlayerOverlay(
 
                     // Always composed: building it (view model, cover art, player state) only once
                     // progress drops below the fade-out point stalls the collapse mid-drag.
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth().then(
+                        if (design != null) Modifier.padding(
+                            top = 4.dp + 66.dp * compact, start = 12.dp + 60.dp * compact,
+                            end = 12.dp + 60.dp * compact
+                        ) else Modifier
+                    )) {
                         floatingPlayer(
                             Modifier
                                 .zeroSizeUnless(floatingPlayerVisible)
@@ -520,6 +542,7 @@ internal fun CompactPlayerOverlay(
                 .graphicsLayer {
                     alpha = viewModel.floatingPlayerAlpha(progress)
                 })
+    }
     }
 }
 
