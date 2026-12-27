@@ -1,6 +1,12 @@
 # Báo cáo Zhinsound iOS
 
-## Bản tải hiện tại
+## Build 6 đang kiểm thử
+
+[Đóng gói IPA build 6](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482521)
+và [kiểm thử Jellyfin](https://github.com/zhengzhin07/Zhinsound/actions/runs/52082482507)
+đang dùng commit `9fc4cd0`, đã sửa khóa Info.plist của form đăng nhập.
+
+## Bản 5 dùng để đối chiếu lỗi
 
 [Tải IPA build 5 và mã nguồn khớp bản build](https://github.com/zhengzhin07/Zhinsound/actions/runs/52071481892/artifacts/17962434038).
 Giải nén gói GitHub để lấy `Zhinsound-SwiftUI-provider-unsigned.ipa` và
@@ -10,8 +16,8 @@ iOS 17 trở lên. Ký IPA bằng LCsign trước khi cài.
 SHA-256 của IPA:
 `a5a5ac8f4871feb8c071d1a72a7ead80ce2b20bf2a62ec5a2609a3a3a2519155`.
 
-Bản 5 đã sửa lỗi thoát ứng dụng khi mở **Nguồn nhạc**. Test mở và đóng
-màn này đạt 1/1 trên iPhone SE. [Ảnh và kết quả simulator](https://github.com/zhengzhin07/Zhinsound/actions/runs/52069825369/artifacts/17961328442).
+Bản 5 mở và đóng **Nguồn nhạc** được trên iPhone SE. Bài test toàn luồng
+phát hiện lỗi thoát riêng trong form đăng nhập Jellyfin. [Ảnh và kết quả simulator](https://github.com/zhengzhin07/Zhinsound/actions/runs/52069825369/artifacts/17961328442).
 
 ## Chặng khởi tạo
 
