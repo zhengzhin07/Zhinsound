@@ -1,5 +1,10 @@
 # Tiến độ Zhinmusic iOS
 
+### 18. Đã qua kiểm thử iOS và mở ứng dụng trên hai máy mô phỏng
+
+Đã hoàn tất [lượt chạy macOS](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339), cả device và simulator đều thành công sau khi GitHub cấp máy. GitHub đã chạy `:composeApp:iosSimulatorArm64Test`. Đã xác nhận 14 lần khởi chạy (7 cảnh trên mỗi thiết bị) và tín hiệu sẵn sàng của dịch vụ danh mục, âm thanh và lời. [Ảnh kiểm tra iOS và tệp devices.txt](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339/artifacts/17998539460) có trong tệp ZIP. Thử nghiệm mô phỏng không đăng nhập và không phát nhạc. Chưa xác minh chất lượng ảnh từng bài, đồng bộ thực tế, phát nền và ký cài trên iPhone. Kết nối tới máy Cloud báo lỗi 502 sau khi xác minh IPA. Dùng liên kết GitHub ở phần 17 nếu máy chủ Cloud chưa sẵn sàng.
+
+
 ### 17. Đã xuất và kiểm tra IPA 16
 
 Bản Release arm64 dùng commit [8fb1357](https://github.com/zhengzhin07/Zhinsound/commit/8fb1357085f8c8383e70985173b26ad043e3dfdd). Tải [IPA chưa ký trong ZIP](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339/artifacts/17996713573) và [mã nguồn tương ứng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339/artifacts/17997635882). Giải nén ZIP rồi ký tệp .ipa bằng LCSign với profile phù hợp. Giữ Bundle ID và cấu hình ký lần trước để cập nhật. Mặc định là `app.zhinsound.player`, iOS 15 trở lên.
