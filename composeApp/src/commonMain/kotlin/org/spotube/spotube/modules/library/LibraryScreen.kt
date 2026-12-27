@@ -436,16 +436,7 @@ private fun LibraryFilterField(
     )
 }
 
-internal enum class LibraryOrder { Source, Ascending, Descending }
-
 private val LocalLibraryOrder = compositionLocalOf { LibraryOrder.Source }
-
-internal fun <T> sortLibrary(items: List<T>, order: LibraryOrder, title: (T) -> String): List<T> =
-    when (order) {
-        LibraryOrder.Source -> items
-        LibraryOrder.Ascending -> items.sortedBy { title(it).trim().lowercase() }
-        LibraryOrder.Descending -> items.sortedByDescending { title(it).trim().lowercase() }
-    }
 
 @Composable
 internal fun <T> orderedLibraryItems(items: List<T>, title: (T) -> String): List<T> {

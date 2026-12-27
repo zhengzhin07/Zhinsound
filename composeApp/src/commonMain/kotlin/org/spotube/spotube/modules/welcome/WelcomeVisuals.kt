@@ -69,7 +69,10 @@ fun WelcomeWordmark(
     Text(
         stringResource(Res.string.welcome_app_name),
         modifier = modifier,
-        fontFamily = FontFamily(Font(Res.font.cookie_regular)),
+        fontFamily = if (org.spotube.spotube.core.ui.component.LocalZhin.current == null)
+            FontFamily(Font(Res.font.cookie_regular)) else FontFamily.Default,
+        fontWeight = if (org.spotube.spotube.core.ui.component.LocalZhin.current == null)
+            androidx.compose.ui.text.font.FontWeight.Normal else androidx.compose.ui.text.font.FontWeight.Bold,
         fontSize = fontSize,
         color = AppTheme.colors.onSurface)
 }

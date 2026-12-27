@@ -1,6 +1,7 @@
 package org.spotube.spotube.modules.welcome.pages
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,13 +26,16 @@ fun BrandingPage(modifier: Modifier = Modifier, contentPadding: Dp = 32.dp) {
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Image(painterResource(Res.drawable.spotube_logo), null, Modifier.size(88.dp))
+        val ios = org.spotube.spotube.core.ui.component.LocalZhin.current != null
+        if (ios) Image(painterResource(Res.drawable.zhin_mark), null,
+            Modifier.size(100.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)))
+        else Image(painterResource(Res.drawable.spotube_logo), null, Modifier.size(88.dp))
         Spacer(Modifier.height(24.dp))
-        WelcomeWordmark(fontSize = 48.sp)
+        WelcomeWordmark(fontSize = if (ios) 38.sp else 48.sp)
         Spacer(Modifier.height(24.dp))
         Text(
             stringResource(Res.string.welcome_brand_freedom),
-            style = AppTheme.typography.displaySmall.copy(fontFamily = FontFamily.Serif),
+            style = AppTheme.typography.displaySmall.copy(fontFamily = if (ios) FontFamily.Default else FontFamily.Serif),
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
         Text(

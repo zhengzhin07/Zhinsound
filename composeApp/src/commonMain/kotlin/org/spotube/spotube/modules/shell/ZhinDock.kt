@@ -43,15 +43,10 @@ internal class DockScrollConnection(
     private val threshold: Float,
     private val onChange: (Boolean) -> Unit
 ) : NestedScrollConnection {
-    private var travel = 0f
+    private val travel = DockTravel(threshold, onChange)
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
         if (source != NestedScrollSource.UserInput || consumed.y == 0f) return Offset.Zero
-        if (travel * consumed.y < 0f) travel = 0f
-        travel += consumed.y
-        if (kotlin.math.abs(travel) >= threshold) {
-            onChange(travel < 0f)
-            travel = 0f
-        }
+        travel.consume(consumed.y)
         return Offset.Zero
     }
 }

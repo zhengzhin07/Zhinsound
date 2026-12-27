@@ -37,6 +37,7 @@ import org.spotube.millennium.composables.MillenniumSwitch
 import org.spotube.millennium.composables.MillenniumTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -71,6 +72,10 @@ internal fun SwitchSettingCard(
     onCheckedChange: (Boolean) -> Unit,
     icon: (@Composable () -> Unit)? = null
 ) {
+    if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+        ZhinPreference(title, subtitle, icon, checked, onCheckedChange)
+        return
+    }
     SettingCardItem(
         title = title,
         subtitle = subtitle,
@@ -102,6 +107,26 @@ internal fun <T> SelectionSettingCard(
     filter: ((AdaptiveMenuItem, String) -> Boolean)? = null
 ) {
     var isDialogOpen by remember { mutableStateOf(false) }
+    val design = org.spotube.spotube.core.ui.component.LocalZhin.current
+    if (design != null) {
+        AdaptiveDropdownBottomSheet(
+            expanded = isDialogOpen, onExpandedChange = { isDialogOpen = it },
+            items = options.map { option ->
+                AdaptiveMenuItem(label = optionLabel(option), selected = option == selectedOption,
+                    onClick = { isDialogOpen = false; onOptionSelected(option) })
+            },
+            trigger = { show ->
+                SettingCardItem(title = title, subtitle = subtitle, icon = icon,
+                    trailingContent = {
+                        Row(Modifier.widthIn(max = 120.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(optionLabel(selectedOption), modifier = Modifier.weight(1f, fill = false),
+                                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            AppIcon(Iconsax.IconsaxArrowDown4, null, modifier = Modifier.size(15.dp))
+                        }
+                    }, onClick = { design.feedback(); show() })
+            }, filter = filter)
+        return
+    }
 
     Box {
         val isWideLayout = currentWindowWidthBreakpoint() isAtLeast WindowBreakpoints.Medium

@@ -220,16 +220,17 @@ internal fun normalizePath(path: String): String {
 internal fun LazyListScope.settingsSectionCard(
     items: List<@Composable () -> Unit>) {
     item {
+        val ios = org.spotube.spotube.core.ui.component.LocalZhin.current != null
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .padding(horizontal = if (ios) 16.dp else 8.dp, vertical = 4.dp)
                 .millenniumSurface(
                     background = appPanelBrush(),
-                    shape = AppTheme.shapes.medium,
+                    shape = if (ios) androidx.compose.foundation.shape.RoundedCornerShape(20.dp) else AppTheme.shapes.medium,
                     borderColor = MillenniumTheme.colors.border,
-                    borderWidth = 1.dp,
-                    shadowElevation = 6.dp)
+                    borderWidth = if (ios) 0.dp else 1.dp,
+                    shadowElevation = if (ios) 0.dp else 6.dp)
                 .padding(top = 4.dp, bottom = 4.dp)
         ) {
             items.forEachIndexed { index, content ->

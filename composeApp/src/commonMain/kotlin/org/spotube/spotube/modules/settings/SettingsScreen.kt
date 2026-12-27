@@ -43,6 +43,8 @@ import org.spotube.spotube.core.remote.RemoteControlService
 import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.component.*
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.core.ui.component.verticalScrollbar
 import spotube.composeapp.generated.resources.*
 import org.spotube.spotube.modules.settings.sections.appearanceSection
@@ -97,12 +99,17 @@ private fun CompactSettingsScreen(settingsViewModel: SettingsViewModel) {
         PaddingValues(top = 16.dp, bottom = 16.dp + shellBottomInset)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        ApplicationMainBar(
+    val ios = LocalZhin.current != null
+    Column(modifier = Modifier.fillMaxSize().then(if (ios) Modifier.appBackground() else Modifier)) {
+        if (ios) {
+            ZhinHeading(stringResource(Res.string.settings_screen_title)) {
+                ZhinGlass { ApplicationBackButton() }
+            }
+        } else ApplicationMainBar(
             title = {
                 Text(stringResource(Res.string.settings_screen_title))
             },
-            backButton = org.spotube.spotube.core.ui.component.LocalZhin.current != null
+            backButton = false
         )
         CompactSettingsContent(
             settings = settingsState,

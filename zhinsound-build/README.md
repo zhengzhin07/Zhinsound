@@ -1,4 +1,4 @@
-# Nền mã nguồn Zhinsound iOS
+# Nền mã nguồn Zhinmusic iOS
 
 Bản iOS cá nhân hóa từ Spotube 6.3.0 ở commit
 `4f6b0c433c02f4423675760f90a76acf75ff488b`, sửa ngày 26/12/2026. Mã
@@ -12,7 +12,7 @@ trong `LICENSE`, `iosApp/iosApp/NOTICE.txt` và Cài đặt → Giấy phép mã
   `app.zhinsound.player`. Một Bundle ID mới tạo vùng dữ liệu iOS riêng.
 - Tên trong Home và onboarding lấy từ `welcome_app_name` trong
   `composeApp/src/commonMain/composeResources/values*/strings.xml`.
-  Logo onboarding dùng `drawable/spotube_logo.png` trong cùng cây tài nguyên.
+  Logo onboarding dùng `drawable/zhin_mark.png` trong cùng cây tài nguyên.
 - Biểu tượng iOS đặt ở `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/`.
   Các ảnh mặc định, tối và tinted đã có sẵn. Xcode biên dịch chúng vào asset catalog.
 - Mặc định app không kiểm tra bản cập nhật của Spotube và không đưa báo cáo lỗi
@@ -30,7 +30,7 @@ trong `LICENSE`, `iosApp/iosApp/NOTICE.txt` và Cài đặt → Giấy phép mã
 
 Cần Xcode hỗ trợ iOS SDK 26.5 hoặc phiên bản tương thích với Kotlin của
 dự án, CocoaPods, JDK 21, Rust qua rustup và các công cụ dòng lệnh của
-Xcode. Chạy từ thư mục gốc của source:
+Xcode. Chạy từ thư mục gốc của source.
 
 ```bash
 bash zhinsound-build/build_ios.sh
@@ -38,15 +38,30 @@ bash zhinsound-build/build_ios.sh
 
 Script dùng CocoaPods tạo `iosApp/iosApp.xcworkspace`, build scheme
 `iosApp` ở cấu hình Release và xuất IPA chưa ký tại
-`build/zhinsound-ios/Zhinsound-from-source.ipa`. Ký bằng profile phù hợp với
-Bundle ID bạn chọn. Bản build từ source có tiến trình Zhinsound. Tài nguyên Compose được Gradle sinh lại từ XML khi
+`build/zhinsound-ios/Zhinmusic.ipa`. Ký bằng profile phù hợp với
+Bundle ID bạn chọn. Bản build từ source có tiến trình Zhinmusic. Tài nguyên Compose được Gradle sinh lại từ XML khi
 build. Bản vá bỏ khởi tạo cầu ghi log Rust trên iOS vẫn có trong
 `MainViewController.kt`.
 
 ## Build bằng GitHub Actions
 
-Trong repo, mở **Actions → Build Zhinsound iOS → Run workflow**. Khi run
-thành công, tải **Zhinsound-iOS-unsigned** trong phần **Artifacts**, giải nén
-và ký file IPA với profile của bạn. Workflow cần quyền đọc repo và chạy trên
-runner macOS của GitHub. Các workflow upstream được lưu trong
-`zhinsound-build/upstream-workflows/` để tra cứu.
+1. Trên nhánh `build/night`, đẩy commit có thay đổi trong `composeApp/src/commonMain`, `commonTest`, `mobileMain`, `iosMain`, `iosApp`, script build hoặc workflow. GitHub sẽ chạy [Build Zhinmusic iOS](https://github.com/zhengzhin07/Zhinsound/actions/workflows/build-ios.yml?query=branch%3Abuild%2Fnight). Nếu workflow đã có trên nhánh mặc định thì cũng có thể chọn **Run workflow** và chọn nhánh này.
+2. Mở lần chạy có mã commit tương ứng. Job **device** dùng macOS và Xcode để biên dịch ứng dụng Kotlin của Spotube. Sau khi thành công, tải **Zhinmusic-iOS-unsigned** trong **Artifacts**. Giải nén một lần để nhận `Zhinmusic.ipa`. Tệp này chưa ký. Với LCSign, nhập IPA, chọn chứng chỉ và provisioning profile tương thích, ký rồi cài.
+3. **Zhinmusic-source** chứa mã nguồn ứng với IPA. Giữ mã nguồn, LICENSE và NOTICE khi chia sẻ bản sửa đổi theo AGPL. **Zhinmusic-screens** chứa ảnh chụp từ job **simulator** nếu job đã chạy được đến bước chụp. Kiểm tra riêng trạng thái của cả hai job và bộ test.
+4. Lần đầu mở, chọn plugin metadata và nguồn phát tương thích ở phần quản lý plugin. Nếu nguồn yêu cầu đăng nhập, hoàn tất ở đó. Không có nhạc mẫu hoặc tài khoản nhúng. Mở Cài đặt từ hình đại diện trên Trang chủ, Tìm kiếm hoặc Thư viện.
+
+## Đường dẫn giao diện
+
+Các tệp Kotlin dùng chung nằm dưới `composeApp/src/commonMain/kotlin/org/spotube/spotube/`.
+
+| Phần | Tệp |
+| --- | --- |
+| Kính, tiêu đề, haptic | `core/ui/component/ZhinGlass.kt`, `core/ui/theming/AppTheme.kt` |
+| Thanh nổi | `modules/shell/AppShell.kt`, `ZhinDock.kt`, `DockTravel.kt`, `AppFloatingPlayer.kt`, `AppBottombar.kt` |
+| Phát, lời | `modules/shell/ZhinPlayer.kt`, `modules/shell/AppExpandedPlayer.kt`, `modules/lyrics/LyricsView.kt`, `modules/lyrics/LyricsScreen.kt` |
+| Khám phá | `modules/home/HomeScreen.kt`, `modules/search/SearchScreen.kt`, `modules/search/ZhinDiscovery.kt` |
+| Thư viện | `modules/library/LibraryScreen.kt`, `modules/library/LibraryOrder.kt` và các màn con |
+| Cài đặt | `modules/settings/SettingsScreen.kt`, `modules/settings/components/ZhinSettings.kt`, `modules/settings/sections/utils.kt` |
+| Mở đầu | `modules/welcome/pages/BrandingPage.kt`, `modules/welcome/WelcomeVisuals.kt` |
+
+Cầu nối iOS đặt ở `composeApp/src/iosMain/kotlin/org/spotube/spotube/ZhinAppearance.kt`, `MainViewController.kt` cùng thư mục và `iosApp/iosApp/ContentView.swift`. Luồng này không biên dịch ứng dụng SwiftUI độc lập trong thư mục `native`. Script chụp ảnh chỉ dùng bộ chọn simulator Python ở đó.
