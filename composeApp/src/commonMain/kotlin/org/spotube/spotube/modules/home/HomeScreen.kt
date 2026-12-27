@@ -71,6 +71,13 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseS
 import org.spotube.spotube.PlatformType
 import org.spotube.spotube.core.ui.component.AlbumCard
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.component.*
+import org.spotube.spotube.resources.iconsax.IconsaxFilterSearch
+import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
+import spotube.composeapp.generated.resources.*
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.sp
 import org.spotube.spotube.core.ui.component.ArtistCard
 import org.spotube.spotube.core.ui.component.ErrorDisplay
 import org.spotube.spotube.core.ui.component.PlaylistCard
@@ -150,7 +157,37 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
             .fillMaxSize()
             .appBackground()
     ) {
-        ApplicationMainBar(
+        val zhin = LocalZhin.current != null && isSmallScreen
+        var filters by rememberSaveable { mutableStateOf(false) }
+        if (zhin) {
+            ZhinHeading(stringResource(Res.string.nav_home)) {
+                ZhinGlass {
+                    Row {
+                        ZhinAction(if (filters) Iconsax.IconsaxCloseSquare else Iconsax.IconsaxFilterSearch,
+                            stringResource(Res.string.zhin_filter)) { filters = !filters }
+                        ZhinAvatar()
+                    }
+                }
+            }
+            if (filters) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    ZhinAction(Iconsax.IconsaxMirrorScreenRegular, stringResource(Res.string.devices_title)) {
+                        navigationCommands.navigateTo(Routes.Devices)
+                    }
+                    ZhinAction(Iconsax.IconsaxSoundTwotone, stringResource(Res.string.jam_screen_title)) {
+                        navigationCommands.navigateTo(Routes.Jam)
+                    }
+                    val data = state as? HomeScreenState.Data
+                    if (data != null && data.genres.isNotEmpty()) {
+                        GenreTabs(data.genres, data.selectedGenreId) { id ->
+                            viewModel.selectGenre(id)
+                            filters = false
+                        }
+                    }
+                }
+            }
+        } else ApplicationMainBar(
             backButton = false,
             title = {
                 if (isSmallScreen) {
@@ -169,9 +206,6 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
 
             },
             actions = {
-                if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
-                    org.spotube.spotube.core.ui.component.ZhinAvatar()
-                }
                 if (isSmallScreen) {
                     MillenniumIconButton(
                         onClick = { navigationCommands.navigateTo(Routes.Devices) },
@@ -242,6 +276,7 @@ private fun HomeContent(
         PaddingValues(top = screen.topPadding, bottom = screen.bottomPadding + shellBottomInset)
     }
 
+    val zhin = LocalZhin.current != null
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().verticalScrollbar(listState),
@@ -298,11 +333,15 @@ private fun HomeContent(
             is HomeScreenState.Data -> {
                 if (state.featuredItems.isNotEmpty()) {
                     item {
-                        FeaturedCarousel(items = state.featuredItems)
+                        if (zhin) {
+                            CompositionLocalProvider(LocalZhinCardWidth provides 218.dp) {
+                                HomeSection(stringResource(Res.string.zhin_features), items = state.featuredItems)
+                            }
+                        } else FeaturedCarousel(items = state.featuredItems)
                     }
                 }
 
-                if (state.genres.isNotEmpty()) {
+                if (!zhin && state.genres.isNotEmpty()) {
                     item {
                         GenreTabs(
                             genres = state.genres,
@@ -314,7 +353,12 @@ private fun HomeContent(
 
                 val currentSections = state.selectedGenreId?.let { state.browseSections[it] }
 
-                if (currentSections == null) {
+                if (zhin && (state.selectedGenreId == null || currentSections?.isEmpty() == true)) {
+                    if (state.featuredItems.isEmpty()) item {
+                        Text(stringResource(Res.string.zhin_empty), modifier = Modifier.padding(16.dp),
+                            color = AppTheme.colors.onSurfaceVariant)
+                    }
+                } else if (currentSections == null) {
                     item {
                         SkeletonTree(true) {
                             Column(
@@ -408,7 +452,8 @@ private fun HomeSection(
         )
         Text(
             text = title,
-            style = header.titleStyle,
+            style = if (LocalZhin.current == null) header.titleStyle else
+                header.titleStyle.copy(fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold),
             modifier = Modifier.padding(horizontal = header.horizontalPadding).offset(y = header.titleOffset)
         )
 

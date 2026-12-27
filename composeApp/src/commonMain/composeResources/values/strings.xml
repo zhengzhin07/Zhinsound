@@ -1576,4 +1576,13 @@
     <string name="project_info_view_license">View license</string>
     <string name="project_info_summary">View the license and source attribution.</string>
     <string name="issue_report_preview_message">Review the report below. Go back to change your words before saving or sharing.</string>
+    <string name="zhin_filter">Browse filters and devices</string>
+    <string name="zhin_features">Featured for you</string>
+    <string name="zhin_browse">Browse music</string>
+    <string name="zhin_empty">No recommendations from this source yet.</string>
+    <string name="zhin_sort_default">Original order</string>
+    <string name="zhin_sort_az">Title A–Z</string>
+    <string name="zhin_sort_za">Title Z–A</string>
+    <string name="zhin_music">Music</string>
+    <string name="zhin_clear">Clear search</string>
 </resources>

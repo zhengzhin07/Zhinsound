@@ -105,6 +105,11 @@ import org.spotube.spotube.core.ui.component.AlbumCard
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.component.ArtistCard
 import org.spotube.spotube.core.ui.component.ErrorDisplay
+import org.spotube.spotube.core.ui.component.LocalZhin
+import org.spotube.spotube.core.ui.component.ZhinHeading
+import org.spotube.spotube.core.ui.component.ZhinGlass
+import org.spotube.spotube.core.ui.component.ZhinAvatar
+import spotube.composeapp.generated.resources.nav_search
 import org.spotube.spotube.core.ui.component.PlaylistCard
 import org.spotube.spotube.core.ui.component.TrackList
 import org.spotube.spotube.core.ui.component.TrackOptionsAction
@@ -322,13 +327,16 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
         remotePlaybackController.requestTracksPlayNext(tracks, searchResultsTitle)
     }
 
+    val zhin = LocalZhin.current != null && !isExpanded
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .appBackground()
-            .windowInsetsPadding(WindowInsets.statusBars)
+        modifier = Modifier.fillMaxSize().appBackground()
+            .then(if (zhin) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars))
     ) {
-        if (!isExpanded) {
+        if (zhin) {
+            ZhinHeading(stringResource(Res.string.nav_search)) { ZhinGlass { ZhinAvatar() } }
+            ZhinSearchField(state.query, viewModel::onQueryChange, state.recentSearchSuggestions,
+                viewModel::applyRecentSearch, viewModel::clearAllRecentSearches)
+        } else if (!isExpanded) {
             SearchBar(
                 query = state.query,
                 onQueryChange = viewModel::onQueryChange,
@@ -369,7 +377,7 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                     )
                 }
 
-                if (state.supportedSearchTypes.isNotEmpty()) {
+                if (state.supportedSearchTypes.isNotEmpty() && (!zhin || state.query.isNotBlank())) {
                     SearchTabs(
                         types = state.supportedSearchTypes,
                         selectedType = selectedType,
@@ -395,6 +403,7 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                     )
                 }
 
+                zhin && state.query.isBlank() -> ZhinDiscovery(viewModel::applyRecentSearch)
                 else -> searchTabStateHolder.SaveableStateProvider(selectedType) {
                     when (selectedType) {
                         MetadataSupportedSearchType.ALL -> {
@@ -1102,7 +1111,7 @@ private val WarmSearchMessages: List<StringResource> = listOf(
 )
 
 @Composable
-private fun SearchLoadingIndicator(
+internal fun SearchLoadingIndicator(
     message: String? = null,
     modifier: Modifier = Modifier
 ) {

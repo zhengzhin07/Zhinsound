@@ -39,6 +39,9 @@ import org.spotube.spotube.modules.lyrics.LyricsScreen
 import org.spotube.spotube.modules.playlist.PlaylistScreen
 import org.spotube.spotube.modules.plugin.PluginScreen
 import org.spotube.spotube.modules.plugin.guard.MetadataPluginGuard
+import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.nav_home
+import spotube.composeapp.generated.resources.nav_search
 import org.spotube.spotube.modules.saved_tracks.SAVED_TRACKS_COLLECTION_ID
 import org.spotube.spotube.modules.saved_tracks.SavedTracksScreen
 import org.spotube.spotube.modules.search.SearchScreen
@@ -133,12 +136,12 @@ sealed interface Routes : NavKey {
 val navigationModule = module {
     singleOf(::NavigationCommands)
     navigation<Routes.Home> {
-        MetadataPluginGuard {
+        MetadataPluginGuard(heading = Res.string.nav_home) {
             HomeScreen(viewModel = koinViewModel())
         }
     }
     navigation<Routes.Search> {
-        MetadataPluginGuard {
+        MetadataPluginGuard(heading = Res.string.nav_search) {
             SearchScreen()
         }
     }

@@ -129,3 +129,5 @@ internal fun ZhinAvatar() {
         }
     }
 }
+
+internal val LocalZhinCardWidth = compositionLocalOf<Dp?> { null }

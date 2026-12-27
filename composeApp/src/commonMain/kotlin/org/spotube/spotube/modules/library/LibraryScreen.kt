@@ -18,6 +18,23 @@
 package org.spotube.spotube.modules.library
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import org.spotube.spotube.core.ui.component.*
+import org.spotube.spotube.core.ui.theming.appBackground
+import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.resources.iconsax.IconsaxAdd
+import spotube.composeapp.generated.resources.*
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -130,14 +147,18 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
         onDispose { appShellViewModel.setCompactPlayerHidden(false) }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    val zhin = LocalZhin.current != null && isCompact
+    var ordering by rememberSaveable(state.currentTab) { mutableStateOf(LibraryOrder.Source) }
+    Column(Modifier.fillMaxSize().then(if (zhin) Modifier.appBackground() else Modifier)) {
         AnimatedVisibility(
             visible = !inCompactLocalFolder,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
             Column(Modifier.fillMaxWidth()) {
-                ApplicationMainBar(
+                if (zhin) {
+                    ZhinLibraryHeader(state, libraryState, viewMode, ordering) { ordering = it }
+                } else ApplicationMainBar(
                     backButton = false,
                     title = {
                         if (contextualFileActions != null && (expandedDesktop || !state.searchMode)) {
@@ -176,6 +197,7 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
         }
         val tabStateHolder = rememberSaveableStateHolder()
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            CompositionLocalProvider(LocalLibraryOrder provides if (zhin) ordering else LibraryOrder.Source) {
             tabStateHolder.SaveableStateProvider(state.currentTab) {
                 when (state.currentTab) {
                     // Not guarded: on-device playlists/albums/artists work without a plugin; the
@@ -195,18 +217,29 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
                     LibraryTab.Downloads -> DownloadsScreen()
                 }
             }
+            }
         }
     }
 }
 
 @Composable
 private fun LibraryTabs(state: LibraryToolbarUiState, onTabSelected: (LibraryTab) -> Unit) {
+    val zhin = LocalZhin.current
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = if (zhin != null) 16.dp else 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(LibraryTab.entries) { tab ->
-            MillenniumButton(
+            if (zhin != null) {
+                val selected = state.currentTab == tab
+                Text(stringResource(tab.titleResource),
+                    color = if (selected) androidx.compose.ui.graphics.Color.White else AppTheme.colors.onSurface,
+                    fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                    modifier = Modifier.clip(CircleShape)
+                        .background(if (selected) ZhinAccent else AppTheme.colors.onSurface.copy(alpha = .12f))
+                        .clickable(role = Role.Tab) { zhin.feedback(); onTabSelected(tab) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp))
+            } else MillenniumButton(
                 onClick = { onTabSelected(tab) },
                 style = if (state.currentTab == tab) MillenniumButtonStyle.Primary else MillenniumButtonStyle.Secondary
             ) { Text(stringResource(tab.titleResource)) }
@@ -401,4 +434,88 @@ private fun LibraryFilterField(
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
         modifier = modifier.padding(vertical = 4.dp).focusRequester(focusRequester)
     )
+}
+
+internal enum class LibraryOrder { Source, Ascending, Descending }
+
+private val LocalLibraryOrder = compositionLocalOf { LibraryOrder.Source }
+
+internal fun <T> sortLibrary(items: List<T>, order: LibraryOrder, title: (T) -> String): List<T> =
+    when (order) {
+        LibraryOrder.Source -> items
+        LibraryOrder.Ascending -> items.sortedBy { title(it).trim().lowercase() }
+        LibraryOrder.Descending -> items.sortedByDescending { title(it).trim().lowercase() }
+    }
+
+@Composable
+internal fun <T> orderedLibraryItems(items: List<T>, title: (T) -> String): List<T> {
+    val order = LocalLibraryOrder.current
+    return remember(items, order) { sortLibrary(items, order, title) }
+}
+
+@Composable
+private fun ZhinLibraryHeader(
+    state: LibraryToolbarUiState, library: LibraryState, mode: LibraryViewMode,
+    order: LibraryOrder, onOrder: (LibraryOrder) -> Unit
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    if (state.searchMode) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { LibraryToolbarTitle(state, expandedDesktop = false) }
+            ZhinAction(Iconsax.IconsaxCloseSquare, stringResource(Res.string.library_action_close_search)) {
+                focus.clearFocus()
+                keyboard?.hide()
+                library.closeSearch()
+            }
+        }
+    } else {
+        ZhinHeading(stringResource(Res.string.library_toolbar_compact_title)) {
+            ZhinGlass {
+                Row {
+                    if (state.currentTab != LibraryTab.Downloads) {
+                        ZhinAction(FeatherIcons.Download, stringResource(Res.string.library_tab_downloads)) {
+                            library.onTabSelected(LibraryTab.Downloads)
+                        }
+                    }
+                    if (state.canFilter) ZhinAction(Iconsax.IconsaxSearchBroken,
+                        stringResource(Res.string.library_action_search), onClick = library::openSearch)
+                    if (state.canCreatePlaylist) ZhinAction(Iconsax.IconsaxAdd,
+                        stringResource(Res.string.library_action_create_playlist), onClick = library::showCreatePlaylist)
+                    if (state.canRefresh) ZhinAction(Iconsax.IconsaxRefreshRight,
+                        stringResource(Res.string.library_action_refresh_local_tracks),
+                        enabled = !state.isRefreshing, onClick = library::refreshLocalTracks)
+                    ZhinAvatar()
+                }
+            }
+        }
+    }
+    if (state.canChangeView) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val sortLabel = stringResource(when (order) {
+                LibraryOrder.Source -> Res.string.zhin_sort_default
+                LibraryOrder.Ascending -> Res.string.zhin_sort_az
+                LibraryOrder.Descending -> Res.string.zhin_sort_za
+            })
+            val appearance = LocalZhin.current
+            Text(sortLabel, color = AppTheme.colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).clickable(role = Role.Button,
+                    onClickLabel = stringResource(Res.string.track_list_sort)) {
+                    appearance?.feedback()
+                    onOrder(LibraryOrder.entries[(order.ordinal + 1) % LibraryOrder.entries.size])
+                }.padding(horizontal = 4.dp, vertical = 12.dp))
+            if (state.canFilterSource) LibrarySourceFilterMenu(state,
+                { library.setSourceFilter(state.currentTab, it) }, Modifier.size(44.dp), false)
+            if (state.canCreatePlaylist) {
+                ZhinAction(FeatherIcons.Upload, stringResource(Res.string.playlist_transfer_import_action),
+                    onClick = library::requestImportPlaylist)
+                ZhinAction(Iconsax.IconsaxMusicLibrary,
+                    stringResource(Res.string.playlist_transfer_bulk_export_action), onClick = library::requestBulkExportPlaylists)
+            }
+            ZhinAction(if (mode == LibraryViewMode.List) FeatherIcons.Grid else FeatherIcons.List,
+                stringResource(if (mode == LibraryViewMode.List) Res.string.library_action_grid_view
+                else Res.string.library_action_list_view)) { library.toggleViewMode(true) }
+        }
+    }
 }

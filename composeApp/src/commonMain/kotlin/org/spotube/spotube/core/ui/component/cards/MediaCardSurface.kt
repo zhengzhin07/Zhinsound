@@ -22,6 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.spotube.spotube.core.ui.component.LocalZhin
+import org.spotube.spotube.core.ui.component.LocalZhinCardWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.drawBehind
@@ -78,15 +82,16 @@ internal fun MediaCardSurface(
     val hot = slot[lit.state]
     val highlight by animateFloatAsState(if (active != null) 1f else 0f, tween(hot.transitionMillis))
     val scale by animateFloatAsState(if (active == AppState.Pressed) hot.scale else rest.scale, tween(rest.scaleMillis))
-    val shape = rest.shape
+    val zhin = LocalZhin.current != null
+    val shape = if (zhin) RoundedCornerShape(18.dp) else rest.shape
     Box(
-        modifier.width(rest.width)
+        modifier.width(if (zhin) LocalZhinCardWidth.current ?: 152.dp else rest.width)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .millenniumSurface(
                 background = rest.background ?: Transparent,
                 shape = shape,
                 borderColor = lerp(rest.borderColor, hot.borderColor, highlight),
-                borderWidth = lerp(rest.borderWidth, hot.borderWidth, highlight),
+                borderWidth = if (zhin) 0.dp else lerp(rest.borderWidth, hot.borderWidth, highlight),
                 innerGlowColor = lerp(rest.innerGlowColor, hot.innerGlowColor, highlight),
                 shadowElevation = lerp(rest.shadowElevation, hot.shadowElevation, highlight)
             )

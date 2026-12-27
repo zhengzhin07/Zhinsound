@@ -895,4 +895,13 @@
     <string name="project_info_view_license">Xem giấy phép</string>
     <string name="project_info_summary">Xem giấy phép và ghi công mã nguồn.</string>
     <string name="issue_report_preview_message">Xem lại nội dung báo cáo bên dưới. Quay lại để sửa trước khi lưu hoặc chia sẻ.</string>
+    <string name="zhin_filter">Bộ lọc và thiết bị</string>
+    <string name="zhin_features">Nổi bật dành cho bạn</string>
+    <string name="zhin_browse">Khám phá âm nhạc</string>
+    <string name="zhin_empty">Nguồn nhạc này chưa có gợi ý.</string>
+    <string name="zhin_sort_default">Mặc định</string>
+    <string name="zhin_sort_az">Tên A–Z</string>
+    <string name="zhin_sort_za">Tên Z–A</string>
+    <string name="zhin_music">Âm nhạc</string>
+    <string name="zhin_clear">Xoá tìm kiếm</string>
 </resources>

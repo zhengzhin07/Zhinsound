@@ -95,7 +95,9 @@ fun LibraryPlaylistsScreen(
                             Modifier.padding(bottom = 12.dp)
                         )
                     }
-                    if (data != null && data.items.isEmpty() &&
+                    val showPinned = org.spotube.spotube.core.ui.component.LocalZhin.current != null &&
+                        data != null && data.query.isBlank()
+                    if (!showPinned && data != null && data.items.isEmpty() &&
                         current !is LibraryPlaylistsState.Data.LoadingMore
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -113,7 +115,7 @@ fun LibraryPlaylistsScreen(
                         }
                     } else {
                         LibraryMediaCollection<LibraryPlaylistEntry>(
-                            items = data?.items.orEmpty(), itemKey = { it.id }, viewMode = viewMode,
+                            items = org.spotube.spotube.modules.library.orderedLibraryItems(data?.items.orEmpty()) { it.title }, itemKey = { it.id }, viewMode = viewMode,
                             loading = current is LibraryPlaylistsState.Loading,
                             loadingMore = current is LibraryPlaylistsState.Data.LoadingMore,
                             onViewportChanged = viewModel::onItemsVisible,

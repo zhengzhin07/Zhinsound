@@ -66,7 +66,7 @@ fun LibraryArtistsScreen(
                         )
                     }
                 } else LibraryMediaCollection<LibraryArtistEntry>(
-                    items = data?.items.orEmpty(), itemKey = { it.id }, viewMode = viewMode,
+                    items = org.spotube.spotube.modules.library.orderedLibraryItems(data?.items.orEmpty()) { it.title }, itemKey = { it.id }, viewMode = viewMode,
                     loading = current is LibraryArtistsState.Loading,
                     loadingMore = current is LibraryArtistsState.Data.LoadingMore,
                     onViewportChanged = viewModel::onItemsVisible,

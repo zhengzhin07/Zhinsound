@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 4. Trang chủ, Tìm kiếm, Thư viện
+
+Bổ sung tiêu đề, bộ lọc, thẻ nội dung từ plugin, ô tìm dạng viên thuốc, lưới danh mục dùng ảnh do nguồn cung cấp. Thư viện có ba cách sắp xếp, lưới, danh sách, bài đã thích ghim đầu và các lệnh tải, nhập, xuất. Không tạo bảng xếp hạng giả khi nguồn không có dữ liệu. Đã kiểm tra git diff, chưa xác nhận biên dịch iOS.
+
 ### 3. Đang phát và Lời bài hát
 
 Dùng ảnh bìa tràn màn hình và lớp tối dưới chữ. Điều khiển dùng lại hàm phát, tua, âm lượng, chọn thiết bị, lời, hàng chờ, đổi nguồn và tải của Spotube. Lời giữ đồng bộ, tôn trọng Giảm chuyển động và Giảm độ trong suốt. Chưa có nguồn video trong giao diện trình phát iOS gốc. Chờ kiểm tra trên macOS.
