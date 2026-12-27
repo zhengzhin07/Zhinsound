@@ -112,3 +112,8 @@ khi job simulator còn hoạt động. Đã tách workflow đóng gói và simul
 đã qua kiểm tra chứng chỉ, đăng nhập, tìm bài, HTTP byte range với tệp MP3
 mẫu của dự án và đăng xuất. XCTest sẽ chạy các bước này qua plugin Jellyfin
 và xác nhận tiến trình phát tăng trong màn Đang phát.
+
+Simulator iPhone SE đã qua bài mở màn Nguồn nhạc sau khi tách runtime, 1/1.
+Ảnh ở artifact #17961328442. Job IPA #52071481892 dùng cùng mã ứng dụng.
+Test Jellyfin toàn luồng #52072651559 đã được yêu cầu chạy lại vì lượt
+đầu chưa được cấp runner.

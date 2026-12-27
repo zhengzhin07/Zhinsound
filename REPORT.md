@@ -181,3 +181,15 @@ dành cho host Compose. Host SwiftUI đã được đổi sang khởi tạo riê
 dịch vụ plugin, mạng, kho cấu hình và phiên web. Player SwiftUI tiếp tục
 dùng AVPlayer. Bản sửa tăng build lên 5 và cần qua kiểm thử simulator
 trước khi dùng để xác nhận lỗi đã hết.
+
+### Đã kiểm chứng bản sửa mở màn
+
+- iPhone SE trên iOS 26.5 đã mở được **Nguồn nhạc** từ tab Tìm kiếm,
+  hiện nút **Kết nối Jellyfin** và đóng màn hình bình thường. XCTest đạt
+  1/1. [Ảnh và kết quả simulator](https://github.com/zhengzhin07/Zhinsound/actions/runs/52069825369/artifacts/17961328442).
+- [Lượt đóng gói build 5](https://github.com/zhengzhin07/Zhinsound/actions/runs/52071481892)
+  dùng commit `14d150d`. Mã SwiftUI, cấu hình target và phần Kotlin iOS
+  trùng với commit `c00f064` đã kiểm thử.
+- Đã xác minh máy chủ mẫu qua HTTPS, kiểm tra thông tin đăng nhập, tìm
+  bài, trả byte range của MP3 mẫu và đăng xuất. [Lượt test iOS toàn luồng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52072651559)
+  dùng cùng mã ứng dụng. Lần đầu chưa được cấp runner và đang chạy lại.
