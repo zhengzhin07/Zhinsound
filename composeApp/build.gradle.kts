@@ -198,6 +198,7 @@ kotlin {
         }
     }
 
+    val zhinsoundProviderHost = providers.gradleProperty("zhinsoundProviderHost").orNull == "true"
     val iosArm64Target = iosArm64()
     val iosSimulatorArm64Target = iosSimulatorArm64()
 
@@ -346,6 +347,9 @@ kotlin {
         }
         val iosMain by creating {
             dependsOn(mobileMain)
+            if (zhinsoundProviderHost) {
+                kotlin.exclude("**/MainViewController.kt")
+            }
             dependencies {
                 // 3rd party libraries
                 implementation(libs.ktor.client.darwin)

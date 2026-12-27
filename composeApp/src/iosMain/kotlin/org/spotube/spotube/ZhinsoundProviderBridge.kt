@@ -111,6 +111,7 @@ class ZhinsoundProviderBridge : KoinComponent {
             ?: throw ZhinsoundProviderError("Hãy xem lại quyền của plugin trước khi cài.")
         val bytes = pending.bytes
             ?: throw ZhinsoundProviderError("Không có tệp plugin để cài.")
+        val before = manager.state.filterIsInstance<PluginManagerStates.Data>().first()
         try {
             manager.addPluginFromByteArray(
                 bytes,
@@ -120,9 +121,14 @@ class ZhinsoundProviderBridge : KoinComponent {
         } finally {
             manager.dismissInstall()
         }
-        val installed = manager.state.filterIsInstance<PluginManagerStates.Data>()
-            .first { state -> state.plugins.any { it.id == pending.entry.id } }
-            .plugins.first { it.id == pending.entry.id }
+        val installed = withTimeoutOrNull(10.seconds) {
+            manager.state.filterIsInstance<PluginManagerStates.Data>()
+                .first { state ->
+                    state.generation != before.generation &&
+                        state.plugins.any { it.id == pending.entry.id }
+                }
+                .plugins.first { it.id == pending.entry.id }
+        } ?: throw ZhinsoundProviderError("Chưa cập nhật được trạng thái cài plugin.")
         manager.setSelectedPlugin(PluginAbility.METADATA, installed)
         readInfo(installed, activeService(installed))
     }
@@ -141,7 +147,9 @@ class ZhinsoundProviderBridge : KoinComponent {
                 service.use { if (signOut) coreAPI.logout() else coreAPI.login() }
                 true
             }
-            if (keepSession != true) throw ZhinsoundProviderError("Phiên đăng nhập đã hết thời gian.")
+            if (keepSession != true) {
+                throw ZhinsoundProviderError("Phiên xác thực đã hết thời gian.")
+            }
             if (service.use { coreAPI.requiresAuthentication }) {
                 val updated = withTimeoutOrNull(3.seconds) {
                     service.loggedInFlow.first { it != signOut }
@@ -185,7 +193,8 @@ class ZhinsoundProviderBridge : KoinComponent {
                     }
                     val playable = candidates.flatMap { it.streams }.firstOrNull {
                         it.url.startsWith("https://", ignoreCase = true) &&
-                            (it.protocol == StreamProtocol.PROGRESSIVE || it.protocol == StreamProtocol.HLS)
+                            (it.protocol == StreamProtocol.HLS ||
+                                (it.protocol == StreamProtocol.PROGRESSIVE && it.container.lowercase() in playableContainers))
                     }
                     if (playable != null) return@use playable.url
                 }
@@ -243,5 +252,6 @@ class ZhinsoundProviderBridge : KoinComponent {
 
     private companion object {
         var started = false
+        val playableContainers = setOf("aac", "adts", "aif", "aiff", "caf", "flac", "m4a", "mov", "mp3", "mp4", "wav")
     }
 }

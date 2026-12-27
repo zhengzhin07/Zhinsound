@@ -26,7 +26,7 @@ targets:
       - name: Build Spotube provider framework
         script: |
           cd "$SRCROOT/.."
-          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode
+          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode -PzhinsoundProviderHost=true
         basedOnDependencyAnalysis: false
     settings:
       base:
@@ -43,7 +43,7 @@ targets:
   ZhinsoundUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources: [UITests, OnlineUITests]
     dependencies:
       - target: Zhinsound
     settings:

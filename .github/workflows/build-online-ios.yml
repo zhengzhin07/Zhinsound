@@ -7,7 +7,9 @@ on:
     paths:
       - 'native/App/Online/**'
       - 'native/project-online.yml'
-      - 'native/Scripts/online_ci.sh'
+      - 'native/Scripts/online_*.sh'
+      - 'native/OnlineUITests/**'
+      - 'composeApp/build.gradle.kts'
       - 'composeApp/src/iosMain/kotlin/org/spotube/spotube/Zhinsound*.kt'
       - '.github/workflows/build-online-ios.yml'
 
@@ -30,7 +32,7 @@ jobs:
         run: |
           xcodebuild -version
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
-          rustup target add aarch64-apple-ios
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
       - name: Check Swift source and core
         run: bash native/Scripts/check.sh
       - name: Build and verify unsigned IPA
@@ -45,3 +47,11 @@ jobs:
             Zhinsound-source.zip
           if-no-files-found: error
           compression-level: 0
+      - name: Verify the provider screen in the simulator
+        run: bash native/Scripts/online_review.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Zhinsound-Provider-Simulator
+          path: native/.xcode-build/online-review/screenshots/
+          include-hidden-files: true
+          if-no-files-found: error

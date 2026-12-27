@@ -143,3 +143,8 @@ Spotube và toàn văn AGPL.
 - Chưa xác thực dịch vụ nhạc ngoài bằng tài khoản thật. Cần provider tương
   thích, được cấp quyền và tự cài trong Zhinsound. Phiên đăng nhập của IPA
   cũ không được chuyển qua.
+
+Đã thêm **Kết nối Jellyfin** để tải đúng gói Jellyfin 1.0.0 và xác minh
+SHA-256 trước khi hỏi quyền cài. Tích hợp này cần máy chủ Jellyfin HTTPS
+và tài khoản đã được cấp. Plugin Spotify quan sát được chỉ trả về danh
+mục. Đăng nhập ở đó không cấp luồng Spotify cho player này.

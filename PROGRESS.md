@@ -71,3 +71,8 @@ Pro Max đã tải lên [artifact ảnh 17950863696](https://github.com/zhengzhi
 quyền cài plugin, tài khoản, tìm bài và phát URL do nguồn trả về vào các
 màn SwiftUI. Giữ màn Compose cũ trong target độc lập, giữ AGPL và ghi công
 trong mục Giấy phép. Đang chạy bước kiểm tra và build trên nhánh `build/night`.
+
+Đã kiểm tra API của plugin Jellyfin 1.0.0 và nối bước tải gói theo phát
+hành có checksum. Bản này có kiểm thử simulator riêng cho đường vào Nguồn
+nhạc. Tám test lõi Swift đạt, mã Swift có và không có cờ tích hợp đều
+phân tích cú pháp thành công.

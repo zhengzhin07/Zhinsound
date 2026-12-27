@@ -1,5 +1,6 @@
 #if ZHINSOUND_ONLINE
 import ComposeApp
+import CryptoKit
 import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
@@ -125,6 +126,11 @@ struct ProviderScreen: View {
                     .font(.subheadline)
                     .foregroundStyle(palette.muted)
             }
+            if provider == nil {
+                Button("Kết nối Jellyfin", action: reviewJellyfin)
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("provider-jellyfin")
+            }
             Button(provider == nil ? "Chọn tệp plugin" : "Cài plugin khác") {
                 isImporting = true
             }
@@ -227,6 +233,32 @@ struct ProviderScreen: View {
                 return bytes.base64EncodedString()
             }.value
             reviewing = try await bridge.reviewPackage(base64: encoded)
+        }
+    }
+
+    private func reviewJellyfin() {
+        run { bridge in
+            let address = "https://github.com/durkimat/spotube-plugin-jellyfin/releases/download/v1.0.0/jellyfin.smplug"
+            let checksum = "1f3ae2d5c2b869f509779f5383ca6f6ded1fa27fa9c1447b3124512e71860b09"
+            guard let url = URL(string: address) else { return }
+            let (file, response) = try await URLSession.shared.download(from: url)
+            defer { try? FileManager.default.removeItem(at: file) }
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  http.url?.scheme == "https" else {
+                throw ProviderScreenError(text: "Không tải được gói Jellyfin. Hãy thử lại.")
+            }
+            let handle = try FileHandle(forReadingFrom: file)
+            defer { try? handle.close() }
+            let limit = 24 * 1024 * 1024
+            guard let bytes = try handle.read(upToCount: limit + 1), !bytes.isEmpty,
+                  bytes.count <= limit else {
+                throw ProviderScreenError(text: "Kích thước gói Jellyfin không hợp lệ.")
+            }
+            let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+            guard digest == checksum else {
+                throw ProviderScreenError(text: "Tệp Jellyfin tải về khác bản phát hành đã xác minh.")
+            }
+            reviewing = try await bridge.reviewPackage(base64: bytes.base64EncodedString())
         }
     }
 
