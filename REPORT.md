@@ -12,6 +12,14 @@
 - GitHub Actions đóng gói IPA chưa ký và ảnh simulator. Thao tác nghe,
   tua và khóa máy với danh mục thật cần được xác nhận trên iPhone.
 
+### Đối chiếu nguồn của Spotube
+
+Plugin Spotify công bố chức năng danh mục và tìm bài. Plugin YouTube Music
+công bố chức năng nhập thư viện và dùng nguồn âm thanh riêng. Hai plugin
+này chưa cung cấp cho Zhinsound quyền phát trực tiếp danh mục tương ứng.
+[Plugin Spotify](https://github.com/sonic-liberation/spotube-plugin-spotify) ·
+[Plugin YouTube Music](https://github.com/piper-plumber/spotube-plugin-youtube-music).
+
 ## Build 6 đã qua kiểm thử Jellyfin
 
 Commit `9fc4cd0` đã qua XCTest trên iPhone SE, iOS 26.5. Test cài plugin,

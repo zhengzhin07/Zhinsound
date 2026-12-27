@@ -150,3 +150,7 @@ bài trong dịch vụ. Cài đặt có sáu chủ đề và màu nhấn thủ c
 Đã thay bài kiểm tra tích hợp Jellyfin bằng kiểm tra các nguồn còn lại,
 URL SoundCloud, màn tìm kiếm và đổi chủ đề. Script đóng gói xác nhận
 IPA Online không có ComposeApp, tệp nhạc hoặc tệp lời.
+
+`8b53c82` đã lên `build/night`. Linux đạt 10/10 test Swift Core.
+[Build IPA](https://github.com/zhengzhin07/Zhinsound/actions/runs/52092697693) ·
+[Kiểm tra giao diện](https://github.com/zhengzhin07/Zhinsound/actions/runs/52092697731).
