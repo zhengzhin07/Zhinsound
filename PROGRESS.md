@@ -122,3 +122,9 @@ Test Jellyfin toàn luồng #52072651559 đã được yêu cầu chạy lại v
 Xcode báo BUILD SUCCEEDED, SHA-256 IPA
 `a5a5ac8f4871feb8c071d1a72a7ead80ce2b20bf2a62ec5a2609a3a3a2519155`.
 Artifact simulator #17961328442 xác nhận test mở màn Nguồn nhạc đạt 1/1.
+
+Lượt Jellyfin toàn luồng #52075877214 đã cài plugin và mở form, nhưng
+Zhinsound thoát khi XCTest nhập địa chỉ máy chủ. File IPS cho thấy lỗi
+`androidx.compose.ui.uikit.PlistSanityCheck`. Đã bổ sung cấu hình
+`CADisableMinimumFrameDurationOnPhone` ở plist của app và thêm bước kiểm tra
+khóa này trong IPA. Tăng số build lên 6 để phân biệt bản sửa.

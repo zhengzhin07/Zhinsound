@@ -206,3 +206,11 @@ trước khi dùng để xác nhận lỗi đã hết.
 - Đã xác minh máy chủ mẫu qua HTTPS, kiểm tra thông tin đăng nhập, tìm
   bài, trả byte range của MP3 mẫu và đăng xuất. [Lượt test iOS toàn luồng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52072651559)
   dùng cùng mã ứng dụng. Lần đầu chưa được cấp runner và đang chạy lại.
+
+### Kiểm thử Jellyfin toàn luồng
+
+Bài test trên iPhone SE cài được plugin Jellyfin và mở được form đăng nhập.
+Build 5 thoát khi nhập thông tin máy chủ. Crash log xác định kiểm tra
+Info.plist của Compose UIKit thất bại. Đã thêm khóa bắt buộc và tăng lên
+build 6. Đăng nhập, tìm bài, phát và đăng xuất cần kiểm thử lại trên
+build mới. [Kết quả và crash log](https://github.com/zhengzhin07/Zhinsound/actions/runs/52075877214/artifacts/17965165774).

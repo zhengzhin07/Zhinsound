@@ -14,6 +14,7 @@ xcodebuild -project ZhinsoundOnline.xcodeproj -scheme Zhinsound \
 app="$build/Build/Products/Release-iphoneos/Zhinsound.app"
 test -x "$app/Zhinsound"
 test -f "$app/NOTICE.txt"
+[[ "$(plutil -extract CADisableMinimumFrameDurationOnPhone raw -o - "$app/Info.plist")" == true ]]
 cmp -s "$app/LICENSE" ../LICENSE
 stage="$(mktemp -d "$build/package.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT

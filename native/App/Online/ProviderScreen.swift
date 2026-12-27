@@ -122,7 +122,7 @@ struct ProviderScreen: View {
                 }
             } else {
                 Text("Kết nối thư viện của bạn").font(.headline)
-                Text("Chọn plugin Spotube có quyền truy cập thư viện và hỗ trợ cả tìm kiếm lẫn phát nhạc.")
+                Text("Dùng địa chỉ máy chủ HTTPS và tài khoản Jellyfin của bạn để tìm và nghe nhạc.")
                     .font(.subheadline)
                     .foregroundStyle(palette.muted)
             }
