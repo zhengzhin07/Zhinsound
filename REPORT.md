@@ -158,3 +158,9 @@ mục. Đăng nhập ở đó không cấp luồng Spotify cho player này.
 Framework Spotube của lượt #52053302106 đã được Xcode import. Bước biên
 dịch Swift dừng ở lỗi `onSubmit` và lượt này chưa xuất IPA. Lệnh gọi đã
 được sửa, sau đó sẽ chạy lại quy trình đóng gói và test simulator.
+
+- [Lượt build #52058582639](https://github.com/zhengzhin07/Zhinsound/actions/runs/52058582639)
+  dùng commit `a162e8c`, đã sửa lỗi Swift ở ô tìm nhạc. GitHub hủy lần đầu
+  khi chưa cấp runner macOS ARM. Đã yêu cầu chạy lại.
+- [Mã nguồn theo commit a162e8c](https://github.com/zhengzhin07/Zhinsound/archive/a162e8cd65de45a8078e34111ea6d732ba8cf370.zip).
+  Có thể mở target SwiftUI kèm nguồn nhạc từ `native/project-online.yml`.

@@ -88,3 +88,7 @@ bị và kiểm tra Swift, đang ở bước build IPA của lượt #5205330210
 Lượt #52053302106 đã biên dịch và liên kết framework Kotlin/Native cho
 iPhone. Swift dừng ở nhãn đối số của `onSubmit` trong ô tìm nguồn nhạc.
 Đã sửa lệnh gọi và thêm cache Gradle cho lượt build sau.
+
+Commit sửa Swift là `a162e8c`. GitHub hủy lần đầu của lượt #52058582639
+sau 15 phút vì không cấp runner macOS ARM. Đã chạy lại đúng job của commit
+này. Gói mã nguồn `Zhinsound-a162e8c-source.zip` đã qua kiểm tra ZIP.
