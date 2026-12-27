@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 11. Đã xuất IPA bản 14
+
+GitHub Actions đã build thành công bản Release arm64 ở commit `28e6861` trên macOS. [IPA chưa ký trong tệp ZIP](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986177049) và [mã nguồn tương ứng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302/artifacts/17986375396). Giải nén ZIP trước khi ký bằng LCSign. Bundle mặc định `app.zhinsound.player`, iOS 15 trở lên. SHA-256 tệp IPA `153a1f83749f34f24075dd06328697cb83f537ac2ebb8b3d84d9b6d26fc8421b`, 50.301.357 byte. Đã đọc lại đủ số byte qua HTTP và kiểm tra hai gói trong bản phát hành. Tác vụ mô phỏng đã khởi động lại sau khi GitHub hủy lượt đầu lúc xếp hàng.
+
 ### 10. Xác minh nguồn ở bản 14
 
 168 kiểm thử đã đạt, không bỏ qua trường hợp nào. Đã chạy thêm bốn tiến trình JVM với bộ quản lý plugin, Zipline và hai gói thật. Cài mới khởi tạo cả hai gói đúng một lần, chọn YouTube Music và giữ các nguồn âm thanh, lời gốc. Mở lại và đổi sang Spotify thành công, giữ nguyên sau khi khởi động lại. Gỡ YouTube Music và mở lại không tự cài lại. Mã kiểm tra nằm ở `zhinsound-build/qa/` và `composeApp/src/jvmTest/kotlin/org/spotube/spotube/catalogtest/`. Thử nghiệm dùng bản sao Linux đã bỏ cấu hình build Android do thiếu SDK, không đăng nhập hoặc phát bài. Trạng thái iOS ở [lần dựng bản 14](https://github.com/zhengzhin07/Zhinsound/actions/runs/52128129302).
