@@ -26,10 +26,14 @@ import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.modules.plugin.PluginManager
+import org.spotube.spotube.modules.plugin.loadTrackLyrics
 import org.spotube.spotube.modules.settings.LYRICS_OFFSET_RANGE
 import org.spotube.spotube.modules.settings.LYRICS_SIZE_RANGE
 import org.spotube.spotube.modules.settings.LyricsSettings
 import org.spotube.spotube.modules.settings.UserSettingsStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -156,6 +160,7 @@ class LyricsViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LyricsUiState())
 
     private var currentTrackId: String? = null
+    private var lyricRequest: Job? = null
 
     /** Applies a change to the lyrics preferences (the toggles of the options sheet). */
     fun updateLyricsOptions(transform: LyricsSettings.() -> LyricsSettings) = updateLyricsSettings(transform)
@@ -181,28 +186,25 @@ class LyricsViewModel(
     }
 
     fun loadLyrics(forceReload: Boolean = false) {
-        viewModelScope.launch {
-            val entry = audioPlayerQueue.currentQueueEntryFlow.value ?: return@launch
-            val track = when (entry) {
-                is QueueEntry.StreamingTrack -> entry.track
-                is QueueEntry.LocalTrack -> return@launch
-            }
-
-            if (!forceReload && currentTrackId == track.id && loaded.value.lines.isNotEmpty()) {
-                return@launch
-            }
-
-            currentTrackId = track.id
-            loaded.update { it.copy(isLoading = true, error = null) }
+        val entry = audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack ?: return
+        val track = entry.track
+        if (!forceReload && currentTrackId == track.id &&
+            (loaded.value.isLoading || loaded.value.lines.isNotEmpty())) return
+        lyricRequest?.cancel()
+        currentTrackId = track.id
+        loaded.value = LoadedLyrics(isLoading = true)
+        lyricRequest = viewModelScope.launch {
+            val plugin = pluginManager.selectedLyricsPlugin.value
+            fun current() = pluginManager.selectedLyricsPlugin.value === plugin &&
+                (audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack)?.track?.id == track.id
             try {
-                val plugin = pluginManager.selectedLyricsPlugin.value
                 if (plugin == null) {
                     loaded.value = LoadedLyrics()
                     return@launch
                 }
-                val lyrics = plugin.use { lyricsAPI.getLyrics(track) }
-                // A newer track started while this one loaded: drop the stale answer.
-                if (currentTrackId != track.id) return@launch
+                val lyrics = pluginManager.loadTrackLyrics(plugin, track, ::current)
+                ensureActive()
+                if (!current()) return@launch
                 val synced = lyrics?.syncedLyrics?.sortedBy { it.time }
                 val lines = buildLyricsLines(
                     synced = synced,
@@ -216,8 +218,11 @@ class LyricsViewModel(
                     songwriters = lyrics?.songwriters.orEmpty(),
                     attribution = lyrics?.attribution,
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                loaded.update { it.copy(isLoading = false, error = e.message) }
+                ensureActive()
+                if (current()) loaded.update { it.copy(isLoading = false, error = e.message) }
             }
         }
     }
@@ -237,6 +242,12 @@ class LyricsViewModel(
                         coverUrl = (track.thumbnails.orEmpty() + track.album?.thumbnails.orEmpty())
                             .filter { it.url.isNotBlank() }.maxByOrNull { it.width.toLong() * it.height }?.url.orEmpty()
                     )
+                } else {
+                    lyricRequest?.cancel()
+                    currentTrackId = null
+                    loaded.value = LoadedLyrics()
+                    header.value = if (entry is QueueEntry.LocalTrack)
+                        TrackHeader(entry.name, entry.artists.joinToString(", ")) else TrackHeader()
                 }
                 if (trackId != null && trackId != currentTrackId) {
                     loadLyrics()

@@ -81,7 +81,7 @@ PY
     cat "$screens/$family-player-metrics.txt"
     echo
     for state in first plugins settings playback library search welcome glass home mini lyrics player; do
-        grep -qx 'ready generation=8' "$screens/$family-$state.txt"
+        grep -qx 'ready generation=15' "$screens/$family-$state.txt"
     done
     cmp "$screens/$family-first.txt" "$screens/$family-home.txt"
     xcrun simctl shutdown "$device"

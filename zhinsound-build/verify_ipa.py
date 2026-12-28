@@ -29,7 +29,7 @@ def verify(ipa, base_only=False):
         for key in ("CFBundleDisplayName", "CFBundleExecutable"):
             require(info[key] == "Zhinsound", f"Wrong product for {key}")
         require(info["CFBundleShortVersionString"] == "1.0.1", "Signing version must be 1.0.1")
-        require(int(info["CFBundleVersion"]) >= 21, "Outdated build number")
+        require(int(info["CFBundleVersion"]) >= 22, "Outdated build number")
         require("audio" in info["UIBackgroundModes"], "Background audio missing")
         require("iPhoneOS" in info["CFBundleSupportedPlatforms"], "A device build is required")
         require(info["CFBundleIdentifier"] == "app.zhinsound.player", "Wrong bundle identifier")
@@ -54,6 +54,13 @@ def verify(ipa, base_only=False):
             ("Piped.smplug", "740731cb1896504d37d56f468871199ed2e165319288837cba7964fd40228daa"),
             ("BilibiliAudio.smplug", "405b904fc117f75e8ccac4d06999af098eab383b895aad945e600a76cffc02be"),
             ("JioSaavn.smplug", "0fd57de014747b41f68f770e45a74593d610755fd865a827c9798c1b75349858"),
+            ("SoundCloud.smplug", "16530f96e32c3cc9f08a9b658e0e5357c7ccdf05985cdb0883f1c24967cb750c"),
+            ("QQMusic.smplug", "6f4b4bded88ce0ff1d81110a73f5fa40c4e99ce9bcc0d4587abef9561eb6cea4"),
+            ("CNMetadata.smplug", "8abc201ffeeb2f477d3a83ab42748e759d7207e7f5b7c3764b6cc7d4d53154d4"),
+            ("Jellyfin.smplug", "1f3ae2d5c2b869f509779f5383ca6f6ded1fa27fa9c1447b3124512e71860b09"),
+            ("ListenBrainz.smplug", "542173b18d5d3642db0b9927534946aa45f2c7d2faf49de8f762eb339948ef14"),
+            ("LastFM.smplug", "62b61074c075f881c5237719c68ed41a7cc2f3983d718b77034e5622ffa1781c"),
+            ("TwinScrobble.smplug", "d332638a221fabc077373d01e521b0023ccac92f3a4862c833af3c4049cd5eb2"),
             ("SoundCloudAudio.smplug", "119618bade64f3128942827f1a12da991565ae209f8f218279b40d9f04a68710"),
         ):
             package = archive.read(base + filename)
@@ -61,8 +68,12 @@ def verify(ipa, base_only=False):
             with zipfile.ZipFile(io.BytesIO(package)) as plugin:
                 require(plugin.testzip() is None, f"Damaged plugin {filename}")
                 entry = json.loads(plugin.read("plugin.json"))
-                ability = {"YouTubeMusic.smplug": "metadata", "Spotify.smplug": "metadata",
-                           "SpicyLyrics.smplug": "lyrics"}.get(filename, "audio")
+                if filename in ("YouTubeMusic.smplug", "Spotify.smplug", "QQMusic.smplug", "CNMetadata.smplug", "SoundCloud.smplug"):
+                    ability = "metadata"
+                elif filename in ("LastFM.smplug", "TwinScrobble.smplug", "ListenBrainz.smplug"):
+                    ability = "scrobble"
+                else:
+                    ability = "lyrics" if filename == "SpicyLyrics.smplug" else "audio"
                 require(ability in entry["abilities"], f"Missing {ability} capability")
                 modules = json.loads(plugin.read("manifest.zipline.json"))["modules"]
                 require(bool(modules), "No modules")

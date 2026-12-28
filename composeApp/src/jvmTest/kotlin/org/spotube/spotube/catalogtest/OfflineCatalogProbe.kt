@@ -2,6 +2,7 @@
 package org.spotube.spotube.catalogtest
 
 import java.io.File
+import androidx.datastore.preferences.core.edit
 import okio.Path.Companion.toPath
 import org.spotube.spotube.core.zipline.permissions.PublicSuffixListRepository
 import co.touchlab.kermit.Logger
@@ -49,16 +50,43 @@ fun main(args: Array<String>) {
         runBlocking {
             withTimeout(20_000) {
                 val manager = PluginManager(db,paths,factory)
+                // The first eight packages lived in native/Plugins before build 22.
+                // Seed the on-disk database and quit so the upgrade runs in a fresh process.
+                val previous = ZhinCatalog.entries.filter { File("native/Plugins", it.name + ".smplug").isFile }
+                if (args[0] == "seed21") {
+                    check(previous.size == 8)
+                    val snapshots = manager.state.filterIsInstance<PluginManagerStates.Data>()
+                    snapshots.first()
+                    for (catalog in previous) {
+                        val bytes = File("native/Plugins", catalog.name + ".smplug").readBytes()
+                        manager.addPluginFromByteArray(catalog.verify(bytes))
+                        val state = snapshots.first { catalog.installedIn(it) != null }
+                        if (catalog in listOf(ZhinCatalog.Spotify, ZhinCatalog.SoundCloudAudio, ZhinCatalog.SpicyLyrics)) {
+                            val entry = checkNotNull(catalog.installedIn(state))
+                            manager.setSelectedPlugin(catalog.ability, entry)
+                            snapshots.first { it.selectedPlugins[catalog.ability]?.id == entry.id }
+                        }
+                        db.settingsDataStore.edit { it[catalog.provisioned] = true }
+                    }
+                    println("PROBE PASS seed21")
+                    return@withTimeout
+                }
                 val requested = mutableListOf<String>()
                 val ready = manager.provisionZhinCatalogs { source ->
                     requested.add(source.name)
-                    File("native/Plugins/" + source.name + ".smplug").readBytes()
+                    listOf("native/Plugins", "iosApp/Plugins").map { File(it, source.name + ".smplug") }
+                        .single { it.isFile }.readBytes()
                 }
                 val snapshot = manager.state.filterIsInstance<PluginManagerStates.Data>().first()
                 println("PROBE resources=" + requested + " generation=" + snapshot.generation +
                     " selected=" + snapshot.selectedPlugins.mapValues { it.value.name })
                 check(ready)
-                check(requested.size == if (args[0] == "first") ZhinCatalog.entries.size else 0)
+                val expected = when (args[0]) {
+                    "first" -> ZhinCatalog.entries.toList()
+                    "upgrade" -> ZhinCatalog.entries - previous.toSet()
+                    else -> emptyList()
+                }
+                check(requested.sorted() == expected.map { it.name }.sorted())
                 check(snapshot.generation == ZhinCatalog.entries.size.toLong())
                 check(snapshot.selectedPlugins[PluginAbility.METADATA]?.name == args[1])
                 manager.selectedMetadataPlugin.first { it != null }!!.use {
@@ -70,11 +98,23 @@ fun main(args: Array<String>) {
                 val lyricsId = ZhinCatalog.SpicyLyrics.installedIn(snapshot)!!.id
                 manager.selectedAudioPlugin.first { it?.pluginId == audioId }!!.use { audioAPI }
                 manager.selectedLyricsPlugin.first { it?.pluginId == lyricsId }!!.use { lyricsAPI }
-                for (catalog in ZhinCatalog.entries.filter { it.ability == PluginAbility.AUDIO }) {
+                check(PluginAbility.SCROBBLE !in snapshot.selectedPlugins)
+                for (catalog in ZhinCatalog.entries.filter { it != ZhinCatalog.YouTubeMusic && it != ZhinCatalog.Spotify && it != ZhinCatalog.SpicyLyrics }) {
                     val plugin = checkNotNull(catalog.installedIn(snapshot))
                     check(plugin.zhinBundled)
-                    manager.withPluginService(plugin) { audioAPI }
-                    println("PROBE audio API ready " + catalog.name)
+                    if (catalog == ZhinCatalog.Piped || catalog == ZhinCatalog.Jellyfin) {
+                        check(!manager.hasProviderSetup(plugin))
+                    }
+                    manager.withPluginService(plugin) {
+                        for (role in plugin.abilities) when (role) {
+                            PluginAbility.AUDIO -> audioAPI
+                            PluginAbility.METADATA -> metadataSearchAPI
+                            PluginAbility.LYRICS -> lyricsAPI
+                            PluginAbility.SCROBBLE -> scrobbleAPI
+                        }
+                        Unit
+                    }
+                    println("PROBE API ready " + catalog.name)
                 }
                 println("PROBE selected API ready")
                 val spotify = ZhinCatalog.Spotify.installedIn(snapshot)!!

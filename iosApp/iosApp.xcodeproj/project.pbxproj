@@ -11,6 +11,13 @@
 		FDF2CD82669E4012987D65B1 /* Spotify.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A1 /* Spotify.smplug */; };
 		FDF2CD82669E4012987D65B3 /* SpicyLyrics.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A3 /* SpicyLyrics.smplug */; };
 		FDF2CD82669E4012987D65B2 /* SoundCloudAudio.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A2 /* SoundCloudAudio.smplug */; };
+		FDF2CD82669E4012987D66B7 /* TwinScrobble.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D66A7 /* TwinScrobble.smplug */; };
+		FDF2CD82669E4012987D66B6 /* LastFM.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D66A6 /* LastFM.smplug */; };
+		FDF2CD82669E4012987D66B5 /* ListenBrainz.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D66A5 /* ListenBrainz.smplug */; };
+		FDF2CD82669E4012987D66B4 /* Jellyfin.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D66A4 /* Jellyfin.smplug */; };
+		FDF2CD82669E4012987D66B3 /* CNMetadata.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D66A3 /* CNMetadata.smplug */; };
+		FDF2CD82669E4012987D66B2 /* QQMusic.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D66A2 /* QQMusic.smplug */; };
+		FDF2CD82669E4012987D66B1 /* SoundCloud.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D66A1 /* SoundCloud.smplug */; };
 		FDF2CD82669E4012987D65B7 /* JioSaavn.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A7 /* JioSaavn.smplug */; };
 		FDF2CD82669E4012987D65B6 /* BilibiliAudio.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A6 /* BilibiliAudio.smplug */; };
 		FDF2CD82669E4012987D65B5 /* Piped.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A5 /* Piped.smplug */; };
@@ -23,6 +30,13 @@
 		FDF2CD82669E4012987D65A1 /* Spotify.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/Spotify.smplug"; sourceTree = SOURCE_ROOT; };
 		FDF2CD82669E4012987D65A3 /* SpicyLyrics.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/SpicyLyrics.smplug"; sourceTree = SOURCE_ROOT; };
 		FDF2CD82669E4012987D65A2 /* SoundCloudAudio.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/SoundCloudAudio.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D66A7 /* TwinScrobble.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Plugins/TwinScrobble.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D66A6 /* LastFM.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Plugins/LastFM.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D66A5 /* ListenBrainz.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Plugins/ListenBrainz.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D66A4 /* Jellyfin.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Plugins/Jellyfin.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D66A3 /* CNMetadata.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Plugins/CNMetadata.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D66A2 /* QQMusic.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Plugins/QQMusic.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D66A1 /* SoundCloud.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Plugins/SoundCloud.smplug"; sourceTree = SOURCE_ROOT; };
 		FDF2CD82669E4012987D65A7 /* JioSaavn.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/JioSaavn.smplug"; sourceTree = SOURCE_ROOT; };
 		FDF2CD82669E4012987D65A6 /* BilibiliAudio.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/BilibiliAudio.smplug"; sourceTree = SOURCE_ROOT; };
 		FDF2CD82669E4012987D65A5 /* Piped.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/Piped.smplug"; sourceTree = SOURCE_ROOT; };
@@ -106,6 +120,13 @@
 				FDF2CD82669E4012987D65A1 /* Spotify.smplug */,
 				FDF2CD82669E4012987D65A3 /* SpicyLyrics.smplug */,
 				FDF2CD82669E4012987D65A2 /* SoundCloudAudio.smplug */,
+				FDF2CD82669E4012987D66A7 /* TwinScrobble.smplug */,
+				FDF2CD82669E4012987D66A6 /* LastFM.smplug */,
+				FDF2CD82669E4012987D66A5 /* ListenBrainz.smplug */,
+				FDF2CD82669E4012987D66A4 /* Jellyfin.smplug */,
+				FDF2CD82669E4012987D66A3 /* CNMetadata.smplug */,
+				FDF2CD82669E4012987D66A2 /* QQMusic.smplug */,
+				FDF2CD82669E4012987D66A1 /* SoundCloud.smplug */,
 				FDF2CD82669E4012987D65A7 /* JioSaavn.smplug */,
 				FDF2CD82669E4012987D65A6 /* BilibiliAudio.smplug */,
 				FDF2CD82669E4012987D65A5 /* Piped.smplug */,
@@ -187,6 +208,13 @@
 				FDF2CD82669E4012987D65B1 /* Spotify.smplug in Resources */,
 				FDF2CD82669E4012987D65B3 /* SpicyLyrics.smplug in Resources */,
 				FDF2CD82669E4012987D65B2 /* SoundCloudAudio.smplug in Resources */,
+				FDF2CD82669E4012987D66B7 /* TwinScrobble.smplug in Resources */,
+				FDF2CD82669E4012987D66B6 /* LastFM.smplug in Resources */,
+				FDF2CD82669E4012987D66B5 /* ListenBrainz.smplug in Resources */,
+				FDF2CD82669E4012987D66B4 /* Jellyfin.smplug in Resources */,
+				FDF2CD82669E4012987D66B3 /* CNMetadata.smplug in Resources */,
+				FDF2CD82669E4012987D66B2 /* QQMusic.smplug in Resources */,
+				FDF2CD82669E4012987D66B1 /* SoundCloud.smplug in Resources */,
 				FDF2CD82669E4012987D65B7 /* JioSaavn.smplug in Resources */,
 				FDF2CD82669E4012987D65B6 /* BilibiliAudio.smplug in Resources */,
 				FDF2CD82669E4012987D65B5 /* Piped.smplug in Resources */,

@@ -1,6 +1,8 @@
-**Zhinsound iOS 1.0.1 (build 21) · Bundled providers**
+**Zhinsound iOS 1.0.1 (build 22) · Bundled providers**
 
-When using the bundled playback sources, an unsuccessful lookup or playback error may send recording details (such as title, artist and track identifier) to another provider. Providers include SoundCloud, YouTube, Bilibili, JioSaavn and a previously configured Piped instance. These providers can see the connecting IP address. Spotify and YouTube Music supply catalog information. Spicy Lyrics provides lyrics. The app does not configure a public Piped server. Choosing a separate audio plugin disables this automatic rotation. Provider code and attribution are listed in [NOTICE](iosApp/iosApp/NOTICE.txt).
+During playback the app may send recording information (title, artist, identifier) to another provider if a lookup or playback fails. Each contacted provider can see the connecting IP address. SoundCloud, YouTube, Bilibili and JioSaavn may handle audio lookups. Spotify, YouTube Music, SoundCloud, JioSaavn, QQ Music Metadata and CN Metadata may be queried to match a recording. Lyrics lookups may use Spicy Lyrics and LRCLIB. Piped and Jellyfin are skipped on a fresh installation. The app does not configure public servers or automatically enable listening history submissions to ListenBrainz, LastFM or TwinScrobble.
+
+Bundled providers are hidden from the iOS plugin list. Selecting your own audio plugin disables the bundled audio rotation. See [NOTICE](iosApp/iosApp/NOTICE.txt) for the provider list, source and attribution.
 
 **Privacy Policy**
 

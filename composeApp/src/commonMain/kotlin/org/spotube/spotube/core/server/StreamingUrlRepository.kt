@@ -267,6 +267,7 @@ class StreamingUrlRepository(
             (!rejectCurrent || (audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack)?.track == track)
         return rotation(id, selected).resolve(providers, rejectCurrent, ::current) { plugin ->
             if (!force) getCachedStreamUrl(id, format, quality, plugin.id)?.let { return@resolve it }
+            if (!manager.hasProviderSetup(plugin)) return@resolve null
             val saved = matchedTracksRepository.getTrackSource(track, plugin.id)
             val resolved = manager.withPluginService(plugin) {
                 audioAPI.zhinMatch(track, saved, format, quality)
@@ -305,8 +306,7 @@ class StreamingUrlRepository(
         }
     }
 
-    // A single retry with a temporary metadata provider. Leave the queue, IDs and global
-    // selection alone. Only commit a verified, different audio match for the original track.
+    // Last resort after the audio pass. Keep the queue, global selections and library IDs intact.
     private suspend fun prepareCatalogAlternate(trackId: String, blocked: BlacklistRepository): Boolean? {
         val manager = pluginManager as? PluginManager ?: return null
         val data = manager.state.value as? PluginManagerStates.Data ?: return null
@@ -315,33 +315,41 @@ class StreamingUrlRepository(
         if (audio.pluginId != ZhinCatalog.SoundCloudAudio.installedIn(data)?.id) return null
         val entry = audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack ?: return null
         val original = entry.track.takeIf { it.id == trackId } ?: return null
-        val other = data.otherCatalog(meta.pluginId, original.externalUri) ?: return null
         val query = original.title + " " + original.artists.firstOrNull()?.name.orEmpty()
+        val backups = data.catalogBackups(meta.pluginId, original.externalUri)
+        fun current() = audioPlayerQueue.currentQueueEntryFlow.value == entry &&
+            manager.selectedAudioPlugin.value === audio && manager.selectedMetadataPlugin.value === meta
         return boundedLookup(9500) {
-            val alternate = manager.withPluginService(other) {
-                findTracks(query, query) { sameRecording(original, it) }
-            } ?: return@boundedLookup false
-            if (blocked.blacklistedTracks.first().any { it.id == alternate.id } ||
-                blocked.blacklistedArtists.first().any { artist -> alternate.artists.any { it.id == artist.id } })
-                return@boundedLookup false
-            val old = matchedTracksRepository.getTrackSource(original, audio.pluginId)
-            val replacement = audio.use {
-                audioAPI.getStreamsByTrack(alternate).firstNotNullOfOrNull { candidate ->
-                    if (candidate.id == old?.id) return@firstNotNullOfOrNull null
-                    val resolved = when (candidate) {
-                        is AudioSource.Streamed -> candidate
-                        is AudioSource.Basic -> audioAPI.getStreamsOfAudioSource(candidate).firstOrNull()
+            val previousId = matchedTracksRepository.getTrackSource(original, audio.pluginId)?.id
+            val seen = mutableSetOf<Triple<String,String,String?>>()
+            for (other in backups) {
+                if (!current()) return@boundedLookup false
+                val alternate = boundedLookup(1600) {
+                    if (!manager.hasProviderSetup(other, PluginAbility.METADATA)) null else manager.withPluginService(other) {
+                        findTracks(query, query) { sameRecording(original, it) }
                     }
-                    resolved?.takeIf { it.id != old?.id && it.streams.isNotEmpty() }
-                }
-            } ?: return@boundedLookup false
-            if (audioPlayerQueue.currentQueueEntryFlow.value != entry ||
-                manager.selectedAudioPlugin.value !== audio || manager.selectedMetadataPlugin.value !== meta)
-                return@boundedLookup false
-            matchedTracksRepository.saveTrackSource(original, replacement.toBasic(), audio.pluginId)
-            invalidateCachedStreamUrl(trackId)
-            invalidateCachedAlternatives(trackId)
-            true
+                } ?: continue
+                if (!current()) return@boundedLookup false
+                if (blocked.blacklistedTracks.first().any { it.id == alternate.id } ||
+                    blocked.blacklistedArtists.first().any { a -> alternate.artists.any { it.id == a.id } }) continue
+                val fingerprint = Triple(alternate.title, alternate.artists.joinToString { it.name }, alternate.isrcCode)
+                if (!seen.add(fingerprint)) continue
+                val prefs = settingsRepository.userSettings.value
+                val replacement = boundedLookup(2800) {
+                    audio.use {
+                        audioAPI.zhinMatch(alternate, null, prefs.streamingMusicFormat,
+                            prefs.streamingMusicQuality, excludeId = previousId)
+                    }
+                } ?: continue
+                currentCoroutineContext().ensureActive()
+                if (!current()) return@boundedLookup false
+                matchedTracksRepository.saveTrackSource(original, replacement.recording.toBasic(), audio.pluginId)
+                invalidateCachedAlternatives(trackId)
+                cacheStreamInfo(trackId, replacement.stream.toStreamInfo(), prefs.streamingMusicFormat,
+                    prefs.streamingMusicQuality, replacement.recording, replacement.stream, audio.pluginId)
+                return@boundedLookup true
+            }
+            false
         } ?: false
     }
 

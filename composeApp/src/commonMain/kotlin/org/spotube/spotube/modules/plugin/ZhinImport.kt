@@ -4,8 +4,14 @@ package org.spotube.spotube.modules.plugin
 internal val zhinIOS get() = org.spotube.spotube.getPlatform().type == org.spotube.spotube.PlatformType.IOS
 
 internal fun PluginManagerStates.Data.zhinDefault(ability: PluginAbility): PluginEntry? =
-    ZhinCatalog.entries.filter { it.ability == ability }.firstNotNullOfOrNull { it.installedIn(this) }
-        ?: plugins.firstOrNull { it.isBuiltIn && ability in it.abilities }
+    when (ability) {
+        PluginAbility.SCROBBLE -> null // Never opt a listener into sharing their history.
+        PluginAbility.LYRICS -> ZhinCatalog.SpicyLyrics.installedIn(this)
+            ?: plugins.firstOrNull { it == LRCLIB_BUILT_IN_PLUGIN }
+        PluginAbility.AUDIO -> ZhinCatalog.SoundCloudAudio.installedIn(this)
+            ?: plugins.firstOrNull { it == NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN }
+        PluginAbility.METADATA -> ZhinCatalog.YouTubeMusic.installedIn(this) ?: ZhinCatalog.Spotify.installedIn(this)
+    }
 
 internal data class ZhinRepository(val owner: String, val repo: String, val tag: String?, val asset: String?) {
     fun packageUrl(releases: List<GitHubRelease>): String? = asset ?: releases.asSequence()

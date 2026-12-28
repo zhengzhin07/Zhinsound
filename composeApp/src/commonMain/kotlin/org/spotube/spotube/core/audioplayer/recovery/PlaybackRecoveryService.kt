@@ -51,7 +51,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-private const val MAX_SOURCE_RETRIES = 7
+private const val MAX_SOURCE_RETRIES = 8
 
 sealed interface PlaybackRecoveryState {
     data object Idle : PlaybackRecoveryState

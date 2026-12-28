@@ -16,3 +16,8 @@ run_scenario first 'YouTube Music'
 run_scenario switch 'YouTube Music'
 run_scenario remove Spotify
 run_scenario removed Spotify
+export XDG_DATA_HOME="$scratch/upgrade-data" XDG_CACHE_HOME="$scratch/upgrade-cache"
+mkdir -p "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+run_scenario seed21 Spotify
+run_scenario upgrade Spotify
+run_scenario switch Spotify

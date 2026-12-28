@@ -121,3 +121,24 @@ Public Suffix List, Mozilla Public License 2.0
 https://publicsuffix.org/list/public_suffix_list.dat
 https://mozilla.org/MPL/2.0/
 Unmodified local snapshot for offline cookie-domain checks. The normal update policy remains active.
+
+SoundCloud 0.1.0 © artemkaVG (AGPL-3.0-or-later)
+https://github.com/artemkaVG/spotube-plugin-soundcloud/tree/0.1.0
+
+QQ Music Metadata 0.2.1 © zgy342 (AGPL-3.0-or-later)
+https://github.com/zgy342/spotube-plugin-qq-music/tree/v0.2.1
+
+CN Metadata 0.3.0 © zgy342 (AGPL-3.0-or-later)
+https://github.com/zgy342/spotube-plugin-cn-metadata/tree/v0.3.0
+
+Jellyfin 1.0.0 © durkimat (AGPL-3.0-or-later)
+https://github.com/durkimat/spotube-plugin-jellyfin/tree/v1.0.0
+
+ListenBrainz 0.1.0 © Spotube Team (AGPL-3.0-or-later)
+https://github.com/team-spotube/spotube-plugin-listenbrainz/tree/v0.1.0
+
+LastFM 0.2.0 © Spotube Team (AGPL-3.0-or-later)
+https://github.com/team-spotube/spotube-plugin-lastfm/tree/v0.2.0
+
+TwinScrobble (ListenBrainz + Last.fm) 0.2.0 © io.github.joaosnet.spotube.twinscrobble (AGPL-3.0-or-later)
+https://github.com/joaosnet/spotube-twinscrobble/tree/v0.2.0

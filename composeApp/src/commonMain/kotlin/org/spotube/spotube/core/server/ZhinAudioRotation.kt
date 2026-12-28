@@ -21,7 +21,8 @@ internal fun PluginManagerStates.Data.zhinAudioOrder(selected: String): List<Plu
         plugins.firstOrNull { it == NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN },
         ZhinCatalog.BilibiliAudio.installedIn(this),
         ZhinCatalog.JioSaavn.installedIn(this),
-        ZhinCatalog.Piped.installedIn(this)
+        ZhinCatalog.Piped.installedIn(this),
+        ZhinCatalog.Jellyfin.installedIn(this)
     ).distinctBy { it.id }
 }
 
@@ -123,14 +124,16 @@ private fun AudioStream.usable(): Boolean {
 }
 
 internal suspend fun AudioAPI.zhinMatch(
-    track: MetadataTrack, saved: AudioSource.Basic?, format: AudioFormat, quality: AudioQuality
+    track: MetadataTrack, saved: AudioSource.Basic?, format: AudioFormat, quality: AudioQuality, excludeId: String? = null
 ): ZhinMatch? {
     suspend fun match(source: AudioSource, candidates: List<AudioSource>): ZhinMatch? {
+        if (source.id == excludeId) return null
         val records = when (source) {
             is AudioSource.Streamed -> listOf(source)
             is AudioSource.Basic -> boundedLookup(2400) { getStreamsOfAudioSource(source) }.orEmpty()
         }
         for (record in records) {
+            if (record.id == excludeId) continue
             val stream = selectPreferredAudioStream(record.streams.filter { it.usable() }, format, quality)
             if (stream != null) return ZhinMatch(record, stream, candidates)
         }

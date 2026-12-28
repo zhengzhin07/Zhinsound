@@ -57,17 +57,26 @@ mkdir -p delivery
 python3 zhinsound-build/package_intro.py build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa delivery/Zhinsound-unsigned-1.0.1.ipa
 ```
 
-## Nguồn phát tự động trên iOS từ bản 21
+## Nguồn phát tự động trên iOS từ bản 22
 
-App xác minh tám gói trong `native/Plugins/` bằng SHA-256. YouTube Music và Spotify tra cứu bài. Spicy Lyrics cấp lời. Khi chọn nguồn mặc định, app thử SoundCloud Audio, YouTube Audio, NewPipe YouTube tích hợp sẵn, Bilibili Audio, JioSaavn và Piped. Nếu đã chọn một trong các nguồn kèm sẵn trước khi nâng cấp, app thử nguồn đó trước. Piped cần máy chủ đã cấu hình. Bản mới không tự gán máy chủ cộng đồng. Không cần cài plugin để sử dụng các nguồn còn lại.
+App xác minh 15 gói trong `native/Plugins/` và `iosApp/Plugins/` bằng SHA-256. Cộng NewPipe và LRCLIB có sẵn trong Spotube, ứng dụng có 17 plugin. Một plugin có thể thực hiện nhiều việc.
 
-Nguồn lỗi, hết thời gian, không khớp hoặc không có luồng hợp lệ được bỏ qua. App tiếp tục dùng nguồn vừa tìm được cho cùng bài, kể cả khi tua. Nếu bộ giải mã báo lỗi, app thử nguồn khác cho bài đó và giữ vị trí khi có thể. Sau khi hết nguồn, app có thể thử khớp lại thông tin từ danh mục thứ hai, rồi chuyển tiếp nếu còn bài. Phạm vi áp dụng là phát trực tuyến bằng nguồn mặc định. Tệp cục bộ, tải xuống và plugin do người dùng chọn riêng giữ cơ chế cũ. Có thể cài plugin riêng từ tệp hoặc URL GitHub trong **Cài đặt → Thêm plugin**. Các gói kèm sẵn ẩn khỏi danh sách quản lý. Xem tên tác giả, đường dẫn mã nguồn và giấy phép trong `iosApp/iosApp/NOTICE.txt`.
+| Vai trò | Thứ tự và điều kiện |
+| --- | --- |
+| Phát trực tuyến | SoundCloud Audio → YouTube Audio → NewPipe YouTube → Bilibili Audio → JioSaavn. Tiếp đến là Piped và Jellyfin nếu máy có cấu hình từ trước. |
+| Thông tin bài | YouTube Music và Spotify. Khi hết nguồn phát với SoundCloud Audio mặc định, thử tìm cùng bản thu trong danh mục còn lại, SoundCloud, JioSaavn, QQ Music Metadata, CN Metadata và các máy chủ đã cấu hình. Giới hạn tổng thời gian tra cứu lại là 9,5 giây. |
+| Lời bài hát | Spicy Lyrics → LRCLIB → Jellyfin nếu đã cấu hình. Dừng ở kết quả có lời, giữ nguyên mốc thời gian và ghi công của nguồn trả kết quả. |
+| Lịch sử nghe | Đóng gói ListenBrainz, LastFM và TwinScrobble. Không tự bật gửi lịch sử. |
 
-Khi chuyển nguồn, mỗi dịch vụ được thử có thể nhận truy vấn về bài hát, tên nghệ sĩ, mã bản ghi và địa chỉ IP. Khả năng phát phụ thuộc quyền của từng dịch vụ, tài khoản, vùng và tình trạng kết nối. Máy mô phỏng kiểm tra gói, API và giao diện bằng dữ liệu cục bộ. Bộ kiểm thử không tải nhạc từ dịch vụ.
+Khi nâng cấp, app ưu tiên nguồn đang chọn. Nguồn lỗi, hết thời gian, không khớp hoặc không có luồng hợp lệ được bỏ qua. App tiếp tục dùng nguồn vừa tìm được cho cùng bài, kể cả khi tua. Nếu bộ giải mã báo lỗi, app thử nguồn khác cho bài đó và giữ vị trí khi có thể. Sau khi hết nguồn, app chuyển tiếp nếu còn bài theo quy tắc phục hồi của trình phát. Không tự gán máy chủ ngoài. Tệp cục bộ, tải xuống và plugin do người dùng chọn riêng giữ cơ chế cũ.
+
+Các gói kèm sẵn được ẩn khỏi danh sách quản lý. Vẫn có thể thêm plugin riêng từ tệp hoặc URL GitHub trong **Cài đặt → Thêm plugin**. Danh sách tác giả, mã nguồn và giấy phép nằm trong [NOTICE](../iosApp/iosApp/NOTICE.txt). Hai gói Montanha cũ thiếu khai báo miền WebView và một gói sử dụng tài khoản chia sẻ qua máy chủ bên thứ ba được loại khỏi bản phân phối.
+
+Khi chuyển nguồn, mỗi dịch vụ được thử có thể nhận truy vấn về bài hát, tên nghệ sĩ, mã bản ghi và địa chỉ IP. Khả năng phát phụ thuộc quyền của từng dịch vụ, tài khoản, vùng và tình trạng kết nối. Máy mô phỏng kiểm tra gói, API và giao diện bằng dữ liệu cục bộ. Bộ kiểm thử không tải nhạc từ dịch vụ. Dùng `bash zhinsound-build/qa/catalogs.sh` trên Linux có môi trường Gradle của dự án để kiểm tra cài mới, đổi nguồn, gỡ và nâng cấp.
 
 ## Kiểm tra sau khi đóng gói
 
-Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, mã băm tám gói và mô-đun Zipline, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
+Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, mã băm 15 gói và mô-đun Zipline, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
 
 Với các plugin riêng trong **Cài đặt → Thêm plugin**, nhà cung cấp **Siêu dữ liệu** phụ trách danh mục, **Âm thanh** phụ trách luồng phát và **Lời bài hát** cấp lời. Các khả năng này có thể đến từ những plugin khác nhau. Một bài hiện trong kết quả tìm kiếm vẫn cần nguồn âm thanh tương thích để phát. Sau khi cài đặt, hãy đối chiếu trên cùng nguồn, tài khoản và vùng với bản Spotube đang dùng.
 

@@ -342,8 +342,7 @@ open class ZiplinePluginService(
             trace("stop(): entered")
             realWebSocketAPI.close()
             withContext(ziplineDispatcher.dispatcher) {
-                ziplineInstance?.close()
-                ziplineInstance = null
+                // Outbound service proxies still need their Zipline runtime to release bindings.
                 for (service in serviceRegistry.values) {
                     try {
                         trace("stop(): closing service ${service::class.simpleName}")
@@ -352,6 +351,8 @@ open class ZiplinePluginService(
                         trace("stop(): error closing service ${service::class.simpleName}")
                     }
                 }
+                ziplineInstance?.close()
+                ziplineInstance = null
             }
             serviceRegistry.clear()
             scope.cancel()

@@ -124,8 +124,17 @@ private fun VerifyCatalogServices(scene: String) {
                 val lyricsId = checkNotNull(ZhinCatalog.SpicyLyrics.installedIn(data)).id
                 manager.selectedLyricsPlugin.first { it?.pluginId == lyricsId }!!.use { lyricsAPI }
                 if (scene == "first" || scene == "home") {
-                    for (source in ZhinCatalog.entries.filter { it.ability == PluginAbility.AUDIO }) {
-                        manager.withPluginService(checkNotNull(source.installedIn(data))) { audioAPI }
+                    check(PluginAbility.SCROBBLE !in data.selectedPlugins)
+                    for (source in ZhinCatalog.entries) {
+                        manager.withPluginService(checkNotNull(source.installedIn(data))) {
+                            when (source.ability) {
+                                PluginAbility.AUDIO -> audioAPI
+                                PluginAbility.METADATA -> metadataSearchAPI
+                                PluginAbility.LYRICS -> lyricsAPI
+                                PluginAbility.SCROBBLE -> scrobbleAPI
+                            }
+                            Unit
+                        }
                     }
                     manager.withPluginService(alternative) {
                         metadataBrowseAPI

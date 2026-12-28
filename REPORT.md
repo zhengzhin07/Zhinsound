@@ -1,5 +1,18 @@
 # Báo cáo Zhinsound iOS
 
+### 45. Zhinsound v1.0.1 · Build 22 · Mở rộng nguồn
+
+- Thêm SoundCloud, QQ Music Metadata, CN Metadata, Jellyfin, ListenBrainz, LastFM và TwinScrobble. Tổng cộng 15 gói đã xác minh cùng NewPipe và LRCLIB có sẵn. Đối chiếu được 15 trong 18 mục của danh sách tham chiếu. Hai nguồn bổ sung là YouTube Audio và Piped. Loại hai gói Montanha thiếu quyền WebView hợp lệ và gói Lossless Sources phụ thuộc tài khoản chia sẻ.
+- Ẩn plugin kèm sẵn trong trình quản lý và danh sách lựa chọn. Giữ chức năng thêm bằng tệp và URL GitHub. Phát trực tuyến tự chuyển nguồn theo từng bài. Năm nguồn âm thanh khả dụng để thử khi mới cài, hai nguồn Piped và Jellyfin cần cấu hình từ trước. Không tự bật gửi lịch sử nghe. Xem [quy tắc và giới hạn](zhinsound-build/README.md) và [quyền riêng tư](PRIVACY_POLICY.md).
+- Cập nhật phần đối chiếu bản thu, chuyển nguồn lời, hủy yêu cầu khi đổi bài và tránh hiển thị lời của bài trước. Sửa trường hợp Piped ghi thiết lập mặc định khiến lần mở thứ hai bị nhận nhầm là đã có máy chủ.
+- Sửa thứ tự đóng các dịch vụ tạm trước khi dừng Zipline. Chạy lại cùng bộ kiểm thử, số cảnh báo đóng dịch vụ giảm từ 412 xuống 0.
+- 229 kiểm thử JVM đạt, không bỏ qua kiểm thử nào trong 27 lớp đã chọn. Bảy lượt chạy Zipline ngoại tuyến đạt, gồm cài mới, đổi nguồn, gỡ, mở lại và nâng từ tám lên 15 gói với lựa chọn Spotify được giữ nguyên. Môi trường Linux dùng cấu hình JVM riêng vì thiếu Android NDK cho tác vụ đa nền tảng. Chưa kiểm tra phát trực tuyến hoặc ký trên iPhone thật.
+
+### 44. Zhinsound v1.0.1 · Build 21 · Đã xuất IPA
+
+- [Tác vụ iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52327396516/job/161837338077) thành công với mã [c5778a8](https://github.com/zhengzhin07/Zhinsound/tree/c5778a8612fd1d63cf362fd1f95cbacfb2638fd7). Đối chiếu 82 mục trong bản nền, chỉ bổ sung video riêng. SHA-256 của bản có intro là `8b4d945dce782a90b74f36c6877b5046e089d423981456cf467df0be1127f125`.
+- Tác vụ mô phỏng chung bị hủy trong hàng chờ. [Tác vụ mô phỏng riêng cùng mã](https://github.com/zhengzhin07/Zhinsound/actions/runs/52330322807) đã đạt trên iPhone SE 3 và iPhone 17 Pro Max chạy iOS 26.5. Đã kiểm tra cài plugin, giao diện, intro thay thế và tự chuyển bài 01 → 02 bằng tệp im lặng. Phân vị 95 khoảng khung hình là 16,67 ms trên hai máy.
+
 ### 43. Zhinsound 1.0.1 · Build 21 · Tích hợp
 
 - Bổ sung YouTube Audio 0.1.2, Piped 0.0.12, Bilibili Audio 0.10.4 và JioSaavn 0.2.0. Tám gói được kiểm tra mã băm và ẩn khỏi trình quản lý. Giữ nút thêm tệp và URL GitHub.
