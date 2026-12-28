@@ -1,5 +1,11 @@
 # Báo cáo Zhinsound iOS
 
+### 25. Kiểm tra điều khiển và bố cục của build 17
+
+Đã qua 179 kiểm thử JVM, không bỏ qua bài nào. Bản Linux dùng cùng mã nguồn ứng dụng, cấu hình Gradle riêng để không cần bộ công cụ Android. Đã kiểm tra điều khiển trình phát ở [320](zhinsound-build/qa/17/transport-320.png), [375](zhinsound-build/qa/17/transport-375.png) và [440](zhinsound-build/qa/17/transport-440.png) điểm, cùng mini player [thu gọn](zhinsound-build/qa/17/controls-175.png) và [đầy đủ](zhinsound-build/qa/17/controls-351.png). Đây là ảnh thành phần Compose với nền dự phòng trên JVM.
+
+Đã tách kiểm tra cuộn và nút hàng chờ vì gọi ScrollToIndex trực tiếp từ ImageComposeScene làm kẹt trình tải chuỗi. Kiểm tra kích thước thật để xác nhận có thể cuộn, rồi dựng cùng chiều rộng với khung cao hơn để gọi cả nút phát và thêm vào hàng chờ. Dữ liệu thử là danh sách 66 mục từ mẫu bảng xếp hạng Việt Nam. Trạng thái của bản iOS theo [lượt chạy trên macOS](https://github.com/zhengzhin07/Zhinsound/actions/runs/52230865235).
+
 ### 24. Liquid Glass trên ứng dụng chính Zhinsound 6.3.0, build 17
 
 Đã đối chiếu [ảnh bản thử](https://github.com/zhengzhin07/Zhinsound/actions/runs/52226575599/artifacts/18023747946) trên iPhone SE và 17 Pro Max. Thanh tab và cụm tùy chỉnh dùng SwiftUI qua UIKit. Chạm biểu tượng thanh chỉnh ở Trang chủ để đổi màu và độ trong. Chạm logo mở Cài đặt. Trên iOS 26 dùng Liquid Glass, các bản cũ dùng vật liệu mờ. Có chế độ nền đặc khi bật Giảm độ trong suốt.
