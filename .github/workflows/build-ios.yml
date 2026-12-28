@@ -1,4 +1,4 @@
-name: Build Zhinmusic iOS
+name: Build Zhinsound iOS
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zhinmusic-ios-${{ github.ref }}
+  group: zhinsound-ios-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         variant: [device, simulator]
-    name: Zhinmusic (${{ matrix.variant }})
+    name: Zhinsound (${{ matrix.variant }})
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,24 +53,24 @@ jobs:
         if: matrix.variant == 'device'
         run: |
           bash zhinsound-build/build_ios.sh
-          unzip -tq build/zhinsound-ios/Zhinmusic-unsigned-1.0.ipa
-          python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinmusic-unsigned-1.0.ipa
-          shasum -a 256 build/zhinsound-ios/Zhinmusic-unsigned-1.0.ipa
+          unzip -tq build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
+          python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
+          shasum -a 256 build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
       - uses: actions/upload-artifact@v7
         if: matrix.variant == 'device'
         with:
-          name: Zhinmusic-unsigned-1.0
-          path: build/zhinsound-ios/Zhinmusic-unsigned-1.0.ipa
+          name: Zhinsound-unsigned-1.0
+          path: build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
           if-no-files-found: error
           compression-level: 0
       - name: Package corresponding source
         if: matrix.variant == 'device'
-        run: git archive --format=zip --prefix=Zhinmusic/ --output=Zhinmusic-source.zip HEAD
+        run: git archive --format=zip --prefix=Zhinsound/ --output=Zhinsound-source.zip HEAD
       - uses: actions/upload-artifact@v7
         if: matrix.variant == 'device'
         with:
-          name: Zhinmusic-source
-          path: Zhinmusic-source.zip
+          name: Zhinsound-source
+          path: Zhinsound-source.zip
           if-no-files-found: error
           compression-level: 0
       - name: Launch on iPhone SE and Pro Max
@@ -79,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always() && matrix.variant == 'simulator'
         with:
-          name: Zhinmusic-screens
+          name: Zhinsound-screens
           path: build/zhin-review/screens
           if-no-files-found: warn
       - name: Check Kotlin and iOS regression tests

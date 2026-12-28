@@ -1,8 +1,12 @@
 # Tiến độ Zhinmusic iOS
 
+### 20. Đổi tên lại thành Zhinsound
+
+Theo yêu cầu, tên app, tệp `Zhinsound-unsigned-1.0.ipa`, workflow và artifact trên GitHub dùng tên Zhinsound. Bundle ID giữ nguyên. Các mục cũ giữ tên tại thời điểm ghi.
+
 ### 19. Giao diện mới: nền bìa chuyển động, thanh tua dày, lời lớn (chờ GitHub Actions)
 
-Nền bìa chuyển động lấy từ Sweet Lyrics (AGPL-3.0). Phong cách tham khảo YesPlayMusic: nền đen, lời chào theo giờ, nút viên thuốc trắng, thanh tua chứa thời gian. Lời cuộn theo lò xo, nhấn giữ để chép dòng. Cơ chế phát nhạc và hai plugin không đổi. Đổi icon theo ảnh người dùng gửi, thêm intro khi mở app, IPA tên `Zhinmusic-unsigned-1.0.ipa`. Máy Linux chỉ kiểm tra được cú pháp SkSL, không tải được thư viện Gradle nên chưa biên dịch Kotlin tại chỗ.
+Nền bìa chuyển động lấy từ Sweet Lyrics (AGPL-3.0). Phong cách tham khảo YesPlayMusic: nền đen, lời chào theo giờ, nút viên thuốc trắng, thanh tua chứa thời gian. Lời cuộn theo lò xo, nhấn giữ để chép dòng. Cơ chế phát nhạc và hai plugin không đổi. Đổi icon theo ảnh người dùng gửi, thêm intro khi mở app, IPA tên `Zhinsound-unsigned-1.0.ipa`. Máy Linux chỉ kiểm tra được cú pháp SkSL, không tải được thư viện Gradle nên chưa biên dịch Kotlin tại chỗ.
 
 ### 18. Đã qua kiểm thử iOS và mở ứng dụng trên hai máy mô phỏng
 
