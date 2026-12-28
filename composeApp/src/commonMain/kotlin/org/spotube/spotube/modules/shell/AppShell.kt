@@ -469,6 +469,8 @@ internal fun CompactPlayerOverlay(
                 viewModel.compactSheetUiState(progress).floatingPlayerAlpha > 0.01f
         }
     }
+    // Native views live above the Metal layer and cannot inherit its transition alpha.
+    val playerSettled by remember(sheetState) { derivedStateOf { progress >= .999f && sheetState.isIdle } }
     val bottomBarVisible by remember(sheetState) {
         derivedStateOf { viewModel.compactSheetUiState(progress).floatingPlayerAlpha > 0.01f }
     }
@@ -495,6 +497,7 @@ internal fun CompactPlayerOverlay(
         org.spotube.spotube.core.ui.component.LocalZhinExpand provides remember<() -> Unit>(sheetState) {
             { scope.launch { sheetState.animateTo(SheetDetent.FullyExpanded) } }
         },
+        org.spotube.spotube.core.ui.component.LocalZhinPlayerSettled provides playerSettled,
         LocalZhinPlayerActive provides (expandedPlayerVisible && !LocalZhinCovered.current),
         LocalZhinCovered provides (LocalZhinCovered.current || expandedPlayerVisible),
         LocalDockProgress provides compact.coerceIn(0f, 1f)

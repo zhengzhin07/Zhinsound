@@ -34,5 +34,8 @@ let folder = CommandLine.arguments[1]
 for family in ["compact", "large"] {
     let path = folder + "/" + family
     try check(path+"-glass.png", x:0.61..<0.935, y:family == "compact" ? 0.050..<0.112 : 0.079..<0.123)
+    // A transparent AVRoutePickerView in its own underlay used to expose an opaque
+    // white 44pt square on the player. Sample within that button on both fixtures.
+    try check(path+"-player.png", x:0.46..<0.54, y:family == "compact" ? 0.923..<0.971 : 0.904..<0.942)
     try check(path+"-library.png", x:0.14..<0.87, y:0.917..<0.963)
 }

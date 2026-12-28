@@ -2,6 +2,7 @@
 import SwiftUI
 import UIKit
 import ComposeApp
+import AVKit
 
 enum ZhinGlassKeys {
     static let ocean = "zhin.glass.tinted"
@@ -9,13 +10,16 @@ enum ZhinGlassKeys {
 }
 
 final class ZhinIslandState: ObservableObject {
+    enum PlayerSurface { case toggle, shortcuts }
+    let surface: PlayerSurface?
     let toolbar: Bool
     let sink: ZhinActionSink
     @Published var light = false
     @Published var selected = -1
     @Published var labels = ["", "", ""]
 
-    init(toolbar: Bool, sink: ZhinActionSink) {
+    init(toolbar: Bool, sink: ZhinActionSink, surface: PlayerSurface? = nil) {
+        self.surface = surface
         self.toolbar = toolbar
         self.sink = sink
     }
@@ -105,22 +109,79 @@ struct ZhinIslandView: View {
         }
     }
 
+    private func shortcut(_ index: Int, symbol: String) -> some View {
+        Button { signal(Int32(index)) } label: {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).accessibilityHidden(true)
+                Text(model.labels[index]).lineLimit(1).minimumScaleFactor(0.72)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Capsule())
+        }.buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func player(_ surface: ZhinIslandState.PlayerSurface) -> some View {
+        switch surface {
+        case .toggle:
+            Button { signal(0) } label: {
+                Image(systemName: model.selected == 1 ? "pause.fill" : "play.fill")
+                    .font(.system(size: 27, weight: .semibold))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Circle())
+            }.buttonStyle(.plain).accessibilityLabel(Text(model.labels[0]))
+                .modifier(ZhinCapsule())
+        case .shortcuts:
+            HStack(spacing: 0) {
+                shortcut(0, symbol: "music.note")
+                ZhinRoutePicker(label: model.labels[1]).frame(width: 44, height: 44)
+                shortcut(2, symbol: "list.bullet")
+            }
+            .padding(.horizontal, 7)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .modifier(ZhinCapsule())
+        }
+    }
+
     var body: some View {
         Group {
-            if model.toolbar {
+            if let surface = model.surface {
+                player(surface)
+            } else if model.toolbar {
                 if #available(iOS 26.0, *), !opaque {
                     GlassEffectContainer(spacing:18) { tools }
                 } else { tools }
             } else {
                 dock.frame(height:60)
             }
-        }.padding(.horizontal,2)
+        }.padding(.horizontal, model.surface == nil ? 2 : 0)
             .environment(\.colorScheme, model.light ? .light : .dark)
             .animation(reduce ? nil : .spring(response:0.42, dampingFraction:0.79), value:model.selected)
     }
 }
 
-/// One material for both the tab bar and mini player. Render on top of the Metal page.
+/// Put the native route picker in the same host as its glass. A separate Metal
+/// cutout at this position exposed a square of UIWindow behind the transport.
+private struct ZhinRoutePicker: UIViewRepresentable {
+    let label: String
+
+    func makeUIView(context: Context) -> AVRoutePickerView {
+        let view = AVRoutePickerView()
+        view.backgroundColor = .clear
+        view.isOpaque = false
+        view.prioritizesVideoDevices = false
+        view.tintColor = .white
+        view.activeTintColor = .systemCyan
+        return view
+    }
+
+    func updateUIView(_ view: AVRoutePickerView, context: Context) {
+        view.accessibilityLabel = label
+    }
+}
+
+/// One material for tabs, mini player and transport. Render on top of the Metal page.
 struct ZhinCapsule: ViewModifier {
     @AppStorage(ZhinGlassKeys.ocean) private var ocean = true
     @AppStorage(ZhinGlassKeys.clear) private var clear = false

@@ -448,6 +448,10 @@ fun AppExpandedPlayer(
         if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
             ZhinPlayer(
                 state = playerUiState, guest = isJamGuest, position = visiblePosition,
+                controlsCovered = playerOptionsUiState.run {
+                    isMoreOptionsSheetOpen || isMoreOptionsMenuOpen || isSleepTimerDialogOpen ||
+                        isEqualizerOpen || trackDetails != null
+                },
                 onSeek = { seekProgress = it; isSeeking = true },
                 onSeekEnd = { isSeeking = false; onSeekFinished() },
                 onVolume = { volume -> scope.launch { audioPlayer.setVolume(volume) } },

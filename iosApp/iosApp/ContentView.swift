@@ -39,7 +39,14 @@ private final class GlassKit: NSObject, ZhinUIKit {
     }
 
     func createIsland(toolbar: Bool, sink: ZhinActionSink) -> UIViewController {
-        let state = ZhinIslandState(toolbar: toolbar, sink: sink)
+        makeIsland(ZhinIslandState(toolbar: toolbar, sink: sink))
+    }
+
+    func createPlayerIsland(toggle: Bool, sink: ZhinActionSink) -> UIViewController {
+        makeIsland(ZhinIslandState(toolbar: false, sink: sink, surface: toggle ? .toggle : .shortcuts))
+    }
+
+    private func makeIsland(_ state: ZhinIslandState) -> UIViewController {
         let host = UIHostingController(rootView: ZhinIslandView(model: state))
         if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
         host.view.backgroundColor = .clear

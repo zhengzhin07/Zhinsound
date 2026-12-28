@@ -53,6 +53,7 @@ interface ZhinUIKit {
     fun miniArtwork(controller: UIViewController, image: UIImage?)
     fun miniProgress(controller: UIViewController, elapsed: Float, buffered: Float)
     fun glassOptions(): Int
+    fun createPlayerIsland(toggle: Boolean, sink: ZhinActionSink): UIViewController
     fun createIsland(toolbar: Boolean, sink: ZhinActionSink): UIViewController
     fun applyIsland(controller: UIViewController, selected: Int, first: String, second: String, third: String, light: Boolean)
     fun createGlass(): UIView
@@ -99,6 +100,23 @@ internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: 
             )
         )
     }
+    @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
+    @Composable
+    override fun PlayerSurface(modifier: Modifier, toggle: Boolean, playing: Boolean, labels: List<String>,
+                               onAction: (Int) -> Unit) {
+        val current by rememberUpdatedState(onAction)
+        UIKitViewController(
+            factory = { kit.createPlayerIsland(toggle, ZhinActionSink { code -> current(code) }) },
+            modifier = modifier,
+            update = { kit.applyIsland(it, if (playing) 1 else 0, labels[0], labels[1], labels[2], false) },
+            properties = UIKitInteropProperties(
+                interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                isNativeAccessibilityEnabled = true,
+                placedAsOverlay = true
+            )
+        )
+    }
+
     @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
     @Composable
     override fun Search(modifier: Modifier, catalog: String, query: String, light: Boolean, onChange: (String, Int) -> Unit) {

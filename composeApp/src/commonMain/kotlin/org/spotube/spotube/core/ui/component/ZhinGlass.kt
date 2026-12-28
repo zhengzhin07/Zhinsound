@@ -70,7 +70,12 @@ internal interface ZhinMiniHost {
              elapsed: () -> Float, buffered: () -> Float, onAction: (Int) -> Unit)
 }
 
+internal val LocalZhinPlayerSettled = compositionLocalOf { false }
+
 internal interface ZhinIslandHost {
+    @Composable
+    fun PlayerSurface(modifier: Modifier, toggle: Boolean, playing: Boolean, labels: List<String>, onAction: (Int) -> Unit)
+
     @Composable
     fun Island(modifier: Modifier, toolbar: Boolean, selected: Int, labels: List<String>,
                light: Boolean, onAction: (Int) -> Unit)

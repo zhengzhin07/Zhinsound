@@ -30,7 +30,7 @@ import spotube.composeapp.generated.resources.*
 
 @Composable
 internal fun ZhinPlayer(
-    state: PlayerUiState, guest: Boolean, position: Float,
+    state: PlayerUiState, guest: Boolean, position: Float, controlsCovered: Boolean,
     onSeek: (Float) -> Unit, onSeekEnd: () -> Unit, onVolume: (Float) -> Unit,
     close: () -> Unit, menu: () -> Unit, artist: (String) -> Unit, shuffle: () -> Unit,
     previous: () -> Unit, play: () -> Unit, next: () -> Unit, repeat: () -> Unit,
@@ -39,6 +39,9 @@ internal fun ZhinPlayer(
     val white = Color.White
     val muted = white.copy(alpha = .8f)
     val appearance = LocalZhin.current
+    val controls = if (LocalZhinPlayerSettled.current && LocalZhinPlayerActive.current && !controlsCovered) {
+        appearance as? ZhinIslandHost
+    } else null
     val closeText = stringResource(Res.string.player_collapse_content_description)
     val playing = state.isPlaying || state.isBuffering
     val covers = remember(state.currentQueueEntry) { state.currentQueueEntry?.coverSources().orEmpty() }
@@ -97,7 +100,7 @@ internal fun ZhinPlayer(
                         leading = formatPlayerTime(state.seekDuration * position.toDouble()),
                         trailing = formatPlayerTime(state.displayDuration))
                     ZhinTransport(state, guest, playing, short, shuffle, previous, play, next, repeat,
-                        Modifier.padding(vertical = if (short) 8.dp else 16.dp))
+                        Modifier.padding(vertical = if (short) 8.dp else 16.dp), controls = controls)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         var restore by remember { mutableFloatStateOf(.65f) }
                         ZhinAction(if (state.volume > 0f) Iconsax.IconsaxVolumeLow else Iconsax.IconsaxVolumeCross,
@@ -114,12 +117,20 @@ internal fun ZhinPlayer(
                         AppIcon(Iconsax.IconsaxVolumeHigh, null, modifier = Modifier.padding(start = 10.dp).size(20.dp), tint = muted)
                     }
                     Spacer(Modifier.height(if (short) 3.dp else 10.dp))
-                    ZhinGlass(Modifier.fillMaxWidth(), darkSurface = true) {
+                    if (controls != null) {
+                        controls.PlayerSurface(Modifier.fillMaxWidth().height(54.dp), false, false,
+                            listOf(stringResource(Res.string.player_lyrics),
+                                stringResource(Res.string.player_audio_output_content_description),
+                                stringResource(Res.string.queue_title))) { code ->
+                            if (code == 0) lyrics() else if (code == 2) queue()
+                        }
+                    } else ZhinGlass(Modifier.fillMaxWidth(), darkSurface = true) {
                         Row(Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 7.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             PlayerShortcut(stringResource(Res.string.player_lyrics), Iconsax.IconsaxMusic,
                                 Modifier.weight(1f), lyrics)
-                            AudioOutputButton(Modifier.size(44.dp))
+                            if (appearance is ZhinIslandHost) Spacer(Modifier.size(44.dp))
+                            else AudioOutputButton(Modifier.size(44.dp))
                             PlayerShortcut(stringResource(Res.string.queue_title), Iconsax.IconsaxMusicFilter,
                                 Modifier.weight(1f), queue)
                         }
@@ -135,7 +146,8 @@ internal fun ZhinPlayer(
 @Composable
 internal fun ZhinTransport(
     state: PlayerUiState, guest: Boolean, playing: Boolean, short: Boolean, shuffle: () -> Unit,
-    previous: () -> Unit, play: () -> Unit, next: () -> Unit, repeat: () -> Unit, modifier: Modifier = Modifier
+    previous: () -> Unit, play: () -> Unit, next: () -> Unit, repeat: () -> Unit, modifier: Modifier = Modifier,
+    controls: ZhinIslandHost? = null
 ) {
     val diameter = if (short) 60.dp else 70.dp
     val ocean = LocalZhin.current?.tintedGlass != false
@@ -148,7 +160,11 @@ internal fun ZhinTransport(
             enabled = !guest, tint = if (state.isShuffling) accent else inactive, onClick = shuffle)
         ZhinAction(Iconsax.IconsaxPrevious, stringResource(Res.string.player_previous_content_description),
             enabled = !guest, tint = Color.White, iconSize = 28.dp, onClick = previous)
-        ZhinGlass(Modifier.size(diameter), darkSurface = true) {
+        if (controls != null) {
+            controls.PlayerSurface(Modifier.size(diameter), true, playing, listOf(
+                stringResource(if (playing) Res.string.player_pause_content_description
+                    else Res.string.player_play_content_description), "", "")) { play() }
+        } else ZhinGlass(Modifier.size(diameter), darkSurface = true) {
             ZhinAction(if (playing) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
                 stringResource(if (playing) Res.string.player_pause_content_description
                     else Res.string.player_play_content_description),

@@ -1,5 +1,11 @@
 # Báo cáo Zhinsound iOS
 
+### 32. Kiểm tra và sửa lần hai vùng điều khiển Đang phát
+
+[Kiểm thử iOS lần đầu](https://github.com/zhengzhin07/Zhinsound/actions/runs/52263013807/job/161621263199) đã qua trên iPhone SE thế hệ 3 và iPhone 17 Pro Max mô phỏng iOS 26.5. Ảnh Cài đặt có mini player cho thấy hiệu ứng kính phía trên tab. Cả hai máy tự chuyển 01 → 02 bằng VLC. Trong 150 khoảng khung hình khi Đang phát, p95 là 16,67 ms, số khoảng trên 33 ms lần lượt là 1 và 2. Đây là số đo nhịp khung Compose trên mô phỏng, không phản ánh toàn bộ thao tác cuộn hay máy thật.
+
+Ảnh đầu cho thấy một ô trắng 44 pt ở nút AirPlay. Đưa bộ chọn AirPlay của Apple vào cùng lớp kính SwiftUI với Lời bài hát và Danh sách chờ, dùng cùng chất liệu cho nút phát. Khi kéo hoặc mở bảng khác, lớp nút iOS sẽ nhường thao tác cho bảng đang hiện. Thêm kiểm tra điểm ảnh đúng vùng trắng trên cả hai kích thước. Bản cài đặt cần được xuất lại sau sửa đổi này.
+
 ### 31. Zhinsound 18 · Làm mới, phát tiếp và kính iOS
 
 - Giữ bundle `app.zhinsound.player`. Mini player và tab dùng chung `ZhinCapsule` đặt trên trang Compose, kính gốc iOS 26 và vật liệu mờ ở bản cũ. Giữ thao tác vuốt, ảnh bìa, vòng tiến độ và điều khiển. Nút trong trình phát mở rộng chỉ dùng nền của trình phát. Kéo làm mới Trang chủ hiển thị vòng xoay.
