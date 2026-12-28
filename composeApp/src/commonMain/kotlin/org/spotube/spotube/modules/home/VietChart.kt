@@ -77,6 +77,11 @@ internal fun isVietnameseTitle(text: String): Boolean {
         (tokens.size > 1 && tokens.all { it in vietWords })
 }
 
+internal fun preferVietnamese(current: String?, seeds: List<String>): Boolean {
+    if (!current.isNullOrBlank()) return isVietnameseTitle(current)
+    return seeds.isNotEmpty() && seeds.count(::isVietnameseTitle) * 2 > seeds.size
+}
+
 internal fun readVietChart(body: String): List<ChartSong> {
     val feed = Json.parseToJsonElement(body).jsonObject.getValue("feed").jsonObject
     require(feed["country"]?.jsonPrimitive?.content?.lowercase() == "vn")

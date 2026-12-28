@@ -660,10 +660,14 @@ class DeviceAudioPlayerQueue(
             val blacklistedTrackIds = blacklistRepository.blacklistedTracks.first().map { it.id }.toSet()
             val blacklistedArtistIds = blacklistRepository.blacklistedArtists.first().map { it.id }.toSet()
             val alreadyQueued = streamingTracks.mapTo(mutableSetOf()) { it.track.id }
+            // Preserve the listener's choice after a manual search. The Home chart
+            // itself is always filtered, independently of this continuation policy.
+            val vietnameseQueue = org.spotube.spotube.modules.plugin.zhinIOS &&
+                org.spotube.spotube.modules.home.preferVietnamese(startCurrent?.title, seedTracks.map { it.track.title })
             val filteredRecommendations = recommendations.filter { track ->
                 val trackBlacklisted = track.id in blacklistedTrackIds
                 val artistBlacklisted = track.artists.any { it.id in blacklistedArtistIds }
-                val allowed = !org.spotube.spotube.modules.plugin.zhinIOS ||
+                val allowed = !vietnameseQueue ||
                     org.spotube.spotube.modules.home.isVietnameseTitle(track.title)
                 allowed && !trackBlacklisted && !artistBlacklisted && alreadyQueued.add(track.id)
             }

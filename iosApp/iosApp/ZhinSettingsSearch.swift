@@ -72,7 +72,8 @@ struct ZhinSettingsSearch: View {
             search
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 8) {
-                    ForEach(index.groups, id: \.self) { name in chip(name) }
+                    // The first row already opens Add plugin. Keep it searchable, skip its duplicate chip.
+                    ForEach(index.groups.dropFirst(), id: \.self) { name in chip(name) }
                 }.padding(.horizontal, 2)
             }.frame(height: 46)
         }

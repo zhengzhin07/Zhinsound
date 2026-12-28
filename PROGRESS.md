@@ -1,5 +1,11 @@
 # Tiến độ Zhinsound iOS
 
+### 40. Zhinsound v1.0.1 · Build 20
+
+Lượt mô phỏng 52296768507 của bản 19 đã chạy trên iPhone SE 3 và iPhone 16 Pro Max, iOS 26.2. Đã kiểm tra intro, hiệu ứng kết thúc, giải mã ảnh bìa, chuyển bài và bốn gói dịch vụ. Phát hiện 1 lỗi trong 481 kiểm thử Kotlin iOS. Lọc tất cả đề xuất theo tên tiếng Việt đã làm hỏng chuyển tiếp sau bài do người dùng tự chọn ở danh mục quốc tế. Bản 20 chỉ áp dụng quy tắc lọc tiếp nối cho hàng chờ tiếng Việt. Trang chủ vẫn chọn nhạc Việt.
+
+Bổ sung kiểm thử chọn lọc theo bài đang phát. Giữ nguyên kiểm thử phát hiện lỗi. Cả 208 kiểm thử JVM mục tiêu qua. Đã bỏ chip Thêm plugin bị trùng, giữ một mục cài đặt và Việt hóa dấu phân cách. Tên IPA và phiên bản 1.0.1 được giữ nguyên. Bài UI của dự án SwiftUI cũ ZhinsoundOnline chạy riêng ở 52292545704 không tìm được nút bật plugin. Tệp IPA dùng iosApp của dự án Kotlin.
+
 ### 39. Kiểm tra bản ký 1.0.1
 
 Commit `ca7fabb` đã qua 207 kiểm thử JVM, không bỏ qua ca nào. Lần chạy GitHub Actions `52293189324` đang đóng gói bản iPhone. Tác vụ mô phỏng bị hủy trước khi nhận máy Mac nên dùng quy trình riêng để chạy lại cùng mã và xác nhận trường phiên bản trong gói mô phỏng.

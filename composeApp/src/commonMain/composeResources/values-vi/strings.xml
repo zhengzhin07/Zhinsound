@@ -975,4 +975,5 @@
     <string name="zhin_already_installed">Gói này đã có sẵn.</string>
     <string name="zhin_video">Video</string>
     <string name="zhin_cover">Ảnh bìa</string>
+    <string name="plugin_install_or">hoặc</string>
 </resources>

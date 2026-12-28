@@ -25,6 +25,13 @@ class ZhinHomeTest {
         assertFails { readVietChart("{}") }
     }
 
+    @Test fun directSelectionsAndDomesticQueuesHaveSeparateRecommendationRules() {
+        assertTrue(preferVietnamese("Tìm em", listOf("Track A")))
+        assertFalse(preferVietnamese("Track B", listOf("Tìm em")))
+        assertTrue(preferVietnamese(null, listOf("Trái tim", "Đời", "Track C")))
+        assertFalse(preferVietnamese(null, emptyList()))
+    }
+
     @Test fun shelvesAreSubsetsOfChart() {
         val songs = readVietChart(body)
         assertEquals("1", songs.shelf(VietShelf.Pop).single().id)
