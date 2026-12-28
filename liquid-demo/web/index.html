@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041529">
+<title>Zhinsound · Liquid Glass</title>
+<link rel="icon" href="./mark.png">
+<link rel="stylesheet" href="./ui.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<div class="sky"></div>
+<header>
+ <h1><img src="./mark.png" alt="">Zhinsound</h1>
+ <div class="tools">
+   <button id="color" class="glass" aria-label="Đổi màu kính" aria-pressed="true" data-icon="drop"></button>
+   <button id="clear" class="glass" aria-label="Đổi độ trong của kính" aria-pressed="false" data-icon="contrast"></button>
+   <button id="adjust" class="glass" aria-label="Tùy chỉnh kính" aria-expanded="false" data-icon="adjust"></button>
+ </div>
+</header>
+<main>
+ <section id="home">
+   <div class="lead">
+     <div id="hero"><div class="picture art"></div>
+       <div class="headline">
+        <button id="details"><span class="eyebrow"><span data-icon="wave"></span> TIÊU ĐIỂM</span><strong></strong><span class="city"></span></button>
+        <button id="playLead" class="glass" aria-label="Phát"></button>
+       </div>
+     </div>
+     <div id="dots"></div>
+     <div class="heading"><h2>Đổi không gian</h2><div class="arrows"><button data-icon="left" aria-label="Lùi danh sách" id="before"></button><button data-icon="right" aria-label="Tiến danh sách" id="after"></button></div></div>
+     <div class="shelf"></div>
+   </div>
+   <section class="all"><div class="heading"><h2>Tất cả âm thanh</h2><span class="count">06</span></div><div id="rows"></div></section>
+ </section>
+ <section id="other" hidden><h2 id="otherTitle"></h2>
+   <label id="search" class="glass"><span data-icon="search"></span><input type="search" placeholder="Tên âm thanh hoặc địa điểm" aria-label="Tìm kiếm" autocomplete="off"></label>
+   <div id="results"></div>
+ </section>
+</main>
+<footer id="dock">
+ <div id="mini" class="glass">
+  <button id="open" aria-label="Mở trình phát"><span class="ring"><span class="art"></span></span><span class="text"><strong></strong><span class="city"></span></span></button>
+  <button class="play" aria-label="Phát"></button>
+  <button data-icon="next" class="next" aria-label="Tiếp"></button>
+ </div>
+ <nav class="glass" aria-label="Điều hướng">
+   <div id="lens"></div>
+   <button data-page="0" aria-label="Trang chủ"><span data-icon="house"></span>Trang chủ</button>
+   <button data-page="1" aria-label="Thư viện"><span data-icon="library"></span>Thư viện</button>
+   <button data-page="2" aria-label="Tìm kiếm"><span data-icon="search"></span>Tìm kiếm</button>
+ </nav>
+ <button id="tinyHome" class="glass tiny" aria-label="Trang chủ" data-icon="house"></button>
+ <button id="tinySearch" class="glass tiny" aria-label="Tìm kiếm" data-icon="search"></button>
+</footer>
+<dialog id="player" aria-label="Đang phát">
+ <div class="fog art"></div>
+ <div class="sheet">
+  <div class="handle"></div>
+  <div class="top"><button id="close" aria-label="Thu nhỏ" class="glass" data-icon="down"></button><span>ĐANG PHÁT</span><button class="glass" id="favorite" aria-label="Yêu thích"></button></div>
+  <div class="art cover"></div>
+  <h2></h2><span class="city"></span>
+  <input type="range" id="progress" aria-label="Tua âm thanh" min="0" max="36" value="0" step=".01">
+  <div class="times"><time>0:00</time><time>0:36</time></div>
+  <div class="controls">
+   <button data-icon="shuffle" aria-label="Trộn" id="shuffle" aria-pressed="false"></button>
+   <button data-icon="prev" id="prev" aria-label="Trước"></button>
+   <button class="play glass" aria-label="Phát"></button>
+   <button data-icon="next" class="next" aria-label="Tiếp"></button>
+   <button data-icon="repeat" aria-label="Lặp lại" id="repeat" aria-pressed="false"></button>
+  </div>
+ </div>
+</dialog>
+<div id="toast" role="status"></div>
+<audio id="sound" preload="metadata" playsinline></audio>
+</body></html>

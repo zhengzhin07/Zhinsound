@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 22. Demo cảm ứng trong trình duyệt
+
+Đã thêm bản mô phỏng trong `liquid-demo/web` và hướng dẫn chạy riêng. Kiểm tra phát, tua, chuyển cảnh, màu kính, lưu và tìm kiếm trên Chromium ở 320, 390, 440 và 1366 px, WebKit Linux ở 320 và 390 px. Đã thử thêm thao tác vuốt ngang, mở và thu nhỏ trình phát trên hai trình duyệt. Bản web dùng CSS, vật liệu của Apple phải thử trên iOS 26. Máy chủ đã phản hồi đủ tài nguyên, hỗ trợ HTTP Range cho sáu đoạn âm thanh mẫu.
+
 ### 21. Bản thử riêng Zhin Glass
 
 Thư mục `liquid-demo` chứa bản thử SwiftUI, tám thao tác chính gồm mở cụm nút, đổi kiểu kính, đổi màu, thu gọn tab, mở trình phát, tua, chuyển cảnh và lưu yêu thích. Âm thanh môi trường tổng hợp ngoại tuyến. Bundle riêng `app.zhinsound.liquiddemo` dành cho iOS 17+, kính hệ thống từ iOS 26. Không sửa trình phát hay IPA chính. Đã kiểm tra cú pháp Swift, chờ kết quả build và mô phỏng.
