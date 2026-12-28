@@ -18,7 +18,6 @@
 package org.spotube.spotube.modules.settings
 
 
-import spotube.composeapp.generated.resources.zhin_add_plugin
 import org.spotube.spotube.core.ui.theming.appPanelBrush
 import org.spotube.millennium.composables.MillenniumCircularProgress
 import org.spotube.spotube.core.ui.theming.AppIcon
@@ -124,7 +123,7 @@ private val SettingsSidebarWidth = 236.dp
 internal enum class SettingsTab(
     val titleRes: StringResource,
     val icon: ImageVector) {
-    Plugins(if (org.spotube.spotube.modules.plugin.zhinIOS) Res.string.zhin_add_plugin else Res.string.settings_section_plugins, Iconsax.IconsaxBoxAdd),
+    Plugins(Res.string.settings_section_plugins, Iconsax.IconsaxBoxAdd),
     LanguageRegion(Res.string.settings_section_language_region, Iconsax.IconsaxLanguageSquare),
     Appearance(Res.string.settings_section_appearance, Iconsax.IconsaxColorSwatch),
     Playback(Res.string.settings_section_playback, Iconsax.IconsaxMusicPlay),
@@ -142,7 +141,7 @@ internal fun visibleSettingsTabs(platform: PlatformType): List<SettingsTab> =
         when (tab) {
             SettingsTab.Desktop -> platform == PlatformType.Windows ||
                 platform == PlatformType.Linux || platform == PlatformType.MacOS
-            SettingsTab.Blacklist, SettingsTab.GroupJam, SettingsTab.Developers ->
+            SettingsTab.Plugins, SettingsTab.Blacklist, SettingsTab.GroupJam, SettingsTab.Developers ->
                 platform != PlatformType.IOS
             else -> true
         }

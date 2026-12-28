@@ -1596,7 +1596,8 @@
     <string name="zhin_offline">Could not load the Vietnam chart. Check your connection and try again.</string>
     <string name="zhin_no_match">No matching title and artist found on this source.</string>
     <string name="zhin_blocked">You blocked this track or artist.</string>
-    <string name="zhin_play_error">Cannot open this track. Try again or change the source in Settings.</string>
+    <string name="zhin_play_error">Unable to play this track. Please try again later.</string>
+    <string name="zhin_catalog_unavailable">Music sources could not start. Restart the app or open your local library.</string>
     <string name="zhin_sources">Music sources</string>
     <string name="zhin_today">Trending in Vietnam</string>
     <string name="zhin_tap_cover">Change artwork layout</string>
@@ -1611,11 +1612,6 @@
     <string name="zhin_discover_more">Explore more</string>
     <string name="zhin_find_settings">Find a settings group</string>
     <string name="zhin_no_settings">No matching settings group.</string>
-    <string name="zhin_add_plugin">Add plugin</string>
-    <string name="zhin_file_plugin">Choose .smplug file</string>
-    <string name="zhin_github_url">Paste GitHub URL</string>
-    <string name="zhin_github_load">Download from GitHub</string>
-    <string name="zhin_github_help">Paste a repository link or a release containing a .smplug file.</string>
     <string name="zhin_github_failed">No matching .smplug found. Check the GitHub URL and Releases.</string>
     <string name="zhin_already_installed">Already included.</string>
     <string name="zhin_video">Video</string>

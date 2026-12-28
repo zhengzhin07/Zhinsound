@@ -78,14 +78,14 @@ private val SettingsDialogMinWidth = 720.dp
  * the main navigation sidebar. On smaller screens it stays a full-screen destination.
  */
 @Composable
-fun SettingsScreen(settingsViewModel: SettingsViewModel) {
+fun SettingsScreen(settingsViewModel: SettingsViewModel, route: Routes = Routes.Settings) {
     val navigatorCommands: NavigationCommands = koinInject()
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (currentWindowWidthBreakpoint() isAtLeast WindowBreakpoints.Expanded) {
             SettingsDialog(
                 settingsViewModel = settingsViewModel,
-                onDismiss = { navigatorCommands.pop(Routes.Settings) })
+                onDismiss = { navigatorCommands.pop(route) })
         } else {
             CompactSettingsScreen(settingsViewModel = settingsViewModel)
         }
@@ -161,7 +161,7 @@ private fun CompactSettingsContent(
                 Text(stringResource(Res.string.zhin_no_settings), color = AppTheme.colors.onSurface,
                     modifier = Modifier.padding(20.dp))
             }
-            if (selected.includes(ZhinSettingsGroup.Plugins.ordinal)) pluginsSection(
+            if (platformType != PlatformType.IOS) pluginsSection(
                 navigatorCommands = navigatorCommands)
             if (settings != null) {
                 if (selected.includes(ZhinSettingsGroup.Language.ordinal)) languageRegionSection(
@@ -203,7 +203,6 @@ private fun CompactSettingsContent(
 
 // The same enum controls the Swift search mask and Compose section visibility.
 internal enum class ZhinSettingsGroup(vararg val terms: org.jetbrains.compose.resources.StringResource) {
-    Plugins(Res.string.zhin_add_plugin),
     Language(Res.string.settings_section_language_region,
         Res.string.settings_language_title,
         Res.string.settings_country_title),

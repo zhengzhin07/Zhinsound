@@ -75,6 +75,7 @@ import spotube.composeapp.generated.resources.no_metadata_plugin_step_discover
 import spotube.composeapp.generated.resources.no_metadata_plugin_step_install
 import spotube.composeapp.generated.resources.no_metadata_plugin_step_select
 import spotube.composeapp.generated.resources.no_metadata_plugin_title
+import spotube.composeapp.generated.resources.zhin_catalog_unavailable
 
 /**
  * Renders [content] only while a metadata plugin is selected. Otherwise shows a guided
@@ -164,46 +165,54 @@ private fun NoMetadataPluginScreen(
                 verticalArrangement = Arrangement.spacedBy(if (LocalZhin.current != null) 11.dp else 16.dp)) {
                 HeroBadge()
 
-                Text(
-                    text = stringResource(Res.string.no_metadata_plugin_title),
-                    style = AppTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.colors.onSurface,
-                    textAlign = TextAlign.Center)
+                val ios = org.spotube.spotube.modules.plugin.zhinIOS
+                if (ios) {
+                    Text(stringResource(Res.string.zhin_catalog_unavailable),
+                        style = AppTheme.typography.bodyLarge,
+                        color = AppTheme.colors.onSurface,
+                        textAlign = TextAlign.Center)
+                } else {
+                    Text(
+                        text = stringResource(Res.string.no_metadata_plugin_title),
+                        style = AppTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AppTheme.colors.onSurface,
+                        textAlign = TextAlign.Center)
 
-                Text(
-                    text = stringResource(
-                        if (hasInstalledPlugins) Res.string.no_metadata_plugin_description_select
-                        else Res.string.no_metadata_plugin_description_install),
-                    style = AppTheme.typography.bodyMedium,
-                    color = AppTheme.colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center)
+                    Text(
+                        text = stringResource(
+                            if (hasInstalledPlugins) Res.string.no_metadata_plugin_description_select
+                            else Res.string.no_metadata_plugin_description_install),
+                        style = AppTheme.typography.bodyMedium,
+                        color = AppTheme.colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center)
 
-                if (!hasInstalledPlugins) {
-                    MillenniumCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Step(1, Res.string.no_metadata_plugin_step_discover)
-                            Step(2, Res.string.no_metadata_plugin_step_install)
-                            Step(3, Res.string.no_metadata_plugin_step_select)
+                    if (!hasInstalledPlugins) {
+                        MillenniumCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Step(1, Res.string.no_metadata_plugin_step_discover)
+                                Step(2, Res.string.no_metadata_plugin_step_install)
+                                Step(3, Res.string.no_metadata_plugin_step_select)
+                            }
                         }
                     }
-                }
 
-                MillenniumButton(
-                    onClick = onOpenPlugins,
-                    style = MillenniumButtonStyle.Primary,
-                    modifier = Modifier.pluginTutorialTarget(PluginTutorialTarget.OPEN_PLUGINS_BUTTON)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppIcon(
-                            if (hasInstalledPlugins) Iconsax.IconsaxCheckCircle else Iconsax.IconsaxAdd,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp))
-                        Text(
-                            stringResource(
-                                if (hasInstalledPlugins) Res.string.no_metadata_plugin_action_select
-                                else Res.string.no_metadata_plugin_action_install))
+                    MillenniumButton(
+                        onClick = onOpenPlugins,
+                        style = MillenniumButtonStyle.Primary,
+                        modifier = Modifier.pluginTutorialTarget(PluginTutorialTarget.OPEN_PLUGINS_BUTTON)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AppIcon(
+                                if (hasInstalledPlugins) Iconsax.IconsaxCheckCircle else Iconsax.IconsaxAdd,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp))
+                            Text(
+                                stringResource(
+                                    if (hasInstalledPlugins) Res.string.no_metadata_plugin_action_select
+                                    else Res.string.no_metadata_plugin_action_install))
+                        }
                     }
                 }
 
@@ -221,7 +230,7 @@ private fun NoMetadataPluginScreen(
                     }
                 }
 
-                Text(
+                if (!ios) Text(
                     text = stringResource(Res.string.no_metadata_plugin_local_hint),
                     style = AppTheme.typography.labelSmall,
                     color = AppTheme.colors.onSurfaceVariant,

@@ -17,8 +17,8 @@ struct ZhinSettingsSearch: View {
         self.light = light
         #if DEBUG && targetEnvironment(simulator)
         if UserDefaults.standard.string(forKey: "ZhinReview") == "playback",
-           index.groups.indices.contains(3) {
-            _query = State(initialValue: index.groups[3])
+           index.groups.indices.contains(2) {
+            _query = State(initialValue: index.groups[2])
             return
         }
         #endif
@@ -72,8 +72,7 @@ struct ZhinSettingsSearch: View {
             search
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 8) {
-                    // The first row already opens Add plugin. Keep it searchable, skip its duplicate chip.
-                    ForEach(index.groups.dropFirst(), id: \.self) { name in chip(name) }
+                    ForEach(index.groups, id: \.self) { name in chip(name) }
                 }.padding(.horizontal, 2)
             }.frame(height: 46)
         }

@@ -951,7 +951,8 @@
     <string name="zhin_offline">Chưa tải được bảng xếp hạng Việt Nam. Kiểm tra kết nối rồi thử lại.</string>
     <string name="zhin_no_match">Nguồn đang dùng chưa có bản khớp cả tên bài và nghệ sĩ.</string>
     <string name="zhin_blocked">Bạn đã chặn bài hát hoặc nghệ sĩ này.</string>
-    <string name="zhin_play_error">Chưa thể mở bài này. Thử lại hoặc đổi nguồn trong Cài đặt.</string>
+    <string name="zhin_play_error">Chưa thể phát bài này. Hãy thử lại sau.</string>
+    <string name="zhin_catalog_unavailable">Chưa khởi động được nguồn nhạc. Hãy mở lại ứng dụng hoặc xem thư viện trên máy.</string>
     <string name="zhin_sources">Nguồn nhạc</string>
     <string name="zhin_today">Nổi bật ở Việt Nam</string>
     <string name="zhin_tap_cover">Đổi cách hiển thị ảnh bìa</string>
@@ -966,11 +967,6 @@
     <string name="zhin_discover_more">Khám phá thêm</string>
     <string name="zhin_find_settings">Tìm nhóm cài đặt</string>
     <string name="zhin_no_settings">Không tìm thấy nhóm cài đặt phù hợp.</string>
-    <string name="zhin_add_plugin">Thêm plugin</string>
-    <string name="zhin_file_plugin">Chọn tệp .smplug</string>
-    <string name="zhin_github_url">Dán URL GitHub</string>
-    <string name="zhin_github_load">Tải từ GitHub</string>
-    <string name="zhin_github_help">Dán liên kết kho mã nguồn hoặc bản phát hành có tệp .smplug.</string>
     <string name="zhin_github_failed">Không tìm thấy gói .smplug phù hợp trên GitHub. Hãy kiểm tra liên kết và mục Releases.</string>
     <string name="zhin_already_installed">Gói này đã có sẵn.</string>
     <string name="zhin_video">Video</string>

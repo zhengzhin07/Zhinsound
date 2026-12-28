@@ -1,5 +1,11 @@
 # Báo cáo Zhinsound iOS
 
+### 46. Zhinsound v1.0.1 · Build 23 · Gỡ trình cài plugin trên iOS
+
+- Thay bản 22 đang chạy bằng lượt build mới trên `build/night`. Giữ 15 gói, hai nguồn tích hợp, cơ chế đổi nguồn riêng cho từng vai trò và dữ liệu cũ.
+- Xóa màn nhập URL GitHub, chọn tệp và mục Thêm plugin khỏi giao diện iOS. Đường dẫn cũ mở Cài đặt. Bỏ bước cài nguồn khi chào lần đầu và lời mời cài khi thiếu nguồn. Sửa chỉ mục tìm kiếm, nhóm cài đặt và lời nhắc khi lỗi phát.
+- Đạt 230 kiểm thử JVM thuộc 27 lớp và bảy lượt kiểm tra ngoại tuyến với Zipline. Đã soát cú pháp Swift, tài nguyên tiếng Việt và tiếng Anh. Tác vụ đóng gói kiểm tra lại các khóa giao diện trên IPA và tất cả gói nguồn. Chờ kết quả Xcode, mô phỏng và tệp phát hành.
+
 ### 45. Zhinsound v1.0.1 · Build 22 · Mở rộng nguồn
 
 - Thêm SoundCloud, QQ Music Metadata, CN Metadata, Jellyfin, ListenBrainz, LastFM và TwinScrobble. Tổng cộng 15 gói đã xác minh cùng NewPipe và LRCLIB có sẵn. Đối chiếu được 15 trong 18 mục của danh sách tham chiếu. Hai nguồn bổ sung là YouTube Audio và Piped. Loại hai gói Montanha thiếu quyền WebView hợp lệ và gói Lossless Sources phụ thuộc tài khoản chia sẻ.

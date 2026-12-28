@@ -27,16 +27,18 @@ import spotube.composeapp.generated.resources.welcome_step_guide
 import spotube.composeapp.generated.resources.welcome_step_plugins
 import spotube.composeapp.generated.resources.welcome_step_welcome
 
-/** Order matches the four onboarding pages. */
-internal val welcomePrimaryLabels: List<StringResource> = listOf(
-    Res.string.welcome_lets_go,
-    Res.string.welcome_next,
-    Res.string.welcome_next,
-    Res.string.welcome_get_started)
+// iOS provisions bundled sources before showing the app. Its fallback welcome
+// flow only needs the introduction and appearance pages.
+internal fun welcomeLabels(ios: Boolean): List<Pair<StringResource, StringResource>> = buildList {
+    add(Res.string.welcome_step_welcome to Res.string.welcome_lets_go)
+    add(Res.string.settings_section_appearance to
+        if (ios) Res.string.welcome_get_started else Res.string.welcome_next)
+    if (!ios) {
+        add(Res.string.welcome_step_plugins to Res.string.welcome_next)
+        add(Res.string.welcome_step_guide to Res.string.welcome_get_started)
+    }
+}
 
-/** Short labels for the step switcher. Order matches the four onboarding pages. */
-internal val welcomeStepLabels: List<StringResource> = listOf(
-    Res.string.welcome_step_welcome,
-    Res.string.settings_section_appearance,
-    Res.string.welcome_step_plugins,
-    Res.string.welcome_step_guide)
+private val pages by lazy { welcomeLabels(org.spotube.spotube.modules.plugin.zhinIOS) }
+internal val welcomePrimaryLabels by lazy { pages.map { it.second } }
+internal val welcomeStepLabels by lazy { pages.map { it.first } }

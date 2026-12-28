@@ -190,7 +190,10 @@ val navigationModule = module {
         SettingsScreen(settingsViewModel = koinViewModel())
     }
     navigation<Routes.Plugins> {
-        PluginScreen(viewModel = koinViewModel())
+        // A restored navigation stack from an older iOS version can still contain this key.
+        if (org.spotube.spotube.modules.plugin.zhinIOS) {
+            SettingsScreen(settingsViewModel = koinViewModel(), route = Routes.Plugins)
+        } else PluginScreen(viewModel = koinViewModel())
     }
     navigation<Routes.WebView> {}
     navigation<Routes.Playlist> {
