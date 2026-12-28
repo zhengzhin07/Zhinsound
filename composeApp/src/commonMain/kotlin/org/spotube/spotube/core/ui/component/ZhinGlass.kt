@@ -63,6 +63,12 @@ internal interface ZhinSettingsHost {
 
 internal val LocalZhinExpand = staticCompositionLocalOf<() -> Unit> { {} }
 
+internal interface ZhinVideoHost {
+    fun localVisual(audioPath: String): String?
+    @Composable
+    fun Visual(modifier: Modifier, url: String, playing: Boolean, elapsed: Double, fail: () -> Unit)
+}
+
 internal interface ZhinMiniHost {
     @Composable
     fun Mini(modifier: Modifier, title: String, artist: String, cover: Any?, playing: Boolean,
@@ -73,6 +79,9 @@ internal interface ZhinMiniHost {
 internal val LocalZhinPlayerSettled = compositionLocalOf { false }
 
 internal interface ZhinIslandHost {
+    @Composable
+    fun Transport(modifier: Modifier, flags: Int, labels: List<String>, onAction: (Int) -> Unit)
+
     @Composable
     fun PlayerSurface(modifier: Modifier, toggle: Boolean, playing: Boolean, labels: List<String>, onAction: (Int) -> Unit)
 
@@ -96,6 +105,34 @@ internal val ZhinAccent = Color(0xFF097CCD)
 internal val ZhinSky = Brush.verticalGradient(
     0f to Color(0xFF073968), 0.35f to Color(0xFF071C35), 1f to Color(0xFF03070D)
 )
+
+private val LocalGlassGroup = compositionLocalOf { false }
+
+@Composable
+internal fun Modifier.zhinLens(selected: Boolean = false, light: Boolean = isLightAppearance()): Modifier {
+    val design = LocalZhin.current ?: return this
+    if (LocalGlassGroup.current) return this
+    val edge = if (light) Color(0xFF234C71) else Color.White
+    val tint = when {
+        selected -> if (light) Color(0xFF07213C) else Color(0xFFE9F7FF)
+        light -> Color(0xFFF2F6FA)
+        design.tintedGlass -> Color(0xFF103451)
+        else -> Color(0xFF232833)
+    }
+    val alpha = when {
+        design.reduceTransparency -> 1f
+        selected -> .93f
+        light -> .81f
+        design.clearGlass -> .30f
+        else -> .53f
+    }
+    val shine = remember(light, tint, alpha) {
+        Brush.verticalGradient(0f to androidx.compose.ui.graphics.lerp(tint, Color.White, .26f).copy(alpha),
+            .45f to tint.copy(alpha), 1f to tint.copy(alpha))
+    }
+    val rim = remember(edge) { Brush.linearGradient(listOf(edge.copy(.37f), edge.copy(.09f), edge.copy(.23f))) }
+    return this.clip(CircleShape).background(shine).border(.7.dp, rim, CircleShape)
+}
 
 @Composable
 internal fun ZhinGlass(
@@ -131,7 +168,7 @@ internal fun ZhinGlass(
         } else {
             Box(Modifier.matchParentSize().background(if (light) Color(0xFFF2F2F7) else Color(0xFF25252D)))
         }
-        content()
+        CompositionLocalProvider(LocalGlassGroup provides true) { content() }
     }
 }
 
@@ -154,6 +191,7 @@ internal fun ZhinAction(
     Box(
         modifier.defaultMinSize(44.dp, 44.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape)
+            .zhinLens(light = isLightAppearance() && tint != Color.White && tint.red < .7f)
             .semantics { if (active != null) selected = active }
             .clickable(interactionSource = presses, indication = null, enabled = enabled, role = if (active == null) Role.Button else Role.Tab) {
                 design?.feedback()

@@ -945,7 +945,7 @@
     <string name="zhin_chart">Bảng xếp hạng Việt</string>
     <string name="zhin_songs">Nhạc Việt</string>
     <string name="zhin_lead">TIÊU ĐIỂM</string>
-    <string name="zhin_chart_source">Chọn lọc từ Top 100 lượt nghe tại Việt Nam · Apple Music</string>
+    <string name="zhin_chart_source">Nhạc Việt · Giữ hạng gốc trong Top 100 Apple Music Việt Nam</string>
     <string name="zhin_refresh">Làm mới bảng xếp hạng</string>
     <string name="zhin_unavailable">Chưa có bài tiếng Việt phù hợp. Kéo xuống để thử lại.</string>
     <string name="zhin_offline">Chưa tải được bảng xếp hạng Việt Nam. Kiểm tra kết nối rồi thử lại.</string>
@@ -966,4 +966,13 @@
     <string name="zhin_discover_more">Khám phá thêm</string>
     <string name="zhin_find_settings">Tìm nhóm cài đặt</string>
     <string name="zhin_no_settings">Không tìm thấy nhóm cài đặt phù hợp.</string>
+    <string name="zhin_add_plugin">Thêm plugin</string>
+    <string name="zhin_file_plugin">Chọn tệp .smplug</string>
+    <string name="zhin_github_url">Dán URL GitHub</string>
+    <string name="zhin_github_load">Tải từ GitHub</string>
+    <string name="zhin_github_help">Dán liên kết kho mã nguồn hoặc bản phát hành có tệp .smplug.</string>
+    <string name="zhin_github_failed">Không tìm thấy gói .smplug phù hợp trên GitHub. Hãy kiểm tra liên kết và mục Releases.</string>
+    <string name="zhin_already_installed">Gói này đã có sẵn.</string>
+    <string name="zhin_video">Video</string>
+    <string name="zhin_cover">Ảnh bìa</string>
 </resources>

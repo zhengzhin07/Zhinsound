@@ -56,6 +56,11 @@ fun SupportDialog(
         }
         MillenniumDialogBody {
             MillenniumDialogDescription(stringResource(Res.string.project_info_notice))
+            if (org.spotube.spotube.modules.plugin.zhinIOS) {
+                MillenniumButton(onClick = {
+                    openUrlInBrowser("https://github.com/zhengzhin07/Zhinsound/tree/build/night")
+                }, style = MillenniumButtonStyle.Secondary) { Text("Zhinsound · GitHub") }
+            }
         }
         MillenniumDialogFooter {
             MillenniumButton(

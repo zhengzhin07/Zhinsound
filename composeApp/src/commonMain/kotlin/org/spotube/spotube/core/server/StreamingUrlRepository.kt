@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.core.server
 
+import org.spotube.spotube.modules.plugin.*
+import org.spotube.spotube.modules.blacklist.BlacklistRepository
 import io.github.reactivecircus.cache4k.Cache
 import org.spotube.spotube.core.diagnostics.Breadcrumbs
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioSource
@@ -235,6 +237,46 @@ class StreamingUrlRepository(
             preferredQuality = preferredQuality,
             useUrlCache = useUrlCache,
             select = ::select).also { noteResolved(trackId, audioPlugin.pluginId, it) }
+    }
+
+    // A single retry with a temporary metadata provider. Leave the queue, IDs and global
+    // selection alone. Only commit a verified, different audio match for the original track.
+    internal suspend fun prepareAlternate(trackId: String, blocked: BlacklistRepository): Boolean? {
+        val manager = pluginManager as? PluginManager ?: return null
+        val data = manager.state.value as? PluginManagerStates.Data ?: return null
+        val meta = manager.selectedMetadataPlugin.value ?: return null
+        val audio = manager.selectedAudioPlugin.value ?: return null
+        if (audio.pluginId != ZhinCatalog.SoundCloudAudio.installedIn(data)?.id) return null
+        val entry = audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack ?: return null
+        val original = entry.track.takeIf { it.id == trackId } ?: return null
+        val other = data.otherCatalog(meta.pluginId, original.externalUri) ?: return null
+        val query = original.title + " " + original.artists.firstOrNull()?.name.orEmpty()
+        return boundedLookup(9500) {
+            val alternate = manager.withPluginService(other) {
+                findTracks(query, query) { sameRecording(original, it) }
+            } ?: return@boundedLookup false
+            if (blocked.blacklistedTracks.first().any { it.id == alternate.id } ||
+                blocked.blacklistedArtists.first().any { artist -> alternate.artists.any { it.id == artist.id } })
+                return@boundedLookup false
+            val old = matchedTracksRepository.getTrackSource(original, audio.pluginId)
+            val replacement = audio.use {
+                audioAPI.getStreamsByTrack(alternate).firstNotNullOfOrNull { candidate ->
+                    if (candidate.id == old?.id) return@firstNotNullOfOrNull null
+                    val resolved = when (candidate) {
+                        is AudioSource.Streamed -> candidate
+                        is AudioSource.Basic -> audioAPI.getStreamsOfAudioSource(candidate).firstOrNull()
+                    }
+                    resolved?.takeIf { it.id != old?.id && it.streams.isNotEmpty() }
+                }
+            } ?: return@boundedLookup false
+            if (audioPlayerQueue.currentQueueEntryFlow.value != entry ||
+                manager.selectedAudioPlugin.value !== audio || manager.selectedMetadataPlugin.value !== meta)
+                return@boundedLookup false
+            matchedTracksRepository.saveTrackSource(original, replacement.toBasic(), audio.pluginId)
+            invalidateCachedStreamUrl(trackId)
+            invalidateCachedAlternatives(trackId)
+            true
+        } ?: false
     }
 
     private fun noteResolved(trackId: String, pluginId: String, info: StreamInfo?) {

@@ -2,6 +2,7 @@
 package org.spotube.spotube.modules.home
 
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +21,8 @@ internal enum class VietShelf { Popular, Recent, Pop, Rap, Soul }
 
 internal data class ChartSong(
     val id: String, val title: String, val artist: String, val cover: String?,
-    val date: String, val genre: String, val rank: Int
+    val date: String, val genre: String, val rank: Int,
+    val sourceRank: Int = rank
 ) {
     val query get() = "$title $artist"
     fun matches(candidate: String, artists: List<String>): Boolean {
@@ -55,7 +57,9 @@ internal fun foldTitle(text: String) = buildString {
 private val vietMark = Regex("[ăđơư\\u1ea0-\\u1ef9\\u031b\\u0309\\u0323\\u0306]")
 private val vietWords = setOf("anh","em","mình","yêu","chúng","ta","và","như","tình","khi","về","không",
     "thôi","qua","chưa","ai","vì","cho","nhau","hoa","mơ","nơi","là","rồi","quên","vui","thanh","năm",
-    "sao","thương","nhớ","ngày","nhà","tôi","nàng","môi","tay","tìm","trong","xuân","từng","đi","đêm")
+    "sao","thương","nhớ","ngày","nhà","tôi","nàng","môi","tay","tìm","trong","xuân","từng","đi","đêm",
+    "hoá","hóa","ra","tân","từ","mất","mưa","của","trái","tim","muốn","một","lặng","im","giờ",
+    "thì","với","đã","lớn","giá","yên","bình","mắt","này","thế","qua","đường","mùa","đời")
 private val words = Regex("""[^\p{L}\p{M}]+""")
 
 /** The VN chart contains international hits as well. Prefer omission over loose matches.
@@ -63,8 +67,11 @@ private val words = Regex("""[^\p{L}\p{M}]+""")
 internal fun isVietnameseTitle(text: String): Boolean {
     val base = text.substringBefore('(').substringBefore('[').lowercase().trim()
     if (base.isBlank() || base.any { it.isLetter() && it !in 'a'..'z' && it !in foldMap }) return false
-    if (vietMark.containsMatchIn(base)) return true
     val tokens = base.split(words).filter { it.isNotEmpty() }
+    if (tokens.isEmpty()) return false
+    // A leading crossed D also occurs in European names. It is not by itself a language signal.
+    if (vietMark.containsMatchIn(base.replace("đ",""))) return true
+    if (tokens.size == 1 && tokens.first() in setOf("em", "anh", "đi", "đêm")) return true
     val accented = base.any { it in foldMap && it !in 'a'..'z' }
     return (accented && tokens.any { it in vietWords }) ||
         (tokens.size > 1 && tokens.all { it in vietWords })
@@ -76,19 +83,23 @@ internal fun readVietChart(body: String): List<ChartSong> {
     fun JsonObject.field(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty().trim()
     val unique = mutableSetOf<String>()
     val result = mutableListOf<ChartSong>()
-    for (element in feed.getValue("results").jsonArray.take(100)) {
+    val seen = mutableSetOf<Pair<String,String>>()
+    val foreignGenres = setOf("k-pop", "j-pop", "mandopop", "cantopop", "thai pop", "bollywood")
+    for ((index, element) in feed.getValue("results").jsonArray.take(100).withIndex()) {
         val entry = element as? JsonObject ?: continue
         val title = shortTitle(entry.field("name"))
         val artist = entry.field("artistName")
         val id = entry.field("id")
+        val genres = (entry["genres"] as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
         if (entry.field("kind") != "songs" || !isVietnameseTitle(title) ||
-            artist.isBlank() || id.isBlank() || !unique.add(id)) continue
+            genres.any { it.field("name").lowercase() in foreignGenres } ||
+            artist.isBlank() || id.isBlank() || !unique.add(id) ||
+            !seen.add(foldTitle(title) to foldTitle(artist))) continue
         val art = entry.field("artworkUrl100").takeIf {
             it.startsWith("https://") && it.substringAfter("https://").substringBefore('/').endsWith(".mzstatic.com")
         }?.replace("/100x100bb.", "/600x600bb.")
-        val genre = (entry["genres"] as? JsonArray)?.filterIsInstance<JsonObject>()
-            ?.map { it.field("genreId") }?.firstOrNull { it != "34" }.orEmpty()
-        result += ChartSong(id, title, artist, art, entry.field("releaseDate"), genre, result.size + 1)
+        val genre = genres.map { it.field("genreId") }.firstOrNull { it != "34" }.orEmpty()
+        result += ChartSong(id, title, artist, art, entry.field("releaseDate"), genre, result.size + 1, sourceRank = index + 1)
     }
     return result
 }
@@ -108,16 +119,19 @@ internal class VietChartRepository(private val client: HttpClientFactory) {
     private var songs: List<ChartSong> = emptyList()
 
     suspend fun read(force: Boolean = false): List<ChartSong> = lock.withLock {
-        if (!force && songs.isNotEmpty() && (fetched?.elapsedNow() ?: 1.hours) < 30.minutes) {
+        if (!force && songs.isNotEmpty() && (fetched?.elapsedNow() ?: 1.hours) < 10.minutes) {
             return@withLock songs
         }
         val result = withContext(Dispatchers.IO) {
             withTimeout(15_000) {
-                val response = client.default.get("https://rss.marketingtools.apple.com/api/v2/vn/music/most-played/100/songs.json")
+                val response = client.default.get("https://rss.marketingtools.apple.com/api/v2/vn/music/most-played/100/songs.json") {
+                    header("Cache-Control", "no-cache")
+                }
                 check(response.status.isSuccess())
                 readVietChart(response.bodyAsText())
             }
         }
+        check(result.isNotEmpty() || songs.isEmpty())
         songs = result
         fetched = TimeSource.Monotonic.markNow()
         result

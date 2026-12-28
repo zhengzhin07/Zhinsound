@@ -263,7 +263,7 @@ fun App(
                     }
                 }
                 content()
-                PluginTutorialOverlay(pluginTutorialController)
+                if (!org.spotube.spotube.modules.plugin.zhinIOS) PluginTutorialOverlay(pluginTutorialController)
                 availableAppUpdate?.takeIf { showLaunchDialogs }?.let { update ->
                     AppUpdateDialog(
                         update = update,

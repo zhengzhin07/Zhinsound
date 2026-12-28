@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.update
 
+import org.spotube.spotube.modules.plugin.zhinBundled
 import co.touchlab.kermit.Logger
 import org.spotube.plugin_interfaces.plugin_apis.core.PluginUpdateInfo
 import org.spotube.spotube.core.zipline.PluginService
@@ -98,6 +99,7 @@ class PluginUpdateService(
 
         for (service in services.distinctBy { it.pluginId }) {
             val pluginEntry = findPluginEntry(service.pluginId) ?: continue
+            if (org.spotube.spotube.modules.plugin.zhinIOS && pluginEntry.zhinBundled) continue
             val currentVersion = parseVersion(pluginEntry.version) ?: continue
 
             try {

@@ -663,7 +663,9 @@ class DeviceAudioPlayerQueue(
             val filteredRecommendations = recommendations.filter { track ->
                 val trackBlacklisted = track.id in blacklistedTrackIds
                 val artistBlacklisted = track.artists.any { it.id in blacklistedArtistIds }
-                !trackBlacklisted && !artistBlacklisted && alreadyQueued.add(track.id)
+                val allowed = !org.spotube.spotube.modules.plugin.zhinIOS ||
+                    org.spotube.spotube.modules.home.isVietnameseTitle(track.title)
+                allowed && !trackBlacklisted && !artistBlacklisted && alreadyQueued.add(track.id)
             }
             if (filteredRecommendations.isEmpty()) {
                 logger.w { "Endless playback: all recommendations were blacklisted" }

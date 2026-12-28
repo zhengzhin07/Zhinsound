@@ -1,5 +1,6 @@
 package org.spotube.spotube.modules.settings.components
 
+import org.spotube.spotube.core.ui.component.zhinLens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -44,7 +45,7 @@ internal fun ZhinPreference(
             if (!subtitle.isNullOrBlank()) Text(subtitle, color = ink.copy(alpha = .73f),
                 fontSize = 13.sp, lineHeight = 18.sp)
         }
-        Box(Modifier.size(51.dp, 31.dp).background(if (checked) ZhinAccent else ink.copy(alpha = .24f),
+        Box(Modifier.size(51.dp, 31.dp).zhinLens().background(if (checked) ZhinAccent.copy(.86f) else ink.copy(alpha = .08f),
             CircleShape).padding(3.dp)) {
             Box(Modifier.offset(x = 20.dp * position).size(25.dp).background(Color.White, CircleShape))
         }

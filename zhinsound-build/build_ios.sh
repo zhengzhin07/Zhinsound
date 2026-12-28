@@ -11,7 +11,7 @@ for command in xcodebuild pod java rustup zip ditto; do
 done
 
 output="$PWD/build/zhinsound-ios"
-ipa="$output/Zhinsound-unsigned-1.2.ipa"
+ipa="$output/Zhinsound-unsigned-1.3.ipa"
 if [[ -e "$ipa" ]]; then
     printf 'Output already exists: %s\n' "$ipa" >&2
     exit 1

@@ -1,6 +1,8 @@
 // Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
 package org.spotube.spotube.modules.home
 
+import org.spotube.spotube.modules.plugin.*
+import org.spotube.spotube.core.zipline.PluginServiceScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
@@ -106,7 +108,7 @@ internal class VietHomeViewModel(
                 }
                 val (service, track) = withTimeout(18_000) {
                     val service = plugins.selectedMetadataPlugin.filterNotNull().first()
-                    val found = resolve(service, song)
+                    val found = resolve(plugins, service, song)
                     check(plugins.selectedMetadataPlugin.value === service)
                     service to found
                 }
@@ -141,30 +143,16 @@ internal class VietHomeViewModel(
     }
 }
 
-private suspend fun resolve(provider: PluginService, song: ChartSong): MetadataTrack? {
-    suspend fun <T> optional(block: suspend () -> T): T? = try {
-        block()
-    } catch (e: Exception) {
-        currentCoroutineContext().ensureActive()
-        null
+private suspend fun resolve(plugins: PluginManager, provider: PluginService, song: ChartSong): MetadataTrack? {
+    suspend fun PluginServiceScope.lookup() = findTracks(song.query,
+        song.title + " " + song.artist.substringBefore(" & ").substringBefore(",")) {
+        song.matches(it.title, it.artists.map { artist -> artist.name })
     }
-    fun List<MetadataSearchResult.Track>.match() =
-        firstOrNull { row -> song.matches(row.data.title, row.data.artists.map { it.name }) }?.data
-    val typed = optional {
-        provider.use {
-            if (MetadataSupportedSearchType.TRACK in metadataSearchAPI.supportedSearchTypes)
-                metadataSearchAPI.searchTracks(song.query).items else emptyList()
-        }
-    }
-    typed?.match()?.let { return it }
-    val fallback = optional {
-        provider.use {
-            metadataSearchAPI.search(song.title + " " + song.artist.substringBefore(" & ").substringBefore(","))
-                .filterIsInstance<MetadataSearchResult.Track>()
-        }
-    }
-    if (typed == null && fallback == null) error("Catalog unavailable")
-    return fallback?.match()
+    boundedLookup(6500) { provider.use { lookup() } }?.let { return it }
+    if (!zhinIOS || plugins.selectedMetadataPlugin.value !== provider) return null
+    val data = plugins.state.value as? PluginManagerStates.Data ?: return null
+    val other = data.otherCatalog(provider.pluginId, null) ?: return null
+    return boundedLookup(6500) { plugins.withPluginService(other) { lookup() } }
 }
 
 
@@ -175,7 +163,7 @@ private fun chartContinuation(
 ): LazyQueuePager = VietChartPager(songs, selected.id, current.id,
     eligible = { plugins.selectedMetadataPlugin.value === service && jam.role.value != JamRole.Guest }
 ) { candidate ->
-    val match = withTimeoutOrNull(12_000) { resolve(service, candidate) }
+    val match = withTimeoutOrNull(12_000) { resolve(plugins, service, candidate) }
     match?.takeUnless { track ->
         blocked.blacklistedTracks.first().any { it.id == track.id } ||
             blocked.blacklistedArtists.first().any { artist -> track.artists.any { it.id == artist.id } }

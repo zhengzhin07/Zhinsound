@@ -435,6 +435,12 @@ val sharedModules = module {
             audioPlayer = get(),
             networkMonitor = get(),
             invalidateStreamUrl = { get<StreamingUrlRepository>().invalidateCachedStreamUrl(it) },
+            alternate = if (!org.spotube.spotube.modules.plugin.zhinIOS) null else { id ->
+                if (get<JamRoomService>().role.value != null) null else
+                    get<StreamingUrlRepository>().prepareAlternate(id, get<BlacklistRepository>()).also {
+                        if (it == true) get<CacheManager>().invalidateCacheEntry(id)
+                    }
+            },
         )
     } withOptions {
         createdAtStart()

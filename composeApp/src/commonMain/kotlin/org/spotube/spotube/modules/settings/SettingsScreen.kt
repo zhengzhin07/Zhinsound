@@ -203,9 +203,7 @@ private fun CompactSettingsContent(
 
 // The same enum controls the Swift search mask and Compose section visibility.
 internal enum class ZhinSettingsGroup(vararg val terms: org.jetbrains.compose.resources.StringResource) {
-    Plugins(Res.string.settings_section_plugins,
-        Res.string.settings_plugins_manage_title,
-        Res.string.zhin_sources),
+    Plugins(Res.string.zhin_add_plugin),
     Language(Res.string.settings_section_language_region,
         Res.string.settings_language_title,
         Res.string.settings_country_title),

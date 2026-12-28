@@ -27,6 +27,12 @@ final class SnowVideoView: UIView {
     private var videoLayer: AVPlayerLayer { layer as! AVPlayerLayer }
     private var statusObservation: NSKeyValueObservation?
     private var started = false
+    private var ending = false
+    private var reachedEnd = false
+    private var faded = false
+    private var fade: UIViewPropertyAnimator?
+    private var exitObserver: Any?
+    private var durationObservation: NSKeyValueObservation?
     var onFinish: (() -> Void)?
 
     #if DEBUG && targetEnvironment(simulator)
@@ -75,6 +81,19 @@ final class SnowVideoView: UIView {
         player.volume = 0.35
         player.actionAtItemEnd = .pause
         videoLayer.player = player
+        durationObservation = item.observe(\.duration, options: [.initial, .new]) { [weak self] item, _ in
+            let seconds = item.duration.seconds
+            guard seconds.isFinite, seconds > 0.6 else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.exitObserver == nil, !self.ending,
+                      let active = self.videoLayer.player else { return }
+                let lead = UIAccessibility.isReduceMotionEnabled ? 0.08 : 0.28
+                let boundary = CMTime(seconds: seconds - lead, preferredTimescale: 600)
+                self.exitObserver = active.addBoundaryTimeObserver(
+                    forTimes: [NSValue(time: boundary)], queue: .main
+                ) { [weak self] in self?.beginExit() }
+            }
+        }
 
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(completed(_:)), name: .AVPlayerItemDidPlayToEndTime, object: item)
@@ -100,17 +119,22 @@ final class SnowVideoView: UIView {
 
     private func resumeIfActive() {
         guard UIApplication.shared.applicationState == .active else { return }
-        videoLayer.player?.play()
+        if !reachedEnd { videoLayer.player?.play() }
+        if let fade, fade.state == .active, !fade.isRunning { fade.startAnimation() }
     }
 
-    @objc private func pause(_ notification: Notification) { videoLayer.player?.pause() }
+    private func freeze() {
+        videoLayer.player?.pause()
+        if fade?.isRunning == true { fade?.pauseAnimation() }
+    }
+    @objc private func pause(_ notification: Notification) { freeze() }
     @objc private func resume(_ notification: Notification) { resumeIfActive() }
 
     @objc private func audioChanged(_ notification: Notification) {
         guard let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber else { return }
         DispatchQueue.main.async { [weak self] in
             if type.uintValue == AVAudioSession.InterruptionType.began.rawValue {
-                self?.videoLayer.player?.pause()
+                self?.freeze()
             } else {
                 self?.resumeIfActive()
             }
@@ -120,11 +144,45 @@ final class SnowVideoView: UIView {
     // A missing or undecodable local resource should never lock the user out.
     @objc private func failed(_ notification: Notification) { finish() }
 
+    // Keep the player attached for the entire dissolve. The previous version cleared
+    // the video first, so SwiftUI faded an empty black rectangle over Home.
+    private func beginExit() {
+        guard !ending, onFinish != nil else { return }
+        ending = true
+        let reduced = UIAccessibility.isReduceMotionEnabled
+        let duration = reduced ? 0.19 : (reachedEnd ? 0.33 : 0.54)
+        let animator = UIViewPropertyAnimator(duration: duration, curve: .easeInOut) { [weak self] in
+            self?.alpha = 0
+            if !reduced { self?.transform = CGAffineTransform(scaleX: 1.025, y: 1.025) }
+        }
+        fade = animator
+        animator.addCompletion { [weak self] _ in
+            guard let self else { return }
+            self.faded = true
+            self.completeExitIfReady()
+        }
+        animator.startAnimation()
+    }
+
+    private func completeExitIfReady() {
+        guard reachedEnd, faded, onFinish != nil else { return }
+        #if DEBUG && targetEnvironment(simulator)
+        proof("dissolved")
+        #endif
+        finish()
+    }
+
     @objc private func completed(_ notification: Notification) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.completed(notification) }
+            return
+        }
+        reachedEnd = true
         #if DEBUG && targetEnvironment(simulator)
         proof("completed")
         #endif
-        finish()
+        beginExit()
+        completeExitIfReady()
     }
 
     private func finish() {
@@ -139,6 +197,12 @@ final class SnowVideoView: UIView {
 
     func dispose() {
         onFinish = nil
+        if fade?.state == .active { fade?.stopAnimation(true) }
+        fade = nil
+        durationObservation?.invalidate()
+        durationObservation = nil
+        if let token = exitObserver { videoLayer.player?.removeTimeObserver(token) }
+        exitObserver = nil
         statusObservation?.invalidate()
         statusObservation = nil
         NotificationCenter.default.removeObserver(self)

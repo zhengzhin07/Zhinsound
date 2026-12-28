@@ -35,5 +35,7 @@ data class MetadataTrack(
     val explicit: Boolean?,
     val popularity: Int?,
     val isrcCode: String?,
-    val externalUri: String?
+    val externalUri: String?,
+    /** Optional direct, provider-authorized visual. Never an HTML watch page. */
+    val videoUrl: String? = null
 )

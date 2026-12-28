@@ -23,7 +23,8 @@ for family in compact large; do
     xcrun simctl install "$device" "$app"
     container="$(xcrun simctl get_app_container "$device" "$bundle" data)"
     rm -f "$container/Library/Caches/zhin-glass-state.txt" \
-          "$container/Library/Caches/zhin-intro-title.txt" "$container/Library/Caches/zhin-intro-completed.txt"
+          "$container/Library/Caches/zhin-intro-title.txt" "$container/Library/Caches/zhin-intro-completed.txt" \
+          "$container/Library/Caches/zhin-intro-dissolved.txt" "$container/Library/Caches/zhin-artwork.txt"
     # Real VLC end-of-media test. These files live only inside the simulator cache.
     python3 - "$container/Library/Caches" <<'PY'
 from pathlib import Path
@@ -59,7 +60,7 @@ PY
         fi
         xcrun simctl io "$device" screenshot "$screens/$family-$scene.png"
         if [[ "$scene" == first ]]; then
-            for phase in title completed; do
+            for phase in title completed dissolved; do
                 path="$container/Library/Caches/zhin-intro-$phase.txt"
                 grep -qx "$phase" "$path"
                 cp "$path" "$screens/$family-intro-$phase.txt"
@@ -73,11 +74,14 @@ PY
             exit 1
         fi
     done
+    if [[ -f "$container/Library/Caches/zhin-artwork.txt" ]]; then
+        cp "$container/Library/Caches/zhin-artwork.txt" "$screens/$family-artwork.txt"
+    fi
     cp "$container/Library/Caches/zhin-player-metrics.txt" "$screens/$family-player-metrics.txt"
     cat "$screens/$family-player-metrics.txt"
     echo
     for state in first plugins settings playback library search welcome glass home mini player; do
-        grep -qx 'ready generation=2' "$screens/$family-$state.txt"
+        grep -qx 'ready generation=4' "$screens/$family-$state.txt"
     done
     cmp "$screens/$family-first.txt" "$screens/$family-home.txt"
     xcrun simctl shutdown "$device"

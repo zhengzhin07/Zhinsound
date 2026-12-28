@@ -18,6 +18,8 @@
 package org.spotube.spotube.modules.settings.sections
 
 
+import org.spotube.spotube.modules.plugin.zhinIOS
+import spotube.composeapp.generated.resources.zhin_add_plugin
 import org.spotube.spotube.core.ui.theming.AppIcon
 import androidx.compose.foundation.lazy.LazyListScope
 
@@ -39,23 +41,23 @@ import org.jetbrains.compose.resources.stringResource
 internal fun LazyListScope.pluginsSection(
     navigatorCommands: NavigationCommands
 ) {
-    settingsSectionHeader(Res.string.settings_section_plugins)
+    if (!zhinIOS) settingsSectionHeader(Res.string.settings_section_plugins)
     settingsSectionCard(
         items = listOf {
             SettingCardItem(
-                title = stringResource(Res.string.settings_plugins_manage_title),
-                subtitle = stringResource(Res.string.settings_plugins_manage_subtitle),
+                title = stringResource(if (zhinIOS) Res.string.zhin_add_plugin else Res.string.settings_plugins_manage_title),
+                subtitle = if (zhinIOS) "" else stringResource(Res.string.settings_plugins_manage_subtitle),
                 icon = {
                     SettingsItemIcon(
                         Iconsax.IconsaxBoxAdd,
-                        stringResource(Res.string.settings_section_plugins),
+                        stringResource(if (zhinIOS) Res.string.zhin_add_plugin else Res.string.settings_section_plugins),
                         Color(0xFFFF9800)
                     )
                 },
                 trailingContent = {
                     AppIcon(
                         imageVector = FeatherIcons.ChevronRight,
-                        contentDescription = stringResource(Res.string.settings_plugins_manage_title),
+                        contentDescription = stringResource(if (zhinIOS) Res.string.zhin_add_plugin else Res.string.settings_plugins_manage_title),
                         tint = AppTheme.colors.onSurfaceVariant
                     )
                 },

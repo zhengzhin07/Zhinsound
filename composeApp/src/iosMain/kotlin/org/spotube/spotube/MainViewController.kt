@@ -71,6 +71,7 @@ fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(con
 fun InitNewPipe(
     content: @Composable () -> Unit
 ) {
+    mediaContext = coil3.compose.LocalPlatformContext.current
     val manager = koinInject<PluginManager>()
     val welcome = koinInject<WelcomeRepository>()
     var isInitialized by rememberSaveable { mutableStateOf(false) }
@@ -118,8 +119,10 @@ private fun VerifyCatalogServices(scene: String) {
                     metadataBrowseAPI
                     check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                 }
-                manager.selectedAudioPlugin.first { it != null }!!.use { audioAPI }
-                manager.selectedLyricsPlugin.first { it != null }!!.use { lyricsAPI }
+                val audioId = checkNotNull(ZhinCatalog.SoundCloudAudio.installedIn(data)).id
+                manager.selectedAudioPlugin.first { it?.pluginId == audioId }!!.use { audioAPI }
+                val lyricsId = checkNotNull(ZhinCatalog.SpicyLyrics.installedIn(data)).id
+                manager.selectedLyricsPlugin.first { it?.pluginId == lyricsId }!!.use { lyricsAPI }
                 if (scene == "first" || scene == "home") {
                     manager.withPluginService(alternative) {
                         metadataBrowseAPI

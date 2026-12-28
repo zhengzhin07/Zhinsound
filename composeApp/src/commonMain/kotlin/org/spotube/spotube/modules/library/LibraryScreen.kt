@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.library
 
+import org.spotube.spotube.core.ui.component.zhinLens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.selected
@@ -238,8 +239,8 @@ private fun LibraryTabs(state: LibraryToolbarUiState, onTabSelected: (LibraryTab
                     color = if (selected) androidx.compose.ui.graphics.Color.White else AppTheme.colors.onSurface,
                     fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
                     modifier = Modifier.clip(CircleShape).semantics { this.selected = selected }
-                        .background(if (selected) ZhinAccent else AppTheme.colors.onSurface.copy(alpha = .085f))
-                        .border(.7.dp, AppTheme.colors.onSurface.copy(.13f), CircleShape)
+                        .zhinLens()
+                        .background(if (selected) ZhinAccent.copy(.86f) else androidx.compose.ui.graphics.Color.Transparent)
                         .clickable(role = Role.Tab) { zhin.feedback(); onTabSelected(tab) }
                         .padding(horizontal = 16.dp, vertical = 12.dp))
             } else MillenniumButton(
@@ -494,11 +495,11 @@ private fun ZhinLibraryHeader(
             })
             val appearance = LocalZhin.current
             Text(sortLabel, color = AppTheme.colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).clickable(role = Role.Button,
+                modifier = Modifier.weight(1f).zhinLens().clickable(role = Role.Button,
                     onClickLabel = stringResource(Res.string.track_list_sort)) {
                     appearance?.feedback()
                     onOrder(LibraryOrder.entries[(order.ordinal + 1) % LibraryOrder.entries.size])
-                }.padding(horizontal = 4.dp, vertical = 12.dp))
+                }.padding(horizontal = 12.dp, vertical = 12.dp))
             if (state.canFilterSource) LibrarySourceFilterMenu(state,
                 { library.setSourceFilter(state.currentTab, it) }, Modifier.size(44.dp), false)
             if (state.canCreatePlaylist) {

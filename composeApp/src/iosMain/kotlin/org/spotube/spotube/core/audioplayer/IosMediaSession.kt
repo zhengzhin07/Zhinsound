@@ -19,6 +19,12 @@
 
 package org.spotube.spotube.core.audioplayer
 
+import kotlinx.coroutines.*
+import org.spotube.spotube.mediaKit
+import org.spotube.spotube.mediaContext
+import org.spotube.spotube.decodeZhinArt
+import org.spotube.spotube.core.ui.image.detailedImageUrl
+import platform.MediaPlayer.MPMediaItemPropertyArtwork
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
@@ -89,18 +95,68 @@ internal class IosMediaSession {
         audioSession.setActive(false, error = null)
     }
 
+    private val publications = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var artJob: Job? = null
+    private var subject: MediaItem? = null
+    private var artwork: Any? = null
+    private var fields = emptyMap<Any?, Any?>()
+
+    private fun resetArtwork() {
+        artJob?.cancel()
+        artJob = null
+        artwork = null
+        subject = null
+        fields = emptyMap()
+        nowPlayingInfoCenter.nowPlayingInfo = null
+    }
+
+    private fun publish() {
+        val art = artwork
+        nowPlayingInfoCenter.nowPlayingInfo = if (art == null) fields
+            else fields + (MPMediaItemPropertyArtwork to art)
+    }
+
     fun update(
         item: MediaItem?,
         positionSeconds: Double,
         durationSeconds: Double,
         isPlaying: Boolean
     ) {
-        if (item == null) {
-            nowPlayingInfoCenter.nowPlayingInfo = null
-            return
+        publications.launch {
+            if (item == null) resetArtwork()
+            else applyUpdate(item, positionSeconds, durationSeconds, isPlaying)
         }
+    }
 
-        val info = buildMap<Any?, Any?> {
+    private fun applyUpdate(item: MediaItem, positionSeconds: Double, durationSeconds: Double, isPlaying: Boolean) {
+        val previous = subject
+        if (previous == null || previous.url != item.url || previous.coverURL != item.coverURL ||
+            previous.coverBytes !== item.coverBytes || previous.title != item.title) {
+            artJob?.cancel()
+            subject = item
+            artwork = mediaKit?.mediaArtwork(null)
+            artJob = publications.launch {
+                val context = mediaContext ?: return@launch
+                val images = buildList<Any> {
+                    item.coverBytes?.takeIf { it.isNotEmpty() }?.let { add(it) }
+                    if (item.coverURL.isNotBlank()) {
+                        add(detailedImageUrl(item.coverURL))
+                        if (last() != item.coverURL) add(item.coverURL)
+                    }
+                }
+                for (model in images) {
+                    val image = try { decodeZhinArt(context, model, 1024) }
+                        catch (e: CancellationException) { throw e }
+                        catch (_: Exception) { null } ?: continue
+                    ensureActive()
+                    if (subject !== item) return@launch
+                    artwork = mediaKit?.mediaArtwork(image) ?: artwork
+                    publish()
+                    break
+                }
+            }
+        }
+        fields = buildMap<Any?, Any?> {
             put(MPMediaItemPropertyTitle, item.title)
             put(MPMediaItemPropertyArtist, item.artist)
             item.album.takeIf { it.isNotBlank() }?.let {
@@ -114,11 +170,11 @@ internal class IosMediaSession {
             }
             put(MPNowPlayingInfoPropertyPlaybackRate, if (isPlaying) 1.0 else 0.0)
         }
-        nowPlayingInfoCenter.nowPlayingInfo = info
+        publish()
     }
 
     fun clear() {
-        nowPlayingInfoCenter.nowPlayingInfo = null
+        publications.launch { resetArtwork() }
         notificationTokens.forEach { notificationCenter.removeObserver(it) }
         notificationTokens.clear()
         remoteCommandTokens.forEach { (command, token) -> command.removeTarget(token) }

@@ -18,6 +18,7 @@
 package org.spotube.spotube.modules.search
 
 
+import org.spotube.spotube.core.ui.component.zhinLens
 import org.spotube.spotube.core.ui.theming.appBackground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
@@ -1038,7 +1039,9 @@ private fun SearchHorizontalSection(
                 text = stringResource(Res.string.search_see_all),
                 style = AppTheme.typography.labelLarge,
                 color = AppTheme.colors.primary,
-                modifier = Modifier.clickable(onClick = onSeeAll)
+                modifier = if (org.spotube.spotube.core.ui.component.LocalZhin.current != null)
+                    Modifier.zhinLens().clickable(onClick = onSeeAll).padding(horizontal = 14.dp, vertical = 11.dp)
+                else Modifier.clickable(onClick = onSeeAll)
             )
         }
 

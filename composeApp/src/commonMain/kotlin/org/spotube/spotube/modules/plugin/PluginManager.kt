@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.plugin
 
+import spotube.composeapp.generated.resources.zhin_already_installed
 import org.spotube.spotube.core.network.HttpClientFactory
 import org.spotube.spotube.core.db.Database
 import org.spotube.spotube.core.db.DatabaseKeys
@@ -526,6 +527,8 @@ class PluginManager(
                 val pluginJson =
                     FileSystem.SYSTEM.source(pluginJsonPath).buffer().use { it.readUtf8() }
                 val pluginEntry = decodePluginEntry(pluginJson)
+                if (zhinIOS && pluginEntry.zhinBundled)
+                    throw IllegalArgumentException(getString(Res.string.zhin_already_installed))
 
                 // Stage logo.png in the cache dir so the permission dialog can preview it
                 // without touching pluginsDir before the user confirms installation.
@@ -742,7 +745,13 @@ class PluginManager(
         if (currentState is PluginManagerStates.Data) {
             val updatedPlugins = currentState.plugins.filterNot { it.id == plugin.id }
             val updatedSelectedPlugins =
-                currentState.selectedPlugins.filterValues { it.id != plugin.id }
+                currentState.selectedPlugins.mapNotNull { (ability, chosen) ->
+                    when {
+                        chosen.id != plugin.id -> ability to chosen
+                        zhinIOS -> currentState.zhinDefault(ability)?.let { ability to it }
+                        else -> null
+                    }
+                }.toMap()
             val newState = PluginManagerStates.Data(
                 plugins = updatedPlugins,
                 selectedPlugins = updatedSelectedPlugins,

@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.plugin
 
+import spotube.composeapp.generated.resources.zhin_github_failed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import org.spotube.spotube.core.di.injectLogger
@@ -189,7 +190,7 @@ class PluginViewModel(
                 }
             }
         }
-        loadFirstDiscoverPage()
+        if (!zhinIOS) loadFirstDiscoverPage()
     }
 
     private class PaginationInfo(
@@ -380,7 +381,12 @@ class PluginViewModel(
         _screenState.update { it.copy(urlError = null, isLoadingUrl = true) }
         viewModelScope.launch {
             runCatching {
-                pluginManager.addPluginFromURL(url)
+                val resolved = if (!zhinIOS) url else {
+                    val repo = ZhinRepository.parse(url)
+                    repo?.asset ?: repo?.packageUrl(gitHubRepo.getReleases(repo.owner, repo.repo))
+                        ?: error(getString(Res.string.zhin_github_failed))
+                }
+                pluginManager.addPluginFromURL(resolved)
             }.onSuccess {
                 _screenState.update { it.copy(urlInput = "", isLoadingUrl = false) }
             }.onFailure { e ->
@@ -508,7 +514,9 @@ class PluginViewModel(
     }
 
     fun selectPlugin(ability: PluginAbility, plugin: PluginEntry?) {
-        pluginManager.setSelectedPlugin(ability, plugin)
+        val fallback = if (zhinIOS && plugin == null)
+            (pluginManager.state.value as? PluginManagerStates.Data)?.zhinDefault(ability) else null
+        pluginManager.setSelectedPlugin(ability, plugin ?: fallback)
     }
 
     fun showOnboardingDiscovery(show: Boolean) {

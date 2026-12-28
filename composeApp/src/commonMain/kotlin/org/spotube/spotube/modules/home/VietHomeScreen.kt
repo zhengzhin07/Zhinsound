@@ -96,12 +96,7 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
                     tools = false
                 }
                 ZhinAvatar()
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(Res.string.zhin_sources), color = AppTheme.colors.onSurface,
-                    fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(CircleShape).background(ZhinAccent.copy(alpha = .25f))
-                        .clickable(role = Role.Button) { commands.navigateTo(Routes.Plugins) }
-                        .padding(horizontal = 14.dp, vertical = 12.dp))
+
             }
         }
         ConnectStatusBanner(onOpenRemote = { commands.navigateTo(Routes.RemoteControl) },
@@ -199,14 +194,13 @@ internal fun VietChartContent(
                     items(state.shelves, key = { it.name }) { shelf ->
                         val selected = shelf == state.selection
                         val shape = RoundedCornerShape(24.dp)
-                        val chosen = if (isLightAppearance()) Color(0xFF111114) else Color.White
                         val chosenText = if (isLightAppearance()) Color.White else Color(0xFF111114)
                         Box(Modifier.heightIn(min = 44.dp).semantics { this.selected = selected }
                             .clip(shape).clickable(role = Role.Tab) { design?.feedback(); choose(shelf) },
                             contentAlignment = Alignment.Center) {
                             Text(shelfName(shelf), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                                 color = if (selected) chosenText else ink.copy(.85f),
-                                modifier = Modifier.background(if (selected) chosen else ink.copy(.085f), shape).padding(horizontal = 16.dp, vertical = 9.dp))
+                                modifier = Modifier.zhinLens(selected).padding(horizontal = 16.dp, vertical = 9.dp))
                         }
                     }
                 }
@@ -221,15 +215,19 @@ internal fun VietChartContent(
                         modifier = Modifier.background(highlight.copy(.12f), CircleShape).padding(horizontal = 11.dp, vertical = 5.dp))
                 }
             }
+            item("source") {
+                Text(stringResource(Res.string.zhin_chart_source), fontSize = 12.sp, lineHeight = 17.sp,
+                    color = ink.copy(.72f), modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
+            }
             items(state.songs, key = { it.id }) { song ->
                 val play = stringResource(if (song.id == state.playingId) Res.string.player_pause_content_description else Res.string.player_play_content_description)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(15.dp))
                     .background(if (song.id == state.pending) ZhinAccent.copy(.19f) else Color.Transparent)
                     .clickable(role = Role.Button, onClickLabel = play) { design?.feedback(); pick(song, false) }
                     .padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(song.rank.toString().padStart(2,'0'), fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                        maxLines = 1, color = if (song.rank < 4) highlight else ink.copy(.62f),
-                        modifier = Modifier.widthIn(min = 33.dp).padding(start = 3.dp, end = 6.dp))
+                    Text(song.sourceRank.toString().padStart(2,'0'), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1, color = if (song.sourceRank < 4) highlight else ink.copy(.62f),
+                        modifier = Modifier.widthIn(min = 40.dp).padding(start = 3.dp, end = 6.dp))
                     ChartArtwork(song, Modifier.size(55.dp), 12)
                     Column(Modifier.padding(start = 12.dp, end = 3.dp).weight(1f),
                         verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -247,10 +245,7 @@ internal fun VietChartContent(
                     }
                 }
             }
-            item("source") {
-                Text(stringResource(Res.string.zhin_chart_source), fontSize = 12.sp, lineHeight = 18.sp,
-                    color = ink.copy(.62f), modifier = Modifier.padding(18.dp))
-            }
+
         }
     }
 }

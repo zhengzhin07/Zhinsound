@@ -69,6 +69,8 @@ class PlaybackRecoveryService(
     private val stallTimeout: Duration = 18.seconds,
     private val slowRetryInterval: Duration = 30.seconds,
     private val maxSlowRetries: Int = 10,
+    // null means an ineligible source. false means the second catalog had no usable match.
+    private val alternate: (suspend (String) -> Boolean?)? = null,
 ) {
     private val logger = Logger.withTag("PlaybackRecoveryService")
 
@@ -595,6 +597,7 @@ class PlaybackRecoveryService(
         initialError: Throwable?,
         invalidateBeforeFirstAttempt: Boolean = false,
     ) {
+        var attempted = false
         var lastError: Throwable? = initialError
         val maxAttempts = retryDelays.size.coerceAtLeast(1)
 
@@ -642,6 +645,45 @@ class PlaybackRecoveryService(
                 }
             }
 
+            fun stillCurrent() = !userPausedOrStopped &&
+                audioPlayer.currentMediaItemFlow.value?.url == pending.mediaItem.url &&
+                audioPlayer.playlistFlow.value.getOrNull(pending.playlistIndex)?.url == pending.mediaItem.url
+            val source = pending.trackId
+            if (source != null && alternate != null && !attempted && stillCurrent()) {
+                attempted = true
+                _state.value = PlaybackRecoveryState.Retrying(1, maxAttempts, pending.mediaItem.title)
+                val changed = try { alternate.invoke(source) }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { logger.w(e) { "Alternate unavailable" }; null }
+                if (!networkMonitor.isOnline) continue
+                if (!stillCurrent()) {
+                    pendingRecovery = null
+                    _state.value = PlaybackRecoveryState.Idle
+                    return
+                }
+                if (changed == true) {
+                    when (val result = attemptResume(pending)) {
+                        is ResumeResult.Error -> lastError = result.error
+                        else -> {
+                            pendingRecovery = null
+                            _state.value = PlaybackRecoveryState.Idle
+                            return
+                        }
+                    }
+                }
+                // The last item never wraps to the start of an unplayable list.
+                if (changed != null && stillCurrent() && networkMonitor.isOnline &&
+                    audioPlayer.playerStateFlow.value != PlayerState.PLAYING &&
+                    pending.playlistIndex + 1 in audioPlayer.playlistFlow.value.indices) {
+                    try {
+                        audioPlayer.jumpTo(pending.playlistIndex + 1, autoPlay = true)
+                        pendingRecovery = null
+                        _state.value = PlaybackRecoveryState.Idle
+                        return
+                    } catch (e: CancellationException) { throw e }
+                      catch (e: Exception) { lastError = e }
+                }
+            }
             val startAttempt = if (waitedForNetwork) 2 else 1
             var wentOffline = false
 

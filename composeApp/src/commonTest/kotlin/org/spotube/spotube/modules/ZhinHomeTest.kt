@@ -20,6 +20,7 @@ class ZhinHomeTest {
         val songs = readVietChart(body)
         assertEquals(listOf("Ngày Mới","Đêm trên phố"), songs.map { it.title })
         assertEquals(listOf(1,2), songs.map { it.rank })
+        assertEquals(listOf(2,4), songs.map { it.sourceRank })
         assertFails { readVietChart(body.replace("\"vn\"", "\"us\"")) }
         assertFails { readVietChart("{}") }
     }
@@ -46,7 +47,12 @@ class ZhinHomeTest {
         assertFalse(isVietnameseTitle("Bésame"))
         assertFalse(isVietnameseTitle("그대여"))
         assertFalse(isVietnameseTitle("你好"))
+        assertTrue(isVietnameseTitle("hoá ra…"))
+        assertTrue(isVietnameseTitle("Đêm"))
         assertTrue(isVietnameseTitle("hạ trắng"))
+        assertFalse(isVietnameseTitle("Smoke & Mirrors (Đêm khuya)"))
+        assertFalse(isVietnameseTitle("Anh My Love"))
+        assertFalse(isVietnameseTitle("Đuro"))
         assertTrue(isVietnameseTitle("mắt nai"))
     }
 }

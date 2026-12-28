@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.modules.plugin
 
+import spotube.composeapp.generated.resources.*
 import org.spotube.millennium.composables.MillenniumCircularProgress
 import org.spotube.millennium.composables.MillenniumDotsLoader
 import org.spotube.millennium.composables.MillenniumSpokeSpinner
@@ -180,7 +181,7 @@ fun PluginScreen(
     onboarding: Boolean = false) {
     Column(modifier = Modifier.fillMaxSize()) {
         if (!onboarding) {
-            ApplicationMainBar(title = { Text(stringResource(Res.string.plugin_screen_title)) })
+            ApplicationMainBar(title = { Text(stringResource(if (zhinIOS) Res.string.zhin_add_plugin else Res.string.plugin_screen_title)) })
         }
         PluginScreenContent(
             viewModel = viewModel,
@@ -276,6 +277,81 @@ internal fun PluginScreenContent(
             )
         }
 
+        if (zhinIOS) {
+            val address = rememberTextFieldState(state.urlInput)
+            val busy = state.isLoadingUrl || state.isPreparingFile || state.isConfirmingInstall
+            LaunchedEffect(state.pendingPlugin) {
+                if (state.pendingPlugin != null) address.edit { replace(0, length, "") }
+            }
+            val custom = state.plugins.filterNot { it.plugin.zhinBundled }
+            LazyColumn(
+                modifier = modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, shellBottomInset + 28.dp)
+            ) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            AppIcon(Iconsax.IconsaxLink, contentDescription = null, modifier = Modifier.size(22.dp))
+                            Text(stringResource(Res.string.zhin_github_url), style = AppTheme.typography.titleLarge)
+                        }
+                        Text(stringResource(Res.string.zhin_github_help), color = AppTheme.colors.onSurfaceVariant,
+                            style = AppTheme.typography.bodyMedium)
+                        MillenniumTextField(state = address, label = "", modifier = Modifier.fillMaxWidth(),
+                            placeholder = "https://github.com/…", error = state.urlError?.text())
+                        MillenniumButton(onClick = {
+                            viewModel.onUrlInputChange(address.text.toString().trim())
+                            viewModel.submitUrl()
+                        }, loading = state.isLoadingUrl, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(Res.string.zhin_github_load))
+                        }
+                    }
+                }
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MillenniumSeparator(modifier = Modifier.weight(1f))
+                        Text(stringResource(Res.string.plugin_install_or), color = AppTheme.colors.onSurfaceVariant)
+                        MillenniumSeparator(modifier = Modifier.weight(1f))
+                    }
+                }
+                item {
+                    MillenniumButton(onClick = {
+                        viewModel.clearInstallFileError()
+                        launcher.launch()
+                    }, enabled = !busy, loading = state.isPreparingFile, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(Res.string.zhin_file_plugin))
+                    }
+                    state.installFileError?.let { Text(it, color = AppTheme.colors.onSurface) }
+                }
+                if (custom.isNotEmpty()) {
+                    item {
+                        DefaultAbilityPluginList(
+                            modifier = Modifier.fillMaxWidth(),
+                            selections = state.abilitySelections.mapNotNull { option ->
+                                val plugins = option.plugins.filterNot { it.zhinBundled }
+                                if (plugins.isEmpty()) null else if (option.selectedPlugin?.zhinBundled == true)
+                                    AbilitySelection(option.ability, plugins, null, option.pluginLogoPaths)
+                                else option.copy(plugins = plugins)
+                            },
+                            onSelected = viewModel::selectPlugin,
+                            onLogin = viewModel::login, onLogout = viewModel::logout,
+                            onConfigure = viewModel::configurePlugin)
+                    }
+                    item {
+                        PluginListPanel {
+                            custom.forEachIndexed { index, entry ->
+                                if (index > 0) PluginRowSeparator()
+                                PluginCard(item = entry, onInfo = { viewModel.showPluginInfo(entry.plugin) },
+                                    onRemove = { viewModel.removePlugin(entry.plugin) })
+                            }
+                        }
+                    }
+                }
+            }
+            return
+        }
         if (state.showInstallSheet) {
             InstallSheet(
                 urlInput = state.urlInput,

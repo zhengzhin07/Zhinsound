@@ -14,6 +14,7 @@ import androidx.compose.runtime.key
 import platform.UIKit.UIViewController
 import platform.UIKit.UIImage
 import org.spotube.spotube.core.ui.component.ZhinMiniHost
+import org.spotube.spotube.core.ui.component.ZhinVideoHost
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -53,14 +54,25 @@ interface ZhinUIKit {
     fun miniArtwork(controller: UIViewController, image: UIImage?)
     fun miniProgress(controller: UIViewController, elapsed: Float, buffered: Float)
     fun glassOptions(): Int
+    fun createTransport(sink: ZhinActionSink): UIViewController
+    fun setTransport(controller: UIViewController, flags: Int, labels: List<String>)
     fun createPlayerIsland(toggle: Boolean, sink: ZhinActionSink): UIViewController
     fun createIsland(toolbar: Boolean, sink: ZhinActionSink): UIViewController
     fun applyIsland(controller: UIViewController, selected: Int, first: String, second: String, third: String, light: Boolean)
+    fun mediaArtwork(image: UIImage?): Any?
+    fun localVideo(audioPath: String): String?
+    fun videoView(url: String, sink: ZhinActionSink): UIView
+    fun syncVideo(view: UIView, playing: Boolean, elapsed: Double)
+    fun stopVideo(view: UIView)
     fun createGlass(): UIView
     fun feedback()
 }
 
+internal var mediaKit: ZhinUIKit? = null
+internal var mediaContext: coil3.PlatformContext? = null
+
 class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
+    init { mediaKit = kit }
     internal val design = IosDesign(kit, review == "player")
 
     fun updateAccessibility(motion: Boolean, transparency: Boolean) {
@@ -69,7 +81,7 @@ class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
     }
 }
 
-internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: Boolean = false) : ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost {
+internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: Boolean = false) : ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost, ZhinVideoHost {
     private var options by mutableStateOf(kit.glassOptions())
     override val tintedGlass get() = (options and 1) != 0
     override val clearGlass get() = (options and 2) != 0
@@ -100,6 +112,20 @@ internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: 
             )
         )
     }
+    @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
+    @Composable
+    override fun Transport(modifier: Modifier, flags: Int, labels: List<String>, onAction: (Int) -> Unit) {
+        val current by rememberUpdatedState(onAction)
+        UIKitViewController(
+            factory = { kit.createTransport(ZhinActionSink { code -> current(code) }) },
+            modifier = modifier,
+            update = { kit.setTransport(it, flags, labels) },
+            properties = UIKitInteropProperties(
+                interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                isNativeAccessibilityEnabled = true, placedAsOverlay = true)
+        )
+    }
+
     @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
     @Composable
     override fun PlayerSurface(modifier: Modifier, toggle: Boolean, playing: Boolean, labels: List<String>,
@@ -161,20 +187,7 @@ internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: 
             kit.miniArtwork(host, null)
             if (cover == null) return@LaunchedEffect
             // Share Coil's thumbnail cache. Do not re-fetch a full cover in the native host.
-            val request = ImageRequest.Builder(context).data(cover).size(144, 144).build()
-            val source = SingletonImageLoader.get(context).execute(request).image as? BitmapImage
-                ?: return@LaunchedEffect
-            val data = withContext(Dispatchers.Default) {
-                val image = org.jetbrains.skia.Image.makeFromBitmap(source.bitmap)
-                val bytes = try {
-                    val encoded = image.encodeToData() ?: return@withContext null
-                    try { encoded.bytes } finally { encoded.close() }
-                } finally { image.close() }
-                if (bytes.isEmpty()) null else bytes.usePinned {
-                    NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong())
-                }
-            }
-            if (data != null) kit.miniArtwork(host, UIImage(data = data))
+            kit.miniArtwork(host, decodeZhinArt(context, cover, 144))
         }
         UIKitViewController(
             factory = { host }, modifier = modifier,
@@ -189,6 +202,22 @@ internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: 
 
     override var reduceMotion by mutableStateOf(false)
     override var reduceTransparency by mutableStateOf(false)
+    override fun localVisual(audioPath: String) = kit.localVideo(audioPath)
+
+    @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
+    @Composable
+    override fun Visual(modifier: Modifier, url: String, playing: Boolean, elapsed: Double, fail: () -> Unit) {
+        val onFail by rememberUpdatedState(fail)
+        key(url) {
+            UIKitView(factory = { kit.videoView(url, ZhinActionSink { onFail() }) },
+                modifier = modifier,
+                update = { kit.syncVideo(it, playing, elapsed) },
+                onRelease = { kit.stopVideo(it) },
+                properties = UIKitInteropProperties(interactionMode = null,
+                    isNativeAccessibilityEnabled = false, placedAsOverlay = true))
+        }
+    }
+
     override fun feedback() = kit.feedback()
 
     @OptIn(ExperimentalForeignApi::class)
@@ -200,4 +229,22 @@ internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: 
             properties = UIKitInteropProperties(interactionMode = null, isNativeAccessibilityEnabled = false)
         )
     }
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+internal suspend fun decodeZhinArt(context: coil3.PlatformContext, cover: Any, pixels: Int): UIImage? {
+    val request = ImageRequest.Builder(context).data(cover).size(pixels, pixels).build()
+    val source = SingletonImageLoader.get(context).execute(request).image as? BitmapImage
+        ?: return null
+    val data = withContext(Dispatchers.Default) {
+        val image = org.jetbrains.skia.Image.makeFromBitmap(source.bitmap)
+        val bytes = try {
+            val encoded = image.encodeToData() ?: return@withContext null
+            try { encoded.bytes } finally { encoded.close() }
+        } finally { image.close() }
+        if (bytes.isEmpty()) null else bytes.usePinned {
+            NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong())
+        }
+    }
+    return data?.let { UIImage(data = it) }
 }

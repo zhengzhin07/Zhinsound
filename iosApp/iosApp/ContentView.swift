@@ -14,6 +14,8 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import UIKit
+import AVFoundation
+import MediaPlayer
 import SwiftUI
 import ComposeApp
 
@@ -40,6 +42,22 @@ private final class GlassKit: NSObject, ZhinUIKit {
 
     func createIsland(toolbar: Bool, sink: ZhinActionSink) -> UIViewController {
         makeIsland(ZhinIslandState(toolbar: toolbar, sink: sink))
+    }
+
+    func createTransport(sink: ZhinActionSink) -> UIViewController {
+        let model = ZhinIslandState(toolbar: false, sink: sink, surface: .transport)
+        model.labels = Array(repeating: "", count: 5)
+        model.selected = 0
+        let host = makeIsland(model)
+        host.overrideUserInterfaceStyle = .dark
+        return host
+    }
+
+    func setTransport(controller: UIViewController, flags: Int32, labels: [String]) {
+        guard let host = controller as? UIHostingController<ZhinIslandView>, labels.count == 5 else { return }
+        let state = host.rootView.model
+        if state.labels != labels { state.labels = labels }
+        if state.selected != Int(flags) { state.selected = Int(flags) }
     }
 
     func createPlayerIsland(toggle: Bool, sink: ZhinActionSink) -> UIViewController {
@@ -106,6 +124,62 @@ private final class GlassKit: NSObject, ZhinUIKit {
         host.rootView.model.ring.progress = (CGFloat(elapsed), CGFloat(buffered))
     }
 
+    func mediaArtwork(image: UIImage?) -> Any? {
+        guard let source = image ?? UIImage(named: "ZhinLogo") else { return nil }
+        #if DEBUG && targetEnvironment(simulator)
+        if image != nil, UserDefaults.standard.string(forKey: "ZhinReview") == "player",
+           let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            try? Data("decoded".utf8).write(to: dir.appendingPathComponent("zhin-artwork.txt"), options: .atomic)
+        }
+        #endif
+        let cache = NSCache<NSNumber, UIImage>()
+        cache.totalCostLimit = 6 * 1024 * 1024
+        return MPMediaItemArtwork(boundsSize: source.size) { requested in
+            let dimension = min(requested.width, requested.height)
+            guard dimension.isFinite, dimension > 0, source.size.width > 0, source.size.height > 0 else { return source }
+            let pixels = Int(min(1024, max(1, dimension.rounded(.up))))
+            let key = NSNumber(value: pixels)
+            if let hit = cache.object(forKey: key) { return hit }
+            let side = CGFloat(pixels)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            let square = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { ctx in
+                UIColor.black.setFill()
+                ctx.fill(CGRect(x: 0, y: 0, width: side, height: side))
+                let scale = side / min(source.size.width, source.size.height)
+                let w = source.size.width * scale, h = source.size.height * scale
+                source.draw(in: CGRect(x: (side-w)/2, y: (side-h)/2, width: w, height: h))
+            }
+            cache.setObject(square, forKey: key, cost: pixels * pixels * 4)
+            return square
+        }
+    }
+
+    func localVideo(audioPath: String) -> String? {
+        let url = audioPath.hasPrefix("/") ? URL(fileURLWithPath: audioPath) : URL(string: audioPath)
+        guard let audio = url, audio.isFileURL else { return nil }
+        for ext in ["mp4", "mov", "m4v"] {
+            let candidate = audio.deletingPathExtension().appendingPathExtension(ext)
+            if candidate != audio, FileManager.default.isReadableFile(atPath: candidate.path) {
+                return candidate.absoluteString
+            }
+        }
+        return nil
+    }
+
+    func videoView(url: String, sink: ZhinActionSink) -> UIView {
+        ZhinMotionCover(url: url, sink: sink)
+    }
+
+    func syncVideo(view: UIView, playing: Bool, elapsed: Double) {
+        (view as? ZhinMotionCover)?.sync(playing, elapsed)
+    }
+
+    func stopVideo(view: UIView) {
+        (view as? ZhinMotionCover)?.stop()
+    }
+
     func createGlass() -> UIView {
         let effect: UIVisualEffect
         if #available(iOS 26.0, *) {
@@ -127,6 +201,89 @@ private final class GlassKit: NSObject, ZhinUIKit {
 
     func feedback() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.65)
+    }
+}
+
+// A silent, optional picture layer. VLC retains the queue, audio session and remote commands.
+private final class ZhinMotionCover: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    private var screen: AVPlayerLayer { layer as! AVPlayerLayer }
+    private let player = AVPlayer()
+    private var observation: NSKeyValueObservation?
+    private var failure: ZhinActionSink?
+    private var requested = false
+    private var target: Double = 0
+    private var inactive = false
+    private var previousSeek = -10.0
+
+    init(url: String, sink: ZhinActionSink) {
+        super.init(frame: .zero)
+        failure = sink
+        isUserInteractionEnabled = false
+        accessibilityElementsHidden = true
+        layer.masksToBounds = true
+        layer.cornerRadius = 22
+        layer.cornerCurve = .continuous
+        player.isMuted = true
+        player.volume = 0
+        player.allowsExternalPlayback = false
+        player.preventsDisplaySleepDuringVideoPlayback = false
+        player.audiovisualBackgroundPlaybackPolicy = .pauses
+        screen.videoGravity = .resizeAspect
+        screen.player = player
+        guard let address = URL(string: url), address.scheme == "https" || address.isFileURL else {
+            DispatchQueue.main.async { [weak self] in self?.failed() }
+            return
+        }
+        let item = AVPlayerItem(url: address)
+        observation = item.observe(\.status, options: [.new]) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.refresh() }
+        }
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(suspendVideo), name: UIApplication.willResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(resumeVideo), name: UIApplication.didBecomeActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(failed), name: .AVPlayerItemFailedToPlayToEndTime, object: item)
+        player.replaceCurrentItem(with: item)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
+            guard let self, !self.inactive, self.requested, !self.screen.isReadyForDisplay else { return }
+            self.failed()
+        }
+    }
+    required init?(coder: NSCoder) { nil }
+
+    func sync(_ playing: Bool, _ elapsed: Double) {
+        requested = playing
+        target = elapsed.isFinite ? max(0, elapsed) : 0
+        refresh()
+    }
+    @objc private func suspendVideo() { inactive = true; player.pause() }
+    @objc private func resumeVideo() { inactive = false; refresh() }
+    @objc private func failed() {
+        let sink = failure
+        stop()
+        sink?.action(code: 1)
+    }
+    private func refresh() {
+        guard let item = player.currentItem else { return }
+        if item.status == .failed { failed(); return }
+        guard item.status == .readyToPlay, !inactive else { player.pause(); return }
+        if !requested { player.pause() }
+        let length = item.duration.seconds
+        let seek = length.isFinite && length > 0 ? target.truncatingRemainder(dividingBy: length) : target
+        let time = CACurrentMediaTime()
+        if abs(player.currentTime().seconds - seek) > 0.8 && time - previousSeek > 0.4 {
+            previousSeek = time
+            player.seek(to: CMTime(seconds: seek, preferredTimescale: 600))
+        }
+        if requested, player.timeControlStatus == .paused { player.play() }
+    }
+    func stop() {
+        failure = nil
+        observation = nil
+        NotificationCenter.default.removeObserver(self)
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        screen.player = nil
     }
 }
 
@@ -154,7 +311,6 @@ struct ComposeView: UIViewControllerRepresentable {
 
 struct ContentView: View {
     // Once per launch; returning from the background does not replay it.
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var intro: Bool = {
         #if DEBUG && targetEnvironment(simulator)
         if let scene = UserDefaults.standard.string(forKey: "ZhinReview") { return scene == "first" }
@@ -168,13 +324,10 @@ struct ContentView: View {
                 .allowsHitTesting(!intro)
                 .accessibilityHidden(intro)
             if intro {
-                ZhinIntro {
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) { intro = false }
-                }
+                ZhinIntro { intro = false }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.black)
                 .ignoresSafeArea()
-                .transition(.opacity)
+                .transition(.identity)
                 .zIndex(1)
             }
         }

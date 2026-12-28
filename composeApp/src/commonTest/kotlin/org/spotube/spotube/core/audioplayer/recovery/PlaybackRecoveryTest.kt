@@ -44,6 +44,34 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaybackRecoveryTest {
+    @Test
+    fun secondaryCatalogRetriesOnceOrAdvancesWithoutLooping() {
+        for (found in listOf(true, false)) runTest {
+            val player = FakeRecoveryAudioPlayer()
+            val first = mediaItem("First", "http://127.0.0.1:8080/stream/first")
+            val next = mediaItem("Next", "http://127.0.0.1:8080/stream/next")
+            player.setPlaylist(listOf(first, next))
+            player.setCurrentItem(first)
+            player.setPlayerState(PlayerState.PLAYING)
+            val lookedUp = mutableListOf<String>()
+            player.onJumpTo = { index, _ ->
+                player.setCurrentItem(player.playlistFlow.value[index])
+                player.setPlayerState(PlayerState.PLAYING)
+            }
+            val service = PlaybackRecoveryService(player, FakeNetworkMonitor(NetworkStatus.Online), {},
+                scope = backgroundScope, alternate = { lookedUp += it; found })
+            runCurrent()
+            player.setPlayerState(PlayerState.IDLE)
+            player.emitError(RuntimeException("stream missing"))
+            runCurrent()
+            advanceTimeBy(8.seconds)
+            runCurrent()
+            assertEquals(listOf("first"), lookedUp)
+            assertEquals(listOf((if (found) 0 else 1) to true), player.jumpToCalls)
+            service.dispose()
+        }
+    }
+
 
     @Test
     fun errorWhileOfflineWaitsForNetworkAndResumesAtSavedPosition() = runTest {

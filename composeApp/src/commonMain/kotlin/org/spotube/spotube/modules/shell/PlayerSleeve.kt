@@ -44,7 +44,7 @@ internal fun PlayerShortcut(label: String, icon: ImageVector, modifier: Modifier
 @Composable
 internal fun PlayerSleeve(
     covers: List<Any>, height: Dp, framed: Boolean, playing: Boolean, toggleLabel: String,
-    change: () -> Unit, back: () -> Unit, forward: () -> Unit, allowSkip: Boolean
+    change: () -> Unit, back: () -> Unit, forward: () -> Unit, allowSkip: Boolean, visual: (@Composable () -> Unit)? = null
 ) {
     val design = LocalZhin.current
     val still = design?.reduceMotion == true
@@ -88,7 +88,8 @@ internal fun PlayerSleeve(
                 }
                 .shadow(18.dp, shape).clip(shape).background(ZhinSky), contentAlignment = Alignment.Center) {
                 AppIcon(Iconsax.IconsaxMusic, null, Modifier.fillMaxSize(.26f), tint = Color(0xFFBDEBFF))
-                DetailedCover(covers, Modifier.fillMaxSize()) { ratio = it.coerceIn(.56f, 2.3f) }
+                DetailedCover(covers, Modifier.fillMaxSize()) { if (visual == null) ratio = it.coerceIn(.56f, 2.3f) }
+                visual?.invoke()
             }
         }
     }

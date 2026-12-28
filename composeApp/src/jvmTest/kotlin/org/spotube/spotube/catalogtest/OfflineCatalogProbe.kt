@@ -50,16 +50,18 @@ fun main(args: Array<String>) {
                 println("PROBE resources=" + requested + " generation=" + snapshot.generation +
                     " selected=" + snapshot.selectedPlugins.mapValues { it.value.name })
                 check(ready)
-                check(requested.size == if (args[0] == "first") 2 else 0)
-                check(snapshot.generation == 2L)
+                check(requested.size == if (args[0] == "first") 4 else 0)
+                check(snapshot.generation == 4L)
                 check(snapshot.selectedPlugins[PluginAbility.METADATA]?.name == args[1])
                 manager.selectedMetadataPlugin.first { it != null }!!.use {
                     metadataBrowseAPI
                     check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                     Unit
                 }
-                manager.selectedAudioPlugin.first { it != null }!!.use { audioAPI }
-                manager.selectedLyricsPlugin.first { it != null }!!.use { lyricsAPI }
+                val audioId = ZhinCatalog.SoundCloudAudio.installedIn(snapshot)!!.id
+                val lyricsId = ZhinCatalog.SpicyLyrics.installedIn(snapshot)!!.id
+                manager.selectedAudioPlugin.first { it?.pluginId == audioId }!!.use { audioAPI }
+                manager.selectedLyricsPlugin.first { it?.pluginId == lyricsId }!!.use { lyricsAPI }
                 println("PROBE selected API ready")
                 val spotify = ZhinCatalog.Spotify.installedIn(snapshot)!!
                 if (args[0] == "switch") {

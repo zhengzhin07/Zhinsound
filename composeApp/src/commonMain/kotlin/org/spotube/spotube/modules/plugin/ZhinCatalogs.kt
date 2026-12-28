@@ -17,20 +17,32 @@ import okio.ByteString.Companion.toByteString
 
 /** Only these exact resources from the signed application are first-run defaults. */
 internal enum class ZhinCatalog(
-    val title: String, private val author: String, private val digest: String
+    val title: String, private val author: String, private val digest: String,
+    val ability: PluginAbility = PluginAbility.METADATA
 ) {
     YouTubeMusic("YouTube Music", "Piper Plumber",
         "8f13d727a048be4fafb350026414a889e70cc7325ff5618fd8a5dbd25296faf3"),
     Spotify("Spotify", "Sonic Liberation",
-        "5d83f273d425b18288c9d0bad37f1c4b357182a8f8625a71f161942cb211082e");
+        "5d83f273d425b18288c9d0bad37f1c4b357182a8f8625a71f161942cb211082e"),
+    SoundCloudAudio("SoundCloud Audio", "artemkaVG",
+        "119618bade64f3128942827f1a12da991565ae209f8f218279b40d9f04a68710", PluginAbility.AUDIO),
+    SpicyLyrics("Spicy Lyrics", "nilscrafthd",
+        "b836c13a13cd1c0d5bd74d47b0c604886b1d4be77d7892f4acc7f71d6f491610", PluginAbility.LYRICS);
 
     val provisioned = booleanPreferencesKey("zhin_catalog_v1_$name")
 
     fun installedIn(state: PluginManagerStates.Data): PluginEntry? =
-        state.plugins.firstOrNull { it.name == title && it.author == author && PluginAbility.METADATA in it.abilities }
+        state.plugins.firstOrNull(::matches)
+
+    fun matches(plugin: PluginEntry) =
+        plugin.name == title && plugin.author == author && ability in plugin.abilities
 
     fun shouldSelect(state: PluginManagerStates.Data): Boolean =
-        this == YouTubeMusic && PluginAbility.METADATA !in state.selectedPlugins && installedIn(state) != null
+        installedIn(state) != null && when (this) {
+            YouTubeMusic -> ability !in state.selectedPlugins
+            Spotify -> false
+            else -> state.selectedPlugins[ability]?.isBuiltIn != false
+        }
 
     fun verify(bytes: ByteArray): ByteArray {
         require(bytes.toByteString().sha256().hex() == digest) { "Unexpected catalog package: $name" }
@@ -38,11 +50,14 @@ internal enum class ZhinCatalog(
     }
 }
 
+internal val PluginEntry.zhinBundled: Boolean
+    get() = isBuiltIn || ZhinCatalog.entries.any { it.matches(this) }
+
 private val provisioning = Mutex()
 
 /**
  * Install once through the regular archive, API and domain checks. A marker survives
- * deliberate plugin removal. Never replace an installed build or change a selection.
+ * deliberate plugin removal. Never replace an installed build or replace a custom selection.
  * Wait for each DataStore emission before installing the next package, because the
  * manager derives its next state from the most recently published snapshot.
  */
@@ -53,7 +68,8 @@ internal suspend fun PluginManager.provisionZhinCatalogs(
     val snapshots = state.filterIsInstance<PluginManagerStates.Data>()
     var current = snapshots.first()
     // Add the alternate first so the default service starts only once.
-    for (catalog in listOf(ZhinCatalog.Spotify, ZhinCatalog.YouTubeMusic)) {
+    for (catalog in listOf(ZhinCatalog.Spotify, ZhinCatalog.YouTubeMusic,
+        ZhinCatalog.SoundCloudAudio, ZhinCatalog.SpicyLyrics)) {
         if (preferences.data.first()[catalog.provisioned] == true) continue
         try {
             if (catalog.installedIn(current) == null) {
@@ -62,13 +78,13 @@ internal suspend fun PluginManager.provisionZhinCatalogs(
                 current = withTimeoutOrNull(5_000) {
                     snapshots.first { catalog.installedIn(it) != null }
                 } ?: break
-                if (catalog.shouldSelect(current)) {
-                    val selected = checkNotNull(catalog.installedIn(current))
-                    setSelectedPlugin(PluginAbility.METADATA, selected)
-                    current = withTimeoutOrNull(5_000) {
-                        snapshots.first { it.selectedPlugins[PluginAbility.METADATA]?.id == selected.id }
-                    } ?: break
-                }
+            }
+            if (catalog.shouldSelect(current)) {
+                val selected = checkNotNull(catalog.installedIn(current))
+                setSelectedPlugin(catalog.ability, selected)
+                current = withTimeoutOrNull(5_000) {
+                    snapshots.first { it.selectedPlugins[catalog.ability]?.id == selected.id }
+                } ?: break
             }
             preferences.edit { it[catalog.provisioned] = true }
         } catch (e: CancellationException) {

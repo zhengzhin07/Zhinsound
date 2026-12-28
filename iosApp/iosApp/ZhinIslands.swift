@@ -10,7 +10,7 @@ enum ZhinGlassKeys {
 }
 
 final class ZhinIslandState: ObservableObject {
-    enum PlayerSurface { case toggle, shortcuts }
+    enum PlayerSurface { case toggle, shortcuts, transport }
     let surface: PlayerSurface?
     let toolbar: Bool
     let sink: ZhinActionSink
@@ -121,9 +121,34 @@ struct ZhinIslandView: View {
         }.buttonStyle(.plain)
     }
 
+    private var transport: some View {
+        let flags = model.selected
+        let guest = flags & 16 != 0
+        return HStack(spacing: 0) {
+            tool(0, "shuffle", flags & 2 != 0) { signal(0) }.disabled(guest)
+            Spacer(minLength: 2)
+            tool(1, "backward.end.fill", false) { signal(1) }.disabled(guest)
+            Spacer(minLength: 2)
+            Button { signal(2) } label: {
+                Image(systemName: flags & 1 != 0 ? "pause.fill" : "play.fill")
+                    .font(.system(size: 27, weight: .semibold))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Circle())
+            }.buttonStyle(.plain).accessibilityLabel(Text(model.labels[2]))
+                .aspectRatio(1, contentMode: .fit).modifier(ZhinCapsule())
+            Spacer(minLength: 2)
+            tool(3, "forward.end.fill", false) { signal(3) }.disabled(guest)
+            Spacer(minLength: 2)
+            tool(4, flags & 4 != 0 ? "repeat.1" : "repeat", flags & 12 != 0) { signal(4) }.disabled(guest)
+        }
+    }
+
     @ViewBuilder
     private func player(_ surface: ZhinIslandState.PlayerSurface) -> some View {
         switch surface {
+        case .transport:
+            if #available(iOS 26.0, *), !opaque {
+                GlassEffectContainer(spacing: 3) { transport }
+            } else { transport }
         case .toggle:
             Button { signal(0) } label: {
                 Image(systemName: model.selected == 1 ? "pause.fill" : "play.fill")

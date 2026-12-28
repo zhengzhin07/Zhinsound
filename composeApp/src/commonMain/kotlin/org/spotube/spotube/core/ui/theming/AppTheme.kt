@@ -340,16 +340,18 @@ private fun InstallCompiledTheme(
     content: @Composable () -> Unit,
 ) {
     // The compiled appearance fills every slot: only the active one is ever read.
-    val config = remember(compiled, dark, palette) {
+    val design = org.spotube.spotube.core.ui.component.LocalZhin.current
+    val config = remember(compiled, dark, palette, design, design?.tintedGlass, design?.reduceTransparency) {
+        val ios = design?.let { ZhinControls(dark, it.tintedGlass, it.reduceTransparency).apply(compiled.components) }
+            ?: compiled.components
         val c = compiled.colors
         MillenniumThemeConfig(
             colorSchemes = MillenniumColorSchemes(c, c, c, c, c, c),
-            light = compiled.components,
-            dark = compiled.components,
+            light = ios,
+            dark = ios,
             palette = palette
         )
     }
-    val design = org.spotube.spotube.core.ui.component.LocalZhin.current
     val sky = org.spotube.spotube.core.ui.component.ZhinSky.takeIf { design?.tintedGlass == true && dark }
     MillenniumTheme(dark = dark, config = config) {
         val colors = MillenniumTheme.colors

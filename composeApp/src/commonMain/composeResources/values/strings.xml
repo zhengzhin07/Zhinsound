@@ -1590,7 +1590,7 @@
     <string name="zhin_chart">Vietnamese charts</string>
     <string name="zhin_songs">Vietnamese music</string>
     <string name="zhin_lead">SPOTLIGHT</string>
-    <string name="zhin_chart_source">Selected from Apple Music’s 100 most played songs in Vietnam</string>
+    <string name="zhin_chart_source">Vietnamese tracks · Original positions in Apple Music Vietnam Top 100</string>
     <string name="zhin_refresh">Refresh the charts</string>
     <string name="zhin_unavailable">No Vietnamese tracks available. Pull down to try again.</string>
     <string name="zhin_offline">Could not load the Vietnam chart. Check your connection and try again.</string>
@@ -1611,4 +1611,13 @@
     <string name="zhin_discover_more">Explore more</string>
     <string name="zhin_find_settings">Find a settings group</string>
     <string name="zhin_no_settings">No matching settings group.</string>
+    <string name="zhin_add_plugin">Add plugin</string>
+    <string name="zhin_file_plugin">Choose .smplug file</string>
+    <string name="zhin_github_url">Paste GitHub URL</string>
+    <string name="zhin_github_load">Download from GitHub</string>
+    <string name="zhin_github_help">Paste a repository link or a release containing a .smplug file.</string>
+    <string name="zhin_github_failed">No matching .smplug found. Check the GitHub URL and Releases.</string>
+    <string name="zhin_already_installed">Already included.</string>
+    <string name="zhin_video">Video</string>
+    <string name="zhin_cover">Artwork</string>
 </resources>

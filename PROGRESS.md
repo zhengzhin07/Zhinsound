@@ -1,5 +1,14 @@
 # Tiến độ Zhinsound iOS
 
+### 37. Zhinsound 6.3.0 · Build 19 đang kiểm tra
+
+- Cài đặt → Thêm plugin cho phép chọn tệp .smplug hoặc dán URL kho GitHub, thẻ phát hành hay gói .smplug trên GitHub Releases. Khi dán kho, ứng dụng tìm bản ổn định có gói cài đặt trong 30 bản phát hành gần đây. Vẫn phải xác nhận các quyền cho gói tự thêm. Liên kết mã nguồn Zhinsound nằm trong thông tin dự án.
+- Ẩn các gói có sẵn khỏi danh sách quản lý trên iOS. Kiểm tra SHA-256 của bốn gói khi thiết lập. Cài mới chọn YouTube Music cho danh mục, SoundCloud Audio 0.1.0 cho âm thanh và Spicy Lyrics 0.1.2 cho lời. Giữ lựa chọn plugin tự thêm. Khi tra cứu từ Trang chủ không có kết quả hoặc SoundCloud gặp lỗi, app có thể thử danh mục còn lại (Spotify hoặc YouTube Music). Nếu không phát được, app chuyển tiếp khi còn bài trong hàng chờ. Hai danh mục dùng chung nguồn phát. Không bảo đảm có bản khớp hoặc lời cho mọi bài.
+- Ảnh bìa trong MPNowPlayingInfoCenter. Có thể bật video tắt tiếng nếu nhà cung cấp đưa URL video trực tiếp hoặc có video cùng tên bên cạnh bài cục bộ. Mặc định hiển thị bìa. Các trang web chia sẻ nhạc không được coi là tệp video.
+- Hàng điều khiển sử dụng SwiftUI Glass trên iOS 26. Các nút Compose trong danh sách, menu và hộp thoại dùng chất liệu trong mờ có viền, tôn trọng Giảm độ trong suốt. Giữ ảnh cuối trong lúc chuyển từ intro về Trang chủ. Chỉ cho thao tác sau khi cả clip và chuyển cảnh kết thúc.
+- Bảng xếp hạng giữ hạng gốc của Top 100 Apple Music Việt Nam nên có khoảng cách giữa các số sau khi lọc. Lọc theo tên và thể loại, có thể bỏ sót bài Việt có tên tiếng Anh. Không hiện thời gian cập nhật. Tìm kiếm chủ động vẫn dùng toàn bộ danh mục.
+- Tải gói nền chưa ký trong GitHub Actions → Build Zhinsound iOS → Artifacts → Zhinsound-unsigned-1.3-base khi đóng gói thành công. Video riêng chỉ được ghép cục bộ theo mục 33. Bốn ca khởi động và nạp dịch vụ ngoại tuyến đã qua. Chưa xác nhận phát trực tuyến hay màn hình khóa trên iPhone thật.
+
 ### 36. Zhinsound 6.3.0 · Build 18 đã xuất và kiểm tra
 
 Mã nguồn ứng dụng ở commit `5a7b7e2`. Trong GitHub Actions, mở lượt `52272968303` để tải mã nguồn và tệp nền. Lượt `52275647259` chứa 24 ảnh cùng kết quả kiểm tra độc lập trong `Zhinsound-screens`.
