@@ -51,6 +51,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+private const val MAX_SOURCE_RETRIES = 7
+
 sealed interface PlaybackRecoveryState {
     data object Idle : PlaybackRecoveryState
     data class WaitingForNetwork(val trackTitle: String?, val resumePosition: Duration) : PlaybackRecoveryState
@@ -69,7 +71,7 @@ class PlaybackRecoveryService(
     private val stallTimeout: Duration = 18.seconds,
     private val slowRetryInterval: Duration = 30.seconds,
     private val maxSlowRetries: Int = 10,
-    // null means an ineligible source. false means the second catalog had no usable match.
+    // null leaves recovery to the normal retry policy. false means this recording has no more providers.
     private val alternate: (suspend (String) -> Boolean?)? = null,
 ) {
     private val logger = Logger.withTag("PlaybackRecoveryService")
@@ -651,25 +653,34 @@ class PlaybackRecoveryService(
             val source = pending.trackId
             if (source != null && alternate != null && !attempted && stillCurrent()) {
                 attempted = true
-                _state.value = PlaybackRecoveryState.Retrying(1, maxAttempts, pending.mediaItem.title)
-                val changed = try { alternate.invoke(source) }
-                    catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { logger.w(e) { "Alternate unavailable" }; null }
-                if (!networkMonitor.isOnline) continue
-                if (!stillCurrent()) {
-                    pendingRecovery = null
-                    _state.value = PlaybackRecoveryState.Idle
-                    return
-                }
-                if (changed == true) {
+                // A URL can still fail in VLC. Keep the same item and position while the
+                // resolver moves forward. Bound this loop even if a provider misbehaves.
+                var changed: Boolean? = null
+                var count = 0
+                while (count < MAX_SOURCE_RETRIES && stillCurrent() && networkMonitor.isOnline) {
+                    count++
+                    _state.value = PlaybackRecoveryState.Retrying(count, MAX_SOURCE_RETRIES, pending.mediaItem.title)
+                    changed = try { alternate.invoke(source) }
+                        catch (e: CancellationException) { throw e }
+                        catch (e: Exception) { logger.w(e) { "Alternate unavailable" }; null }
+                    if (changed != true || !networkMonitor.isOnline || !stillCurrent()) break
                     when (val result = attemptResume(pending)) {
-                        is ResumeResult.Error -> lastError = result.error
+                        is ResumeResult.Error -> {
+                            lastError = result.error
+                            networkMonitor.refresh()
+                        }
                         else -> {
                             pendingRecovery = null
                             _state.value = PlaybackRecoveryState.Idle
                             return
                         }
                     }
+                }
+                if (!networkMonitor.isOnline) continue
+                if (!stillCurrent()) {
+                    pendingRecovery = null
+                    _state.value = PlaybackRecoveryState.Idle
+                    return
                 }
                 // The last item never wraps to the start of an unplayable list.
                 if (changed != null && stillCurrent() && networkMonitor.isOnline &&

@@ -114,7 +114,7 @@ private fun VerifyCatalogServices(scene: String) {
                 val primary = checkNotNull(ZhinCatalog.YouTubeMusic.installedIn(data))
                 val alternative = checkNotNull(ZhinCatalog.Spotify.installedIn(data))
                 check(data.selectedPlugins[PluginAbility.METADATA]?.id == primary.id)
-                check(data.plugins.count { PluginAbility.METADATA in it.abilities } == 2)
+                check(ZhinCatalog.entries.all { it.installedIn(data) != null })
                 manager.selectedMetadataPlugin.first { it?.pluginId == primary.id }!!.use {
                     metadataBrowseAPI
                     check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
@@ -124,12 +124,15 @@ private fun VerifyCatalogServices(scene: String) {
                 val lyricsId = checkNotNull(ZhinCatalog.SpicyLyrics.installedIn(data)).id
                 manager.selectedLyricsPlugin.first { it?.pluginId == lyricsId }!!.use { lyricsAPI }
                 if (scene == "first" || scene == "home") {
+                    for (source in ZhinCatalog.entries.filter { it.ability == PluginAbility.AUDIO }) {
+                        manager.withPluginService(checkNotNull(source.installedIn(data))) { audioAPI }
+                    }
                     manager.withPluginService(alternative) {
                         metadataBrowseAPI
                         check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                     }
                 }
-                if (scene == "player" || scene == "mini") {
+                if (scene == "player" || scene == "mini" || scene == "lyrics") {
                     val cache = manager.paths.getApplicationCacheDirPath().toPath()
                     val first = (cache / "review-a.wav").toString()
                     val second = (cache / "review-b.wav").toString()
@@ -138,7 +141,7 @@ private fun VerifyCatalogServices(scene: String) {
                         QueueEntry.LocalTrack("01", listOf("Zhinsound"), 4000L, null, art, first),
                         QueueEntry.LocalTrack("02", listOf("Zhinsound"), 60000L, null, art, second)
                     )
-                    if (scene == "mini") {
+                    if (scene == "mini" || scene == "lyrics") {
                         queue.load(listOf(tracks.last()), autoPlay = false)
                         withTimeout(10_000) { audio.currentMediaItemFlow.first { it?.url == second } }
                         return@withTimeout "ready generation=" + data.generation

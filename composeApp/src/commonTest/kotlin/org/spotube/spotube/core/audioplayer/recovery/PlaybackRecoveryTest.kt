@@ -44,6 +44,29 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaybackRecoveryTest {
+    @Test fun secondDecoderFailureStaysOnOriginalSong() = runTest {
+        val player = FakeRecoveryAudioPlayer()
+        val item = mediaItem("Test", "http://127.0.0.1:8080/stream/test")
+        player.setPlaylist(listOf(item, mediaItem("Next", "http://127.0.0.1:8080/stream/next")))
+        player.setCurrentItem(item)
+        player.setPlayerState(PlayerState.PLAYING)
+        var attempts = 0
+        player.onJumpTo = { _, _ ->
+            if (attempts == 1) error("decoder rejected first replacement")
+            player.setPlayerState(PlayerState.PLAYING)
+        }
+        val service = PlaybackRecoveryService(player, FakeNetworkMonitor(NetworkStatus.Online), {},
+            scope = backgroundScope, alternate = { attempts++; true })
+        runCurrent()
+        player.setPlayerState(PlayerState.IDLE)
+        player.emitError(RuntimeException("decoder rejected original"))
+        advanceTimeBy(8.seconds)
+        runCurrent()
+        assertEquals(2, attempts)
+        assertEquals(listOf(0 to true, 0 to true), player.jumpToCalls)
+        service.dispose()
+    }
+
     @Test
     fun secondaryCatalogRetriesOnceOrAdvancesWithoutLooping() {
         for (found in listOf(true, false)) runTest {

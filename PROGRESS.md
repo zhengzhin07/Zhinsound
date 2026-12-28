@@ -1,5 +1,13 @@
 # Tiến độ Zhinsound iOS
 
+### 43. Zhinsound 1.0.1 · Build 21 · Tích hợp
+
+- Bổ sung YouTube Audio 0.1.2, Piped 0.0.12, Bilibili Audio 0.10.4 và JioSaavn 0.2.0. Tám gói được kiểm tra mã băm và ẩn khỏi trình quản lý. Giữ nút thêm tệp và URL GitHub.
+- Thử nguồn âm thanh theo bài, tách lựa chọn của người dùng và hàng chờ. Piped cần máy chủ đã cấu hình. Không tự gán máy chủ bên ngoài.
+- Thanh tua và ba nút trên màn Lời bài hát dùng SwiftUI Liquid Glass trên iOS 26, vật liệu dự phòng và VoiceOver. Thêm cảnh lyrics vào phép thử mô phỏng.
+- Đã nạp đủ tám gói qua bốn lần chạy JVM ngoại tuyến. Bản kiểm thử đầu thiếu danh sách hậu tố công cộng cho Bilibili. Đã kèm bản chính thức trong tài nguyên và giữ kiểm tra quyền. Chưa xác minh nghe trực tuyến hoặc ký LCSign.
+- Đạt 221 kiểm thử JVM có mục tiêu trong cấu hình Linux tách Android. Tác vụ toàn nền tảng :composeApp:check dừng ở cấu hình RustAndroidTarget vì máy này thiếu Android NDK. Swift đã qua kiểm tra cú pháp, chờ Xcode và mô phỏng iOS.
+
 ### 42. Zhinsound v1.0.1 · Đã xuất IPA build 20
 
 - Mã ứng dụng ở [ffe4800](https://github.com/zhengzhin07/Zhinsound/tree/ffe48003279544e7bb7a2e223825b4e64dd018ba). [Tác vụ iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52305170239/job/161762000069) đã thành công. Trong Artifacts, tải Zhinsound-unsigned-1.0.1-base và giải nén một lần. Bản nền công khai không có video riêng. Hướng dẫn thêm intro nằm trong [zhinsound-build/README.md](zhinsound-build/README.md).

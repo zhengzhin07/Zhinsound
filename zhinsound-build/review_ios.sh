@@ -37,7 +37,7 @@ for letter, seconds in (("a", 4), ("b", 60)):
         stream.setparams((1, 2, 44100, 0, "NONE", "NONE"))
         stream.writeframes(bytes(seconds * 44100 * 2))
 PY
-    for scene in first plugins settings playback library search welcome glass home mini player; do
+    for scene in first plugins settings playback library search welcome glass home mini lyrics player; do
         launch="$(xcrun simctl launch --terminate-running-process "$device" "$bundle" -ZhinReview "$scene" -AppleLanguages '(vi)' -AppleLocale vi_VN)"
         pid="$(echo "$launch" | awk '{print $NF}')"
         if [[ "$scene" == first ]]; then
@@ -80,8 +80,8 @@ PY
     cp "$container/Library/Caches/zhin-player-metrics.txt" "$screens/$family-player-metrics.txt"
     cat "$screens/$family-player-metrics.txt"
     echo
-    for state in first plugins settings playback library search welcome glass home mini player; do
-        grep -qx 'ready generation=4' "$screens/$family-$state.txt"
+    for state in first plugins settings playback library search welcome glass home mini lyrics player; do
+        grep -qx 'ready generation=8' "$screens/$family-$state.txt"
     done
     cmp "$screens/$family-first.txt" "$screens/$family-home.txt"
     xcrun simctl shutdown "$device"

@@ -82,6 +82,8 @@ class PublicSuffixListRepository(
 
     private class Cached(val list: PublicSuffixList, val checkedAt: Instant, val etag: String?)
 
+    // iOS can validate a bundled plugin before the first network refresh finishes.
+    private val localReady = kotlinx.coroutines.CompletableDeferred<Unit>()
     private val lock = Mutex()
     @Volatile
     private var cached: Cached? = null
@@ -103,7 +105,12 @@ class PublicSuffixListRepository(
             if (isDue(current)) startRefresh()
             return current.list
         }
-        startRefresh()?.join()
+        val refresh = startRefresh()
+        if (refresh != null && org.spotube.spotube.modules.plugin.zhinIOS) {
+            localReady.await()
+            cached?.let { return it.list }
+        }
+        refresh?.join()
         return cached?.list ?: PublicSuffixList.Unavailable
     }
 
@@ -127,7 +134,23 @@ class PublicSuffixListRepository(
 
     private suspend fun refresh() {
         if (!cacheRead) {
-            cached = readCache()
+            try {
+                cached = readCache()
+                if (cached == null && org.spotube.spotube.modules.plugin.zhinIOS) {
+                    val text = spotube.composeapp.generated.resources.Res
+                        .readBytes("files/public_suffix_list.dat").decodeToString()
+                    val list = PublicSuffixList.parse(text)
+                    if (PublicSuffixList.looksComplete(text, list)) {
+                        cached = Cached(list, Instant.fromEpochMilliseconds(0), null)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.w(e) { "Local public suffix list unavailable" }
+            } finally {
+                localReady.complete(Unit)
+            }
             cacheRead = true
             if (!isDue(cached)) return
         }

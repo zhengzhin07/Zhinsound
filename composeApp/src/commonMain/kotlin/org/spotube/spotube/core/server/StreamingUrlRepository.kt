@@ -101,6 +101,8 @@ class StreamingUrlRepository(
     // Keep hot playback and diagnostics entries without retaining every track played this session.
     private val streamUrlCache = Cache.Builder<String, CachedStreamUrl>().maximumCacheSize(128).build()
     private val alternativesCache = Cache.Builder<String, CachedAlternatives>().maximumCacheSize(64).build()
+    private val rotations = Cache.Builder<Pair<String, String>, ZhinAudioRotation>().maximumCacheSize(128).build()
+    private val rotationMutex = Mutex()
     private val inFlightMutex = Mutex()
     private val inFlightResolutions = mutableMapOf<InFlightKey, CompletableDeferred<StreamInfo?>>()
 
@@ -165,6 +167,14 @@ class StreamingUrlRepository(
                 .also { logSelection(trackId, origin, candidates, preferredFormat, preferredQuality, it) }
         }
 
+        // Do not switch the globally selected plugin. Downloads retain their own stream policy.
+        if (useUrlCache && zhinIOS && pluginManager is PluginManager) {
+            val data = pluginManager.state.value as? PluginManagerStates.Data
+            val providers = data?.zhinAudioOrder(audioPlugin.pluginId).orEmpty()
+            if (providers.isNotEmpty()) {
+                return resolveBundled(track, pluginManager, providers, forceRefresh, rejectCurrent = false)
+            }
+        }
         if (useUrlCache && !forceRefresh) {
             getCachedStreamUrl(trackId, preferredFormat, preferredQuality, audioPlugin.pluginId)?.let { cached ->
                 logger.i {
@@ -239,9 +249,65 @@ class StreamingUrlRepository(
             select = ::select).also { noteResolved(trackId, audioPlugin.pluginId, it) }
     }
 
+    private suspend fun rotation(trackId: String, selection: String): ZhinAudioRotation = rotationMutex.withLock {
+        val key = trackId to selection
+        rotations.get(key) ?: ZhinAudioRotation().also { rotations.put(key, it) }
+    }
+
+    private suspend fun resolveBundled(
+        track: MetadataTrack, manager: PluginManager, providers: List<PluginEntry>,
+        force: Boolean, rejectCurrent: Boolean
+    ): StreamInfo? {
+        val selected = providers.first().id
+        val prefs = settingsRepository.userSettings.value
+        val format = prefs.streamingMusicFormat
+        val quality = prefs.streamingMusicQuality
+        val id = track.id
+        fun current() = manager.selectedAudioPlugin.value?.pluginId == selected &&
+            (!rejectCurrent || (audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack)?.track == track)
+        return rotation(id, selected).resolve(providers, rejectCurrent, ::current) { plugin ->
+            if (!force) getCachedStreamUrl(id, format, quality, plugin.id)?.let { return@resolve it }
+            val saved = matchedTracksRepository.getTrackSource(track, plugin.id)
+            val resolved = manager.withPluginService(plugin) {
+                audioAPI.zhinMatch(track, saved, format, quality)
+            } ?: return@resolve null
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@resolve null
+            val stream = resolved.stream
+            val info = stream.toStreamInfo()
+            if (resolved.candidates.isNotEmpty()) cacheAlternatives(id, resolved.candidates, plugin.id)
+            // Do not overwrite a user's preferred match with a temporary backup.
+            if (plugin.id == selected && saved?.id != resolved.recording.id) {
+                matchedTracksRepository.saveTrackSource(track, resolved.recording.toBasic(), plugin.id)
+            }
+            cacheStreamInfo(id, info, format, quality, resolved.recording, stream, plugin.id)
+            noteResolved(id, plugin.id, info)
+            info
+        }.also { if (it == null) noteResolved(id, selected, null) }
+    }
+
+    internal suspend fun prepareAlternate(trackId: String, blocked: BlacklistRepository): Boolean? {
+        val manager = pluginManager as? PluginManager ?: return null
+        val data = manager.state.value as? PluginManagerStates.Data ?: return null
+        val selected = manager.selectedAudioPlugin.value ?: return null
+        val providers = data.zhinAudioOrder(selected.pluginId)
+        if (providers.isEmpty()) return null
+        val entry = audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack ?: return null
+        if (entry.track.id != trackId) return null
+        invalidateCachedStreamUrl(trackId)
+        invalidateCachedAlternatives(trackId)
+        val found = resolveBundled(entry.track, manager, providers, force = true, rejectCurrent = true)
+        if (audioPlayerQueue.currentQueueEntryFlow.value != entry || manager.selectedAudioPlugin.value !== selected)
+            return null
+        if (found != null) return true
+        return rotation(trackId, selected.pluginId).tryCatalog(selected.pluginId) {
+            prepareCatalogAlternate(trackId, blocked) == true
+        }
+    }
+
     // A single retry with a temporary metadata provider. Leave the queue, IDs and global
     // selection alone. Only commit a verified, different audio match for the original track.
-    internal suspend fun prepareAlternate(trackId: String, blocked: BlacklistRepository): Boolean? {
+    private suspend fun prepareCatalogAlternate(trackId: String, blocked: BlacklistRepository): Boolean? {
         val manager = pluginManager as? PluginManager ?: return null
         val data = manager.state.value as? PluginManagerStates.Data ?: return null
         val meta = manager.selectedMetadataPlugin.value ?: return null

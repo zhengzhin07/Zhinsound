@@ -36,7 +36,7 @@ import spotube.composeapp.generated.resources.*
 @Composable
 internal fun ZhinLyricsPanel(
     ui: LyricsUiState, model: LyricsViewModel, modifier: Modifier,
-    close: () -> Unit, options: () -> Unit
+    close: () -> Unit, optionsVisible: Boolean, options: () -> Unit
 ) {
     // Always dark, like the player: white type over the flowing cover.
     val ink = Color.White
@@ -66,7 +66,8 @@ internal fun ZhinLyricsPanel(
             Column(Modifier.weight(1f).widthIn(max = 680.dp).fillMaxWidth()) {
                 LyricsBody(ui, model, ink)
             }
-            LyricsControls()
+            // Remove the native overlay while the lyrics sheet owns hit testing.
+            if (optionsVisible) Spacer(Modifier.height(118.dp)) else LyricsControls()
         }
     }
 }
@@ -80,6 +81,32 @@ private fun LyricsControls() {
     val scope = rememberCoroutineScope()
     val playing = state.isPlaying || state.isBuffering
     val guest = role == JamRole.Guest
+    val host = LocalZhin.current as? ZhinLyricsHost
+    if (host != null) {
+        val labels = listOf(stringResource(Res.string.player_previous_content_description),
+            stringResource(if (playing) Res.string.player_pause_content_description else Res.string.player_play_content_description),
+            stringResource(Res.string.player_next_content_description), stringResource(Res.string.player_seek_label))
+        key(state.currentQueueEntry) {
+            host.LyricsControls(
+                Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = 18.dp).height(110.dp),
+                labels, playing, guest, state.progress, state.bufferedProgress, state.seekDuration.inWholeMilliseconds,
+                onAction = { code ->
+                    scope.launch {
+                        when (code) {
+                            0 -> if (!guest) audio.skipToPrevious()
+                            1 -> if (playing) audio.pause() else audio.play()
+                            2 -> if (!guest) audio.skipToNext()
+                        }
+                    }
+                },
+                onSeek = { value ->
+                    if (!guest && state.seekDuration.inWholeMilliseconds > 0)
+                        scope.launch { audio.seekTo(state.seekDuration * value.coerceIn(0f, 1f).toDouble()) }
+                })
+        }
+        Spacer(Modifier.height(8.dp))
+        return
+    }
     var drag by remember(state.currentQueueEntry) { mutableStateOf<Float?>(null) }
     val position = drag ?: state.progress
     Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
@@ -93,20 +120,20 @@ private fun LyricsControls() {
             buffered = state.bufferedProgress, height = 34.dp,
             leading = formatPlayerTime(state.seekDuration * position.toDouble()),
             trailing = formatPlayerTime(state.displayDuration))
-        Row(Modifier.widthIn(max = 300.dp).fillMaxWidth().padding(top = 6.dp).height(60.dp)
-            .background(Color.White, RoundedCornerShape(24.dp)),
-            horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            val dark = Color(0xFF111114)
-            ZhinAction(Iconsax.IconsaxPrevious, stringResource(Res.string.player_previous_content_description),
-                enabled = !guest, tint = dark, iconSize = 27.dp) { scope.launch { audio.skipToPrevious() } }
-            ZhinAction(if (playing) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                stringResource(if (playing) Res.string.player_pause_content_description
-                    else Res.string.player_play_content_description),
-                Modifier.size(52.dp), tint = dark, iconSize = 34.dp) {
-                scope.launch { if (playing) audio.pause() else audio.play() }
+        ZhinGlass(Modifier.widthIn(max = 300.dp).fillMaxWidth().padding(top = 6.dp).height(60.dp), darkSurface = true) {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically) {
+                ZhinAction(Iconsax.IconsaxPrevious, stringResource(Res.string.player_previous_content_description),
+                    enabled = !guest, tint = Color.White, iconSize = 27.dp) { scope.launch { audio.skipToPrevious() } }
+                ZhinAction(if (playing) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
+                    stringResource(if (playing) Res.string.player_pause_content_description
+                        else Res.string.player_play_content_description),
+                    Modifier.size(52.dp), tint = Color.White, iconSize = 34.dp) {
+                    scope.launch { if (playing) audio.pause() else audio.play() }
+                }
+                ZhinAction(Iconsax.IconsaxNext, stringResource(Res.string.player_next_content_description),
+                    enabled = !guest, tint = Color.White, iconSize = 27.dp) { scope.launch { audio.skipToNext() } }
             }
-            ZhinAction(Iconsax.IconsaxNext, stringResource(Res.string.player_next_content_description),
-                enabled = !guest, tint = dark, iconSize = 27.dp) { scope.launch { audio.skipToNext() } }
         }
     }
 }

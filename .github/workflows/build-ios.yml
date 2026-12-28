@@ -28,7 +28,7 @@ jobs:
   ios:
     # The simulator requires an Apple silicon Mac. iPhone Release can also cross-compile
     # on a standard Intel Mac, so device builds do not wait for the same runner pool.
-    runs-on: ${{ matrix.variant == 'device' && 'macos-26-intel' || 'macos-15' }}
+    runs-on: ${{ matrix.variant == 'device' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 130
     strategy:
       fail-fast: false
@@ -46,9 +46,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: false
-      - name: Select simulator Xcode
-        if: matrix.variant == 'simulator'
-        run: echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
       - name: Prepare iOS toolchain
         run: |
           xcodebuild -version

@@ -141,6 +141,7 @@ fun AppShell(
     val isQueueVisible by queueViewModel.isQueueVisible.collectAsState()
     val isAlternativeVisible by alternativeViewModel.isAlternativeVisible.collectAsState()
     val isLyricsOverlayVisible by viewModel.isLyricsOverlayVisible.collectAsState()
+    if (LocalZhin.current?.reviewLyrics == true) LaunchedEffect(viewModel) { viewModel.showLyricsOverlay() }
 
     LaunchedEffect(navigatorCommands, navigator) {
         launch {

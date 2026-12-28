@@ -57,17 +57,19 @@ mkdir -p delivery
 python3 zhinsound-build/package_intro.py build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa delivery/Zhinsound-unsigned-1.0.1.ipa
 ```
 
-## Bốn gói đi kèm trên iOS từ bản 19
+## Nguồn phát tự động trên iOS từ bản 21
 
-YouTube Music và Spotify dùng cho tra cứu. SoundCloud Audio và Spicy Lyrics cung cấp âm thanh và lời. Bốn gói trong native/Plugins/ được xác minh SHA-256. Các nguồn có sẵn ẩn khỏi giao diện quản lý. Dùng Cài đặt → Thêm plugin để cài tệp riêng hoặc dùng GitHub Releases và duyệt quyền cần thiết. Khả năng phát phụ thuộc nguồn, tài khoản và khu vực.
+App xác minh tám gói trong `native/Plugins/` bằng SHA-256. YouTube Music và Spotify tra cứu bài. Spicy Lyrics cấp lời. Khi chọn nguồn mặc định, app thử SoundCloud Audio, YouTube Audio, NewPipe YouTube tích hợp sẵn, Bilibili Audio, JioSaavn và Piped. Nếu đã chọn một trong các nguồn kèm sẵn trước khi nâng cấp, app thử nguồn đó trước. Piped cần máy chủ đã cấu hình. Bản mới không tự gán máy chủ cộng đồng. Không cần cài plugin để sử dụng các nguồn còn lại.
 
-Bài kiểm tra trình mô phỏng tạo tệp kết quả cho hai lần khởi động, kiểm tra đăng ký giao diện tìm kiếm và duyệt cho hai nguồn, âm thanh và lời, kiểm tra số lần cài không tăng. Không phát thử nội dung hoặc dùng tài khoản trong CI.
+Nguồn lỗi, hết thời gian, không khớp hoặc không có luồng hợp lệ được bỏ qua. App tiếp tục dùng nguồn vừa tìm được cho cùng bài, kể cả khi tua. Nếu bộ giải mã báo lỗi, app thử nguồn khác cho bài đó và giữ vị trí khi có thể. Sau khi hết nguồn, app có thể thử khớp lại thông tin từ danh mục thứ hai, rồi chuyển tiếp nếu còn bài. Phạm vi áp dụng là phát trực tuyến bằng nguồn mặc định. Tệp cục bộ, tải xuống và plugin do người dùng chọn riêng giữ cơ chế cũ. Có thể cài plugin riêng từ tệp hoặc URL GitHub trong **Cài đặt → Thêm plugin**. Các gói kèm sẵn ẩn khỏi danh sách quản lý. Xem tên tác giả, đường dẫn mã nguồn và giấy phép trong `iosApp/iosApp/NOTICE.txt`.
+
+Khi chuyển nguồn, mỗi dịch vụ được thử có thể nhận truy vấn về bài hát, tên nghệ sĩ, mã bản ghi và địa chỉ IP. Khả năng phát phụ thuộc quyền của từng dịch vụ, tài khoản, vùng và tình trạng kết nối. Máy mô phỏng kiểm tra gói, API và giao diện bằng dữ liệu cục bộ. Bộ kiểm thử không tải nhạc từ dịch vụ.
 
 ## Kiểm tra sau khi đóng gói
 
-Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, mã băm bốn gói và mô-đun Zipline, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
+Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, mã băm tám gói và mô-đun Zipline, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
 
-Trong **Cài đặt → Quản lý plugin**, nhà cung cấp **Siêu dữ liệu** phụ trách danh mục, **Âm thanh** phụ trách luồng phát và **Lời bài hát** cấp lời. Các khả năng này có thể đến từ những plugin khác nhau. Một bài hiện trong kết quả tìm kiếm vẫn cần nguồn âm thanh tương thích để phát. Sau khi cài đặt, hãy đối chiếu trên cùng nguồn, tài khoản và vùng với bản Spotube đang dùng.
+Với các plugin riêng trong **Cài đặt → Thêm plugin**, nhà cung cấp **Siêu dữ liệu** phụ trách danh mục, **Âm thanh** phụ trách luồng phát và **Lời bài hát** cấp lời. Các khả năng này có thể đến từ những plugin khác nhau. Một bài hiện trong kết quả tìm kiếm vẫn cần nguồn âm thanh tương thích để phát. Sau khi cài đặt, hãy đối chiếu trên cùng nguồn, tài khoản và vùng với bản Spotube đang dùng.
 
 ## Đường dẫn giao diện
 
@@ -85,9 +87,9 @@ Các tệp Kotlin dùng chung nằm dưới `composeApp/src/commonMain/kotlin/or
 
 Cầu nối iOS đặt ở `composeApp/src/iosMain/kotlin/org/spotube/spotube/ZhinAppearance.kt`, `MainViewController.kt` cùng thư mục và `iosApp/iosApp/ContentView.swift`. Luồng này không biên dịch ứng dụng SwiftUI độc lập trong thư mục `native`. Script chụp ảnh chỉ dùng bộ chọn simulator Python ở đó.
 
-## Kiểm tra hai nguồn trên Linux
+## Kiểm tra gói trên Linux
 
-Trên máy Linux có môi trường build JVM của Spotube, chạy `bash zhinsound-build/qa/catalogs.sh`. Khi các dependency đã có trong cache, có thể thêm `--offline` cho Gradle. Script tạo một thư mục dữ liệu mới trong `build/tmp/` và chạy bốn tiến trình JVM độc lập. Cả bốn dùng lại cùng thư mục tạm, tách biệt thư viện cá nhân. Các bước bao gồm khởi tạo hai plugin, đổi sang Spotify, mở lại rồi gỡ YouTube Music, sau đó xác nhận gói đã gỡ không bị cài lại. Không đăng nhập hoặc bắt đầu phát nhạc. Kiểm tra thành công khi có đủ bốn dòng `PROBE PASS`. Bài kiểm tra này xác nhận API nội bộ đã khởi tạo, chưa kiểm tra nội dung từ dịch vụ bên ngoài.
+Trên máy Linux có môi trường build JVM của Spotube, chạy `bash zhinsound-build/qa/catalogs.sh`. Khi các dependency đã có trong cache, có thể thêm `--offline` cho Gradle. Script tạo một thư mục dữ liệu mới trong `build/tmp/` và chạy bốn tiến trình JVM độc lập. Cả bốn dùng lại cùng thư mục tạm, tách biệt thư viện cá nhân. Các bước bao gồm khởi tạo tám plugin và kiểm tra các API âm thanh, đổi sang Spotify, mở lại rồi gỡ YouTube Music, sau đó xác nhận gói đã gỡ không bị cài lại. Không đăng nhập hoặc bắt đầu phát nhạc. Kiểm tra thành công khi có đủ bốn dòng `PROBE PASS`. Bài kiểm tra này xác nhận API nội bộ đã khởi tạo, chưa kiểm tra nội dung từ dịch vụ bên ngoài.
 
 ## Giao diện và đề xuất iOS từ bản 16
 

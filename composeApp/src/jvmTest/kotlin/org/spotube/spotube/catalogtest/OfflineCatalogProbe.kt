@@ -2,6 +2,8 @@
 package org.spotube.spotube.catalogtest
 
 import java.io.File
+import okio.Path.Companion.toPath
+import org.spotube.spotube.core.zipline.permissions.PublicSuffixListRepository
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -33,6 +35,12 @@ fun main(args: Array<String>) {
             modules(module {
                 factory { (tag: String) -> Logger.withTag(tag) }
                 single { db }
+                single {
+                    PublicSuffixListRepository({ cache.path.toPath() }, {
+                        PublicSuffixListRepository.Download.Fetched(
+                            File("composeApp/src/commonMain/composeResources/files/public_suffix_list.dat").readText(), null)
+                    })
+                }
                 single { paths }
                 single { factory }
                 single { WebViewController(NavigationCommands()) }
@@ -50,8 +58,8 @@ fun main(args: Array<String>) {
                 println("PROBE resources=" + requested + " generation=" + snapshot.generation +
                     " selected=" + snapshot.selectedPlugins.mapValues { it.value.name })
                 check(ready)
-                check(requested.size == if (args[0] == "first") 4 else 0)
-                check(snapshot.generation == 4L)
+                check(requested.size == if (args[0] == "first") ZhinCatalog.entries.size else 0)
+                check(snapshot.generation == ZhinCatalog.entries.size.toLong())
                 check(snapshot.selectedPlugins[PluginAbility.METADATA]?.name == args[1])
                 manager.selectedMetadataPlugin.first { it != null }!!.use {
                     metadataBrowseAPI
@@ -62,6 +70,12 @@ fun main(args: Array<String>) {
                 val lyricsId = ZhinCatalog.SpicyLyrics.installedIn(snapshot)!!.id
                 manager.selectedAudioPlugin.first { it?.pluginId == audioId }!!.use { audioAPI }
                 manager.selectedLyricsPlugin.first { it?.pluginId == lyricsId }!!.use { lyricsAPI }
+                for (catalog in ZhinCatalog.entries.filter { it.ability == PluginAbility.AUDIO }) {
+                    val plugin = checkNotNull(catalog.installedIn(snapshot))
+                    check(plugin.zhinBundled)
+                    manager.withPluginService(plugin) { audioAPI }
+                    println("PROBE audio API ready " + catalog.name)
+                }
                 println("PROBE selected API ready")
                 val spotify = ZhinCatalog.Spotify.installedIn(snapshot)!!
                 if (args[0] == "switch") {

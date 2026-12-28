@@ -110,7 +110,7 @@ fun LyricsScreen(
     }
 
     if (onClose != null && org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
-        ZhinLyricsPanel(uiState, viewModel, modifier, onClose) { showOptions = true }
+        ZhinLyricsPanel(uiState, viewModel, modifier, onClose, showOptions) { showOptions = true }
         return
     }
 

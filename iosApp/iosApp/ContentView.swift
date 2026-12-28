@@ -44,6 +44,27 @@ private final class GlassKit: NSObject, ZhinUIKit {
         makeIsland(ZhinIslandState(toolbar: toolbar, sink: sink))
     }
 
+    func createLyricsControls(sink: ZhinActionSink, seeker: ZhinSeekSink) -> UIViewController {
+        let controls = ZhinLyricsDeck(model: ZhinLyricsModel(), sink: sink, seeker: seeker)
+        let host = UIHostingController(rootView: controls)
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        host.overrideUserInterfaceStyle = .dark
+        host.view.backgroundColor = .clear
+        host.view.isOpaque = false
+        return host
+    }
+
+    func updateLyricsControls(controller: UIViewController, labels: [String], playing: Bool,
+                              guest: Bool, position: Float, buffered: Float, durationMs: Int64) {
+        guard let host = controller as? UIHostingController<ZhinLyricsDeck>, labels.count == 4 else { return }
+        let value = ZhinLyricsModel.Value(labels: labels, playing: playing, guest: guest,
+            progress: position.isFinite ? min(1, max(0, CGFloat(position))) : 0,
+            buffered: buffered.isFinite ? min(1, max(0, CGFloat(buffered))) : 0,
+            seconds: CGFloat(max(0, durationMs)) / 1000)
+        let model = host.rootView.model
+        if model.value != value { model.value = value }
+    }
+
     func createTransport(sink: ZhinActionSink) -> UIViewController {
         let model = ZhinIslandState(toolbar: false, sink: sink, surface: .transport)
         model.labels = Array(repeating: "", count: 5)

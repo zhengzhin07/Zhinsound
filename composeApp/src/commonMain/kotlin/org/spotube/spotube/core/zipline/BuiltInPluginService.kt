@@ -34,6 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancelChildren
 import org.koin.core.component.KoinComponent
 import kotlin.reflect.KClass
 
@@ -73,6 +74,7 @@ class BuiltInPluginService(
     }
 
     override suspend fun stop() {
+        scope.coroutineContext.cancelChildren()
         for (service in servicesRegistry.values) {
             service.close()
         }

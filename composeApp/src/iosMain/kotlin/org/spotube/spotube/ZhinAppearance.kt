@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.viewinterop.UIKitViewController
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import org.spotube.spotube.core.ui.component.ZhinIslandHost
+import org.spotube.spotube.core.ui.component.ZhinLyricsHost
 import org.spotube.spotube.core.ui.component.ZhinSettingsHost
 import androidx.compose.runtime.key
 import platform.UIKit.UIViewController
@@ -46,7 +47,14 @@ fun interface ZhinSettingsSink {
     fun filter(query: String, mask: Int)
 }
 
+fun interface ZhinSeekSink {
+    fun seek(fraction: Float)
+}
+
 interface ZhinUIKit {
+    fun createLyricsControls(sink: ZhinActionSink, seeker: ZhinSeekSink): UIViewController
+    fun updateLyricsControls(controller: UIViewController, labels: List<String>, playing: Boolean,
+        guest: Boolean, position: Float, buffered: Float, durationMs: Long)
     fun settingsSearch(catalog: String, query: String, light: Boolean, sink: ZhinSettingsSink): UIViewController
     fun createMini(sink: ZhinActionSink): UIViewController
     fun applyMini(controller: UIViewController, title: String, artist: String, playing: Boolean,
@@ -73,7 +81,7 @@ internal var mediaContext: coil3.PlatformContext? = null
 
 class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
     init { mediaKit = kit }
-    internal val design = IosDesign(kit, review == "player")
+    internal val design = IosDesign(kit, review == "player", review == "lyrics")
 
     fun updateAccessibility(motion: Boolean, transparency: Boolean) {
         design.reduceMotion = motion
@@ -81,7 +89,24 @@ class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
     }
 }
 
-internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: Boolean = false) : ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost, ZhinVideoHost {
+internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: Boolean = false,
+    override val reviewLyrics: Boolean = false) : ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost, ZhinVideoHost, ZhinLyricsHost {
+    @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
+    @Composable
+    override fun LyricsControls(modifier: Modifier, labels: List<String>, playing: Boolean, guest: Boolean,
+        position: Float, buffered: Float, durationMs: Long, onAction: (Int) -> Unit, onSeek: (Float) -> Unit) {
+        val action by rememberUpdatedState(onAction)
+        val seek by rememberUpdatedState(onSeek)
+        UIKitViewController(
+            factory = { kit.createLyricsControls(ZhinActionSink { action(it) }, ZhinSeekSink { seek(it) }) },
+            modifier = modifier,
+            update = { kit.updateLyricsControls(it, labels, playing, guest, position, buffered, durationMs) },
+            properties = UIKitInteropProperties(
+                interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                isNativeAccessibilityEnabled = true, placedAsOverlay = true)
+        )
+    }
+
     override val marketingVersion = platform.Foundation.NSBundle.mainBundle
         .objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
     private var options by mutableStateOf(kit.glassOptions())

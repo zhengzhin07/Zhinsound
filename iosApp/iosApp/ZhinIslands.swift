@@ -223,3 +223,119 @@ struct ZhinCapsule: ViewModifier {
         }
     }
 }
+
+/// One overlay above the lyric artwork, kept out of the underlying player window.
+final class ZhinLyricsModel: ObservableObject {
+    struct Value: Equatable {
+        var labels = ["", "", "", ""]
+        var playing = false
+        var guest = false
+        var progress: CGFloat = 0
+        var buffered: CGFloat = 0
+        var seconds: CGFloat = 0
+    }
+    @Published var value = Value()
+}
+
+struct ZhinLyricsDeck: View {
+    @ObservedObject var model: ZhinLyricsModel
+    let sink: ZhinActionSink
+    let seeker: ZhinSeekSink
+    @GestureState private var scrub: CGFloat?
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @AppStorage(ZhinGlassKeys.ocean) private var ocean = true
+    private var value: ZhinLyricsModel.Value { model.value }
+    private var elapsed: CGFloat { scrub ?? value.progress }
+    private var canSeek: Bool { !value.guest && value.seconds > 0 }
+
+    private func clock(_ seconds: CGFloat) -> String {
+        let n = Int(seconds)
+        return String(format: "%02d:%02d", n / 60, n % 60)
+    }
+
+    private func commit(_ fraction: CGFloat) {
+        guard canSeek else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        seeker.seek(fraction: Float(min(1, max(0, fraction))))
+    }
+
+    private var timeline: some View {
+        GeometryReader { geo in
+            let width = max(1, geo.size.width)
+            let height: CGFloat = scrub == nil ? 34 : 40
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.black.opacity(opaque ? 0.8 : 0.36))
+                Rectangle().fill(Color.white.opacity(0.10)).frame(width: value.buffered * width)
+                Rectangle().fill(LinearGradient(colors: ocean ?
+                    [Color.blue.opacity(0.50), Color.cyan.opacity(0.33)] :
+                    [Color.white.opacity(0.12), Color.white.opacity(0.23)],
+                    startPoint: .leading, endPoint: .trailing))
+                    .frame(width: elapsed * width)
+                if elapsed > 0 {
+                    Capsule().fill(.white.opacity(0.85)).frame(width: 2, height: height - 12)
+                        .offset(x: max(0, elapsed * width - 2))
+                }
+                HStack {
+                    Text(clock(elapsed * value.seconds))
+                    Spacer()
+                    Text(clock(value.seconds))
+                }.font(.footnote.weight(.semibold).monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 16)
+                    .shadow(color: .black.opacity(0.8), radius: 2)
+            }
+            .frame(width: geo.size.width, height: height)
+            .clipShape(Capsule()).modifier(ZhinCapsule())
+            .frame(height: 44).contentShape(Rectangle())
+            .animation(reduce ? nil : .spring(response: 0.23, dampingFraction: 0.86), value: scrub != nil)
+            .gesture(DragGesture(minimumDistance: 0)
+                .updating($scrub) { drag, state, _ in
+                    if canSeek { state = min(1, max(0, drag.location.x / width)) }
+                }
+                .onEnded { commit($0.location.x / width) })
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(value.labels[3]))
+            .accessibilityValue(Text(clock(elapsed * value.seconds) + " / " + clock(value.seconds)))
+            .accessibilityAdjustableAction { direction in
+                let step = 10 / max(1, value.seconds)
+                switch direction {
+                case .increment: commit(elapsed + step)
+                case .decrement: commit(elapsed - step)
+                @unknown default: break
+                }
+            }
+            .disabled(!canSeek)
+        }.frame(height: 44)
+    }
+
+    private func control(_ index: Int, _ symbol: String) -> some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            sink.action(code: Int32(index))
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: index == 1 ? 26 : 21, weight: .semibold))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain)
+            .accessibilityLabel(Text(value.labels[index]))
+            .accessibilityIdentifier("zhin-lyrics-\(index)")
+            .disabled(index != 1 && value.guest)
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            timeline
+            HStack(spacing: 0) {
+                control(0, "backward.end.fill")
+                control(1, value.playing ? "pause.fill" : "play.fill")
+                control(2, "forward.end.fill")
+            }
+            .frame(maxWidth: 300).frame(height: 60)
+            .background(Color.black.opacity(opaque ? 0.8 : 0.28), in: Capsule())
+            .modifier(ZhinCapsule())
+        }
+        .foregroundStyle(.white)
+        .environment(\.colorScheme, .dark)
+    }
+}

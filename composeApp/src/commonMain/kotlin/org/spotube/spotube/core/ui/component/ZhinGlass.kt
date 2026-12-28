@@ -47,6 +47,7 @@ import org.spotube.spotube.core.ui.theming.isLightAppearance
 /** Installed by the iOS host. Other platforms continue using their existing layout. */
 internal interface ZhinDesign {
     val reviewPlayer: Boolean get() = false
+    val reviewLyrics: Boolean get() = false
     val marketingVersion: String? get() = null
     val reduceMotion: Boolean
     val reduceTransparency: Boolean
@@ -78,6 +79,12 @@ internal interface ZhinMiniHost {
 }
 
 internal val LocalZhinPlayerSettled = compositionLocalOf { false }
+
+internal interface ZhinLyricsHost {
+    @Composable
+    fun LyricsControls(modifier: Modifier, labels: List<String>, playing: Boolean, guest: Boolean,
+        position: Float, buffered: Float, durationMs: Long, onAction: (Int) -> Unit, onSeek: (Float) -> Unit)
+}
 
 internal interface ZhinIslandHost {
     @Composable

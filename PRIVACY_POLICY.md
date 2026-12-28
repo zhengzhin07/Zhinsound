@@ -1,3 +1,7 @@
+**Zhinsound iOS 1.0.1 (build 21) · Bundled providers**
+
+When using the bundled playback sources, an unsuccessful lookup or playback error may send recording details (such as title, artist and track identifier) to another provider. Providers include SoundCloud, YouTube, Bilibili, JioSaavn and a previously configured Piped instance. These providers can see the connecting IP address. Spotify and YouTube Music supply catalog information. Spicy Lyrics provides lyrics. The app does not configure a public Piped server. Choosing a separate audio plugin disables this automatic rotation. Provider code and attribution are listed in [NOTICE](iosApp/iosApp/NOTICE.txt).
+
 **Privacy Policy**
 
 Kingkor Roy Tirtho built the Spotube app as an Open Source app. This SERVICE is provided by Kingkor Roy Tirtho at no cost and is intended for use as is.

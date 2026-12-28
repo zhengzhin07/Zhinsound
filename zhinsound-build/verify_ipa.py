@@ -29,14 +29,14 @@ def verify(ipa, base_only=False):
         for key in ("CFBundleDisplayName", "CFBundleExecutable"):
             require(info[key] == "Zhinsound", f"Wrong product for {key}")
         require(info["CFBundleShortVersionString"] == "1.0.1", "Signing version must be 1.0.1")
-        require(int(info["CFBundleVersion"]) >= 20, "Outdated build number")
+        require(int(info["CFBundleVersion"]) >= 21, "Outdated build number")
         require("audio" in info["UIBackgroundModes"], "Background audio missing")
         require("iPhoneOS" in info["CFBundleSupportedPlatforms"], "A device build is required")
         require(info["CFBundleIdentifier"] == "app.zhinsound.player", "Wrong bundle identifier")
         require(not any(base + f"s{n}.m4a" in files for n in range(6)), "Demo audio found")
         require(not any(name.startswith("Payload/ZhinGlass.app/") for name in files), "Unexpected demo app")
         resources = base + "compose-resources/composeResources/spotube.composeapp.generated.resources/"
-        for resource in ("drawable/zhin_mark.png", "values-vi/strings.commonMain.cvr"):
+        for resource in ("drawable/zhin_mark.png", "values-vi/strings.commonMain.cvr", "files/public_suffix_list.dat"):
             require(archive.getinfo(resources + resource).file_size > 0, f"Empty {resource}")
         for item, source in (("LICENSE.txt", "LICENSE"), ("NOTICE.txt", "iosApp/iosApp/NOTICE.txt")):
             require(archive.read(base + item) == (root / source).read_bytes(), f"Wrong {item}")
@@ -50,6 +50,10 @@ def verify(ipa, base_only=False):
             ("YouTubeMusic.smplug", "8f13d727a048be4fafb350026414a889e70cc7325ff5618fd8a5dbd25296faf3"),
             ("Spotify.smplug", "5d83f273d425b18288c9d0bad37f1c4b357182a8f8625a71f161942cb211082e"),
             ("SpicyLyrics.smplug", "b836c13a13cd1c0d5bd74d47b0c604886b1d4be77d7892f4acc7f71d6f491610"),
+            ("YouTubeAudio.smplug", "7c87af44df9e1a1fd87cdc46008f9e7a7ea498e75582feb849cbb28ef1b6adc7"),
+            ("Piped.smplug", "740731cb1896504d37d56f468871199ed2e165319288837cba7964fd40228daa"),
+            ("BilibiliAudio.smplug", "405b904fc117f75e8ccac4d06999af098eab383b895aad945e600a76cffc02be"),
+            ("JioSaavn.smplug", "0fd57de014747b41f68f770e45a74593d610755fd865a827c9798c1b75349858"),
             ("SoundCloudAudio.smplug", "119618bade64f3128942827f1a12da991565ae209f8f218279b40d9f04a68710"),
         ):
             package = archive.read(base + filename)
@@ -57,7 +61,8 @@ def verify(ipa, base_only=False):
             with zipfile.ZipFile(io.BytesIO(package)) as plugin:
                 require(plugin.testzip() is None, f"Damaged plugin {filename}")
                 entry = json.loads(plugin.read("plugin.json"))
-                ability = {"SoundCloudAudio.smplug": "audio", "SpicyLyrics.smplug": "lyrics"}.get(filename, "metadata")
+                ability = {"YouTubeMusic.smplug": "metadata", "Spotify.smplug": "metadata",
+                           "SpicyLyrics.smplug": "lyrics"}.get(filename, "audio")
                 require(ability in entry["abilities"], f"Missing {ability} capability")
                 modules = json.loads(plugin.read("manifest.zipline.json"))["modules"]
                 require(bool(modules), "No modules")

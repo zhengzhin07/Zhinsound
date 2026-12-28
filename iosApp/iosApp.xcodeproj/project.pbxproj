@@ -11,6 +11,10 @@
 		FDF2CD82669E4012987D65B1 /* Spotify.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A1 /* Spotify.smplug */; };
 		FDF2CD82669E4012987D65B3 /* SpicyLyrics.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A3 /* SpicyLyrics.smplug */; };
 		FDF2CD82669E4012987D65B2 /* SoundCloudAudio.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A2 /* SoundCloudAudio.smplug */; };
+		FDF2CD82669E4012987D65B7 /* JioSaavn.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A7 /* JioSaavn.smplug */; };
+		FDF2CD82669E4012987D65B6 /* BilibiliAudio.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A6 /* BilibiliAudio.smplug */; };
+		FDF2CD82669E4012987D65B5 /* Piped.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A5 /* Piped.smplug */; };
+		FDF2CD82669E4012987D65B4 /* YouTubeAudio.smplug in Resources */ = {isa = PBXBuildFile; fileRef = FDF2CD82669E4012987D65A4 /* YouTubeAudio.smplug */; };
 		EC1521163DBA0344F6C5A520 /* Pods_iosApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3F2995B965BD790B4CF9EE4E /* Pods_iosApp.framework */; };
 /* End PBXBuildFile section */
 
@@ -19,6 +23,10 @@
 		FDF2CD82669E4012987D65A1 /* Spotify.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/Spotify.smplug"; sourceTree = SOURCE_ROOT; };
 		FDF2CD82669E4012987D65A3 /* SpicyLyrics.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/SpicyLyrics.smplug"; sourceTree = SOURCE_ROOT; };
 		FDF2CD82669E4012987D65A2 /* SoundCloudAudio.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/SoundCloudAudio.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D65A7 /* JioSaavn.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/JioSaavn.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D65A6 /* BilibiliAudio.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/BilibiliAudio.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D65A5 /* Piped.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/Piped.smplug"; sourceTree = SOURCE_ROOT; };
+		FDF2CD82669E4012987D65A4 /* YouTubeAudio.smplug */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../native/Plugins/YouTubeAudio.smplug"; sourceTree = SOURCE_ROOT; };
 		11DF02E4B44E5BCF61736473 /* Zhinsound.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Zhinsound.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		34377C7B259B7315C03BE940 /* Pods-iosApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iosApp.debug.xcconfig"; path = "Target Support Files/Pods-iosApp/Pods-iosApp.debug.xcconfig"; sourceTree = "<group>"; };
 		3F2995B965BD790B4CF9EE4E /* Pods_iosApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_iosApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -98,6 +106,10 @@
 				FDF2CD82669E4012987D65A1 /* Spotify.smplug */,
 				FDF2CD82669E4012987D65A3 /* SpicyLyrics.smplug */,
 				FDF2CD82669E4012987D65A2 /* SoundCloudAudio.smplug */,
+				FDF2CD82669E4012987D65A7 /* JioSaavn.smplug */,
+				FDF2CD82669E4012987D65A6 /* BilibiliAudio.smplug */,
+				FDF2CD82669E4012987D65A5 /* Piped.smplug */,
+				FDF2CD82669E4012987D65A4 /* YouTubeAudio.smplug */,
 				E265D0F6D10F52F5C1374EEB /* Configuration */,
 				5BB730BF90365122B74925FF /* iosApp */,
 				835615636B5FE86AA850B7DB /* Products */,
@@ -175,6 +187,10 @@
 				FDF2CD82669E4012987D65B1 /* Spotify.smplug in Resources */,
 				FDF2CD82669E4012987D65B3 /* SpicyLyrics.smplug in Resources */,
 				FDF2CD82669E4012987D65B2 /* SoundCloudAudio.smplug in Resources */,
+				FDF2CD82669E4012987D65B7 /* JioSaavn.smplug in Resources */,
+				FDF2CD82669E4012987D65B6 /* BilibiliAudio.smplug in Resources */,
+				FDF2CD82669E4012987D65B5 /* Piped.smplug in Resources */,
+				FDF2CD82669E4012987D65B4 /* YouTubeAudio.smplug in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

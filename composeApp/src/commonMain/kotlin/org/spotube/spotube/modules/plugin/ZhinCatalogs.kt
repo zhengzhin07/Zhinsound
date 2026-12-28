@@ -26,6 +26,14 @@ internal enum class ZhinCatalog(
         "5d83f273d425b18288c9d0bad37f1c4b357182a8f8625a71f161942cb211082e"),
     SoundCloudAudio("SoundCloud Audio", "artemkaVG",
         "119618bade64f3128942827f1a12da991565ae209f8f218279b40d9f04a68710", PluginAbility.AUDIO),
+    YouTubeAudio("YouTube Audio", "mklamaral",
+        "7c87af44df9e1a1fd87cdc46008f9e7a7ea498e75582feb849cbb28ef1b6adc7", PluginAbility.AUDIO),
+    Piped("Piped", "IceDBorn",
+        "740731cb1896504d37d56f468871199ed2e165319288837cba7964fd40228daa", PluginAbility.AUDIO),
+    BilibiliAudio("Bilibili Audio", "蓝色大肥鱼",
+        "405b904fc117f75e8ccac4d06999af098eab383b895aad945e600a76cffc02be", PluginAbility.AUDIO),
+    JioSaavn("JioSaavn", "Piper Plumber",
+        "0fd57de014747b41f68f770e45a74593d610755fd865a827c9798c1b75349858", PluginAbility.AUDIO),
     SpicyLyrics("Spicy Lyrics", "nilscrafthd",
         "b836c13a13cd1c0d5bd74d47b0c604886b1d4be77d7892f4acc7f71d6f491610", PluginAbility.LYRICS);
 
@@ -40,7 +48,7 @@ internal enum class ZhinCatalog(
     fun shouldSelect(state: PluginManagerStates.Data): Boolean =
         installedIn(state) != null && when (this) {
             YouTubeMusic -> ability !in state.selectedPlugins
-            Spotify -> false
+            Spotify, YouTubeAudio, Piped, BilibiliAudio, JioSaavn -> false
             else -> state.selectedPlugins[ability]?.isBuiltIn != false
         }
 
@@ -69,7 +77,8 @@ internal suspend fun PluginManager.provisionZhinCatalogs(
     var current = snapshots.first()
     // Add the alternate first so the default service starts only once.
     for (catalog in listOf(ZhinCatalog.Spotify, ZhinCatalog.YouTubeMusic,
-        ZhinCatalog.SoundCloudAudio, ZhinCatalog.SpicyLyrics)) {
+        ZhinCatalog.SoundCloudAudio, ZhinCatalog.SpicyLyrics, ZhinCatalog.YouTubeAudio,
+        ZhinCatalog.Piped, ZhinCatalog.BilibiliAudio, ZhinCatalog.JioSaavn)) {
         if (preferences.data.first()[catalog.provisioned] == true) continue
         try {
             if (catalog.installedIn(current) == null) {
@@ -77,14 +86,14 @@ internal suspend fun PluginManager.provisionZhinCatalogs(
                 addPluginFromByteArray(bytes)
                 current = withTimeoutOrNull(5_000) {
                     snapshots.first { catalog.installedIn(it) != null }
-                } ?: break
+                } ?: continue
             }
             if (catalog.shouldSelect(current)) {
                 val selected = checkNotNull(catalog.installedIn(current))
                 setSelectedPlugin(catalog.ability, selected)
                 current = withTimeoutOrNull(5_000) {
                     snapshots.first { it.selectedPlugins[catalog.ability]?.id == selected.id }
-                } ?: break
+                } ?: continue
             }
             preferences.edit { it[catalog.provisioned] = true }
         } catch (e: CancellationException) {

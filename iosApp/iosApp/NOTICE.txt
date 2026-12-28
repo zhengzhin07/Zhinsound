@@ -104,3 +104,20 @@ https://github.com/artemkaVG/spotube-plugin-soundcloud-audio/tree/0.1.0
 Spicy Lyrics 0.1.2 © nilscrafthd (AGPL-3.0-or-later)
 https://github.com/nilscrafthd/spotube-plugin-spicy-lyrics/tree/v0.1.2
 Lyrics are provided by Spicy Lyrics and its community.
+
+YouTube Audio 0.1.2 © mklamaral (AGPL-3.0-or-later)
+https://github.com/mklamaral/spotube-plugin-youtube-audio/tree/0.1.2
+
+Piped 0.0.12 © IceDBorn (AGPL-3.0-or-later)
+https://github.com/IceDBorn/spotube-piped-plugin/tree/0.0.12
+
+Bilibili Audio 0.10.4 © 蓝色大肥鱼 (AGPL-3.0-or-later)
+https://github.com/zgy342/spotube-plugin-bilibili/tree/v0.10.4
+
+JioSaavn 0.2.0 © Piper Plumber (AGPL-3.0-or-later)
+https://github.com/piper-plumber/spotube-plugin-jiosaavn/tree/0.2.0
+
+Public Suffix List, Mozilla Public License 2.0
+https://publicsuffix.org/list/public_suffix_list.dat
+https://mozilla.org/MPL/2.0/
+Unmodified local snapshot for offline cookie-domain checks. The normal update policy remains active.
