@@ -28,7 +28,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.spotube.millennium.composables.MillenniumPullToRefreshBox
 import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
 import org.spotube.spotube.core.ui.component.*
@@ -128,8 +127,8 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
                     stringResource(Res.string.common_close), onClick = model::dismiss)
             }
         }
-        MillenniumPullToRefreshBox(isRefreshing = state.loading && state.songs.isNotEmpty(),
-            onRefresh = { model.refresh() }, modifier = Modifier.fillMaxSize()) {
+        ZhinRefresh(refreshing = state.loading && state.songs.isNotEmpty(),
+            onRefresh = { model.refresh() }) {
             VietChartContent(state, model::choose, model::pick)
         }
     }

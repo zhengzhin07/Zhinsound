@@ -161,7 +161,9 @@ internal fun ZhinTabs(
 @Composable
 internal fun ZhinMiniPlayer(
     state: PlayerUiState, modifier: Modifier, canSkip: Boolean, onToggle: () -> Unit, onNext: () -> Unit,
-    onPrevious: (() -> Unit)? = null
+    onPrevious: (() -> Unit)? = null,
+    elapsed: () -> Float = { state.progress },
+    buffered: () -> Float = { state.bufferedProgress }
 ) {
     val tight = LocalDockProgress.current > 0.45f
     val playing = state.isPlaying || state.isBuffering
@@ -170,6 +172,22 @@ internal fun ZhinMiniPlayer(
     val artSize = lerp(43.dp, 36.dp, progress)
     val accent = glassAccent()
     val design = LocalZhin.current
+    if (design is ZhinMiniHost) {
+        val expand = LocalZhinExpand.current
+        design.Mini(modifier.fillMaxWidth().height(56.dp), state.title, state.artists,
+            state.coverModel, playing, tight, isLightAppearance(), canSkip,
+            stringResource(if (playing) Res.string.player_pause_content_description
+                else Res.string.player_play_content_description),
+            stringResource(Res.string.player_next_content_description), elapsed, buffered) { code ->
+            when (code) {
+                0 -> expand()
+                1 -> onToggle()
+                2 -> if (canSkip) onNext()
+                3 -> if (canSkip) onPrevious?.invoke()
+            }
+        }
+        return
+    }
     val forward by rememberUpdatedState(onNext)
     val back by rememberUpdatedState(onPrevious)
     val swipe = if (!canSkip) Modifier else Modifier.pointerInput(state.currentQueueEntry) {
@@ -196,8 +214,8 @@ internal fun ZhinMiniPlayer(
             Box(Modifier.size(artSize).drawBehind {
                 val line = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 drawCircle(ink.copy(.19f), style = line)
-                drawArc(accent.copy(.36f), -90f, state.bufferedProgress.coerceIn(0f, 1f) * 360f, false, style = line)
-                drawArc(accent, -90f, state.progress.coerceIn(0f, 1f) * 360f, false, style = line)
+                drawArc(accent.copy(.36f), -90f, buffered().coerceIn(0f, 1f) * 360f, false, style = line)
+                drawArc(accent, -90f, elapsed().coerceIn(0f, 1f) * 360f, false, style = line)
             }.padding(1.dp).clip(CircleShape).background(ZhinSky),
                 contentAlignment = Alignment.Center) {
                 AppIcon(Iconsax.IconsaxMusic, null, Modifier.size(20.dp), tint = Color.White)

@@ -43,6 +43,7 @@ import org.spotube.spotube.core.audioplayer.equalizer.EqualizerCurve
 import org.spotube.spotube.modules.settings.SettingsRepository
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
@@ -117,6 +118,10 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
     actual override val completionFlow: Flow<Unit> = _completion.asSharedFlow()
     actual override val errorFlow: Flow<Throwable> = _error.asSharedFlow()
 
+    private var lastSessionTime = -1L
+    private var lastSessionDuration = -1L
+    private var lastSessionItem: MediaItem? = null
+
     private val engineListener = object : NativePlayerListener {
         override fun onState(state: NativePlayerState) {
             if (disposed) return
@@ -141,7 +146,14 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
                         _duration.value.inWholeMilliseconds / 1000.0,
                         false)
                 }
-                NativePlayerState.ENDED -> scope.launch { lock.withLock { onMediaEndedLocked() } }
+                NativePlayerState.ENDED -> {
+                    val finished = _currentMediaItem.value
+                    scope.launch {
+                        lock.withLock {
+                            if (engineHasMedia && finished === _currentMediaItem.value) onMediaEndedLocked()
+                        }
+                    }
+                }
             }
         }
 
@@ -149,6 +161,15 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
             if (disposed || positionMs < 0) return
             positionClock.report(positionMs)
             _position.tryEmit(positionMs.milliseconds)
+            // iOS extrapolates elapsed time at the reported rate. Keep the exact clock for
+            // lyrics and seeking, but avoid rebuilding MPNowPlayingInfo on every VLC tick.
+            val duration = _duration.value.inWholeMilliseconds
+            val delta = positionMs - lastSessionTime
+            if (_currentMediaItem.value === lastSessionItem && duration == lastSessionDuration &&
+                delta in 0L..1_999L) return
+            lastSessionItem = _currentMediaItem.value
+            lastSessionDuration = duration
+            lastSessionTime = positionMs
             mediaSession.update(
                 _currentMediaItem.value,
                 positionMs / 1000.0,
@@ -173,7 +194,7 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
         mediaSession.configure(
             onPlay = { scope.launch { play() } },
             onPause = { scope.launch { pause() } },
-            onSeek = { seconds -> scope.launch { seekTo(seconds.milliseconds) } },
+            onSeek = { position -> scope.launch { seekTo(position.seconds) } },
             onNext = { scope.launch { skipToNext() } },
             onPrevious = { scope.launch { skipToPrevious() } })
     }
@@ -226,8 +247,10 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
             currentIndex < currentPlaylist.lastIndex -> playIndexLocked(currentIndex + 1)
             _loopState.value == LoopState.ALL -> playIndexLocked(0)
             else -> {
-                _playerState.tryEmit(PlayerState.COMPLETED)
                 engineHasMedia = false
+                mediaSession.update(_currentMediaItem.value, _position.value.inWholeMilliseconds / 1000.0,
+                    _duration.value.inWholeMilliseconds / 1000.0, false)
+                _playerState.tryEmit(PlayerState.COMPLETED)
             }
         }
     }
@@ -285,6 +308,8 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
                 pendingStartMs = targetMs
             }
             _position.tryEmit(targetMs.milliseconds)
+            mediaSession.update(_currentMediaItem.value, targetMs / 1000.0,
+                _duration.value.inWholeMilliseconds / 1000.0, _playerState.value == PlayerState.PLAYING)
         }
     }
 

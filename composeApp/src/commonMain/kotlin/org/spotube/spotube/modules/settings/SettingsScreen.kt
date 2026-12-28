@@ -24,6 +24,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import org.spotube.spotube.core.ui.theming.isLightAppearance
+import org.spotube.spotube.core.ui.theming.AppTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -105,6 +110,12 @@ private fun CompactSettingsScreen(settingsViewModel: SettingsViewModel) {
             ZhinHeading(stringResource(Res.string.settings_screen_title)) {
                 ZhinGlass { ApplicationBackButton() }
             }
+            val host = LocalZhin.current as? ZhinSettingsHost
+            if (host != null) {
+                val filter by settingsViewModel.sectionFilter.collectAsStateWithLifecycle()
+                host.Search(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(104.dp),
+                    settingsSearchCatalog(), filter.query, isLightAppearance(), settingsViewModel::filterSections)
+            }
         } else ApplicationMainBar(
             title = {
                 Text(stringResource(Res.string.settings_screen_title))
@@ -135,6 +146,9 @@ private fun CompactSettingsContent(
             platformType == PlatformType.MacOS
 
     val listState = rememberLazyListState()
+    val selection by settingsViewModel.sectionFilter.collectAsStateWithLifecycle()
+    val selected = if (LocalZhin.current is ZhinSettingsHost) selection else SettingsViewModel.SectionFilter()
+    LaunchedEffect(selected.mask) { listState.scrollToItem(0) }
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
@@ -143,28 +157,32 @@ private fun CompactSettingsContent(
                 .align(Alignment.TopCenter)
                 .verticalScrollbar(listState),
             contentPadding = contentPadding) {
-            pluginsSection(
+            if (selected.mask == 0) item {
+                Text(stringResource(Res.string.zhin_no_settings), color = AppTheme.colors.onSurface,
+                    modifier = Modifier.padding(20.dp))
+            }
+            if (selected.includes(0)) pluginsSection(
                 navigatorCommands = navigatorCommands)
             if (settings != null) {
-                languageRegionSection(
+                if (selected.includes(1)) languageRegionSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
-                appearanceSection(
+                if (selected.includes(2)) appearanceSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel,
                     themesPageNavigation = navigatorCommands)
-                playbackSection(
+                if (selected.includes(3)) playbackSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel,
                     navigatorCommands = navigatorCommands,
                     requestLocalNetworkPermission = requestLocalNetworkPermission)
-                jamSection(
+                if (selected.includes(4)) jamSection(
                     settings = settings,
                     navigationCommands = navigatorCommands)
-                cacheSection(
+                if (selected.includes(5)) cacheSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
-                downloadsSection(
+                if (selected.includes(6)) downloadsSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
                 if (isDesktopPlatform) {
@@ -172,13 +190,67 @@ private fun CompactSettingsContent(
                         settings = settings,
                         settingsViewModel = settingsViewModel)
                 }
-                updatesSection(
+                if (selected.includes(7)) updatesSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
             }
-            supportSection()
+            if (selected.includes(8)) supportSection()
             // Must stay reachable when the settings fail to load
-            developersSection(navigationCommands = navigatorCommands)
+            if (selected.includes(9)) developersSection(navigationCommands = navigatorCommands)
         }
+    }
+}
+
+// First row holds localized field labels. The remaining row order matches the sections above.
+@Composable
+private fun settingsSearchCatalog(): String {
+    val groups = listOf(
+        listOf(stringResource(Res.string.zhin_find_settings),
+            stringResource(Res.string.common_cancel),
+            stringResource(Res.string.zhin_clear)),
+        listOf(stringResource(Res.string.settings_section_plugins),
+            stringResource(Res.string.settings_plugins_manage_title),
+            stringResource(Res.string.zhin_sources)),
+        listOf(stringResource(Res.string.settings_section_language_region),
+            stringResource(Res.string.settings_language_title),
+            stringResource(Res.string.settings_country_title)),
+        listOf(stringResource(Res.string.settings_section_appearance),
+            stringResource(Res.string.settings_appearance_title),
+            stringResource(Res.string.settings_theme_title),
+            stringResource(Res.string.settings_accent_title),
+            stringResource(Res.string.settings_palette_title)),
+        listOf(stringResource(Res.string.settings_section_playback),
+            stringResource(Res.string.settings_streaming_format_title),
+            stringResource(Res.string.settings_streaming_quality_title),
+            stringResource(Res.string.settings_blacklist_title),
+            stringResource(Res.string.settings_enable_endless_playback_title),
+            stringResource(Res.string.settings_crossfade_title),
+            stringResource(Res.string.settings_loudness_normalization_title),
+            stringResource(Res.string.settings_smart_transitions_title),
+            stringResource(Res.string.settings_playback_port_title),
+            stringResource(Res.string.player_equalizer),
+            stringResource(Res.string.settings_allow_remote_control_title)),
+        listOf(stringResource(Res.string.settings_section_jam),
+            stringResource(Res.string.settings_jam_server_title)),
+        listOf(stringResource(Res.string.settings_section_caching),
+            stringResource(Res.string.settings_cache_folder_title),
+            stringResource(Res.string.settings_cache_size_limit_title),
+            stringResource(Res.string.settings_enable_music_caching_title)),
+        listOf(stringResource(Res.string.settings_section_downloads),
+            stringResource(Res.string.settings_download_folder_title),
+            stringResource(Res.string.settings_download_format_title),
+            stringResource(Res.string.settings_download_quality_title),
+            stringResource(Res.string.settings_download_storage_title),
+            stringResource(Res.string.settings_local_media_folders_title)),
+        listOf(stringResource(Res.string.settings_section_updates),
+            stringResource(Res.string.settings_updates_auto_check_title)),
+        listOf(stringResource(Res.string.settings_section_about),
+            stringResource(Res.string.project_info_title)),
+        listOf(stringResource(Res.string.settings_section_developers),
+            stringResource(Res.string.logs_title),
+            stringResource(Res.string.logs_action_report)),
+    )
+    return groups.joinToString("\n") { group ->
+        group.joinToString("\t") { it.replace('\n', ' ').replace('\t', ' ') }
     }
 }

@@ -1,5 +1,12 @@
 # Tiến độ Zhinsound iOS
 
+### 31. Zhinsound 18 · Làm mới, phát tiếp và kính iOS
+
+- Giữ bundle `app.zhinsound.player`. Mini player và tab dùng chung `ZhinCapsule` đặt trên trang Compose, kính gốc iOS 26 và vật liệu mờ ở bản cũ. Giữ thao tác vuốt, ảnh bìa, vòng tiến độ và điều khiển. Nút trong trình phát mở rộng chỉ dùng nền của trình phát. Kéo làm mới Trang chủ hiển thị vòng xoay.
+- SettingsKit lập chỉ mục 10 nhóm cài đặt, hỗ trợ tiếng Việt không dấu. LiquidGlassKit cung cấp ô tìm kiếm và nút lọc nhóm trên iOS 17 trở lên. Danh sách giữ các điều khiển gốc. Xem phiên bản nguồn và hai giấy phép MIT trong `iosApp/iosApp/NOTICE.txt`.
+- Bài trên Trang chủ dùng hàng chờ nạp dần. Khi hết hàng chờ, Phát liên tục có thể phát đề xuất tiếp theo nếu nguồn trả về bài hợp lệ. Xử lý tín hiệu kết thúc VLC một lần. Tách đồng hồ tiến độ khỏi cập nhật toàn trang, giảm số điểm ảnh nền chuyển động và ngừng vẽ nền khi bị che.
+- Đã chạy 7 trường hợp tìm Cài đặt bằng Swift. Workflow kiểm tra bản thật và hai kích cỡ iPhone mô phỏng, gồm màn Cài đặt có mini player và phép thử chuyển giữa hai tệp im lặng chỉ tạo ở trình mô phỏng. Chờ kết quả trước khi kết luận về iOS. Chưa đo máy thật.
+
 ### 30. Đã xuất Zhinsound 6.3.0 build 17 cho iPhone
 
 [IPA chưa ký](https://github.com/zhengzhin07/Zhinsound/actions/runs/52239469884/artifacts/18032010488) · [Mã nguồn cùng phiên bản](https://github.com/zhengzhin07/Zhinsound/actions/runs/52239469884/artifacts/18032270149) · [16 ảnh iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52241811444/artifacts/18028644645) · [Commit](https://github.com/zhengzhin07/Zhinsound/tree/4a3a101)

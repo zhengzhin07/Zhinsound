@@ -93,7 +93,8 @@ fun AppFloatingPlayer(
     audioPlayer: AudioPlayerInterface = koinInject(),
     audioPlayerQueue: AudioPlayerQueue = koinInject()
 ) {
-    val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
+    val glassPlayer = org.spotube.spotube.core.ui.component.LocalZhin.current != null
+    val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue, observePosition = !glassPlayer)
     val scope = rememberCoroutineScope()
     val albumArtModifier =
         rememberSharedAlbumArtModifier(sharedTransitionScope, animatedVisibilityScope)
@@ -110,10 +111,15 @@ fun AppFloatingPlayer(
 
     if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
         val guest = koinInject<JamRoomService>().role.collectAsState().value == JamRole.Guest
+        val clock = koinInject<org.spotube.spotube.core.audioplayer.crossfade.NowPlayingDisplay>()
+        val elapsed = clock.position.collectAsState()
+        val buffered = audioPlayer.bufferingPositionFlow.collectAsState()
         ZhinMiniPlayer(playerUiState, if (onExpand == null) modifier else modifier.clickable(onClick = onExpand),
             !guest, ::onPlayPause,
             onNext = { if (!guest) scope.launch { audioPlayer.skipToNext() } },
-            onPrevious = { if (!guest) scope.launch { audioPlayer.skipToPrevious() } })
+            onPrevious = { if (!guest) scope.launch { audioPlayer.skipToPrevious() } },
+            elapsed = { playbackProgress(elapsed.value, playerUiState.seekDuration) },
+            buffered = { playbackProgress(buffered.value, playerUiState.seekDuration) })
         return
     }
 

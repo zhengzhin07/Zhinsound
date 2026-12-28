@@ -9,7 +9,25 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.viewinterop.UIKitViewController
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import org.spotube.spotube.core.ui.component.ZhinIslandHost
+import org.spotube.spotube.core.ui.component.ZhinSettingsHost
+import androidx.compose.runtime.key
 import platform.UIKit.UIViewController
+import platform.UIKit.UIImage
+import org.spotube.spotube.core.ui.component.ZhinMiniHost
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.SingletonImageLoader
+import coil3.BitmapImage
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSData
+import platform.Foundation.create
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -23,7 +41,17 @@ fun interface ZhinActionSink {
     fun action(code: Int)
 }
 
+fun interface ZhinSettingsSink {
+    fun filter(query: String, mask: Int)
+}
+
 interface ZhinUIKit {
+    fun settingsSearch(catalog: String, query: String, light: Boolean, sink: ZhinSettingsSink): UIViewController
+    fun createMini(sink: ZhinActionSink): UIViewController
+    fun applyMini(controller: UIViewController, title: String, artist: String, playing: Boolean,
+                  tight: Boolean, light: Boolean, canSkip: Boolean, toggleText: String, nextText: String)
+    fun miniArtwork(controller: UIViewController, image: UIImage?)
+    fun miniProgress(controller: UIViewController, elapsed: Float, buffered: Float)
     fun glassOptions(): Int
     fun createIsland(toolbar: Boolean, sink: ZhinActionSink): UIViewController
     fun applyIsland(controller: UIViewController, selected: Int, first: String, second: String, third: String, light: Boolean)
@@ -32,7 +60,7 @@ interface ZhinUIKit {
 }
 
 class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
-    internal val design = IosDesign(kit)
+    internal val design = IosDesign(kit, review == "player")
 
     fun updateAccessibility(motion: Boolean, transparency: Boolean) {
         design.reduceMotion = motion
@@ -40,7 +68,7 @@ class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
     }
 }
 
-internal class IosDesign(private val kit: ZhinUIKit) : ZhinDesign, ZhinIslandHost {
+internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: Boolean = false) : ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost {
     private var options by mutableStateOf(kit.glassOptions())
     override val tintedGlass get() = (options and 1) != 0
     override val clearGlass get() = (options and 2) != 0
@@ -71,6 +99,76 @@ internal class IosDesign(private val kit: ZhinUIKit) : ZhinDesign, ZhinIslandHos
             )
         )
     }
+    @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
+    @Composable
+    override fun Search(modifier: Modifier, catalog: String, query: String, light: Boolean, onChange: (String, Int) -> Unit) {
+        if (LocalZhinCovered.current) {
+            Spacer(modifier)
+            return
+        }
+        val current by rememberUpdatedState(onChange)
+        key(catalog, light) {
+            UIKitViewController(
+                factory = { kit.settingsSearch(catalog, query, light, ZhinSettingsSink { value, mask -> current(value, mask) }) },
+                modifier = modifier,
+                properties = UIKitInteropProperties(
+                    interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                    isNativeAccessibilityEnabled = true,
+                    placedAsOverlay = true
+                )
+            )
+        }
+    }
+
+    @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class, BetaInteropApi::class)
+    @Composable
+    override fun Mini(modifier: Modifier, title: String, artist: String, cover: Any?, playing: Boolean,
+                      tight: Boolean, light: Boolean, canSkip: Boolean, toggleText: String, nextText: String,
+                      elapsed: () -> Float, buffered: () -> Float, onAction: (Int) -> Unit) {
+        if (LocalZhinCovered.current) {
+            Spacer(modifier)
+            return
+        }
+        val current by rememberUpdatedState(onAction)
+        val host = remember { kit.createMini(ZhinActionSink { code -> current(code) }) }
+        val position by rememberUpdatedState(elapsed)
+        val buffer by rememberUpdatedState(buffered)
+        LaunchedEffect(host) {
+            snapshotFlow { position() to buffer() }.collect { (value, loaded) ->
+                kit.miniProgress(host, value, loaded)
+            }
+        }
+        val context = LocalPlatformContext.current
+        LaunchedEffect(cover, host) {
+            kit.miniArtwork(host, null)
+            if (cover == null) return@LaunchedEffect
+            // Share Coil's thumbnail cache. Do not re-fetch a full cover in the native host.
+            val request = ImageRequest.Builder(context).data(cover).size(144, 144).build()
+            val source = SingletonImageLoader.get(context).execute(request).image as? BitmapImage
+                ?: return@LaunchedEffect
+            val data = withContext(Dispatchers.Default) {
+                val image = org.jetbrains.skia.Image.makeFromBitmap(source.bitmap)
+                val bytes = try {
+                    val encoded = image.encodeToData() ?: return@withContext null
+                    try { encoded.bytes } finally { encoded.close() }
+                } finally { image.close() }
+                if (bytes.isEmpty()) null else bytes.usePinned {
+                    NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong())
+                }
+            }
+            if (data != null) kit.miniArtwork(host, UIImage(data = data))
+        }
+        UIKitViewController(
+            factory = { host }, modifier = modifier,
+            update = { kit.applyMini(it, title, artist, playing, tight, light, canSkip, toggleText, nextText) },
+            properties = UIKitInteropProperties(
+                interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                isNativeAccessibilityEnabled = true,
+                placedAsOverlay = true
+            )
+        )
+    }
+
     override var reduceMotion by mutableStateOf(false)
     override var reduceTransparency by mutableStateOf(false)
     override fun feedback() = kit.feedback()

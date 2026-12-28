@@ -1609,4 +1609,6 @@
     <string name="zhin_glass_clear">Glass clarity</string>
     <string name="zhin_glass_options">Glass and quick controls</string>
     <string name="zhin_discover_more">Explore more</string>
+    <string name="zhin_find_settings">Find a settings group</string>
+    <string name="zhin_no_settings">No matching settings group.</string>
 </resources>

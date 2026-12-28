@@ -24,6 +24,10 @@ import org.spotube.millennium.composables.MillenniumSeparator
 import org.spotube.millennium.theme.MillenniumTheme
 import org.spotube.millennium.theme.millenniumSurface
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import org.spotube.spotube.core.ui.component.LocalZhin
+import org.spotube.spotube.core.ui.theming.isLightAppearance
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -100,7 +104,7 @@ internal fun LazyListScope.settingsSectionHeader(title: StringResource) {
         Text(
             text = stringResource(title),
             style = AppTheme.typography.labelMedium,
-            color = Color.Gray,
+            color = if (LocalZhin.current != null) AppTheme.colors.onSurface.copy(.80f) else Color.Gray,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -220,17 +224,31 @@ internal fun normalizePath(path: String): String {
 internal fun LazyListScope.settingsSectionCard(
     items: List<@Composable () -> Unit>) {
     item {
-        val ios = org.spotube.spotube.core.ui.component.LocalZhin.current != null
+        val design = LocalZhin.current
+        val ios = design != null
+        val panel = if (design != null) {
+            // LiquidGlassKit's material, edge highlight and fallback in a single Compose
+            // layer per group. No separate UIKit views inside a scrolling LazyColumn.
+            val shape = RoundedCornerShape(20.dp)
+            val light = isLightAppearance()
+            val base = when {
+                light -> Color.White
+                design.tintedGlass -> Color(0xFF183754)
+                else -> Color(0xFF262831)
+            }
+            val opacity = if (design.reduceTransparency) 1f else if (design.clearGlass) .48f else .82f
+            val rim = if (light) Color(0xFF214976) else Color.White
+            Modifier.clip(shape).background(base.copy(opacity))
+                .background(Brush.verticalGradient(listOf(Color.White.copy(.065f), Color.Transparent)))
+                .border(.75.dp, Brush.linearGradient(listOf(rim.copy(.26f), rim.copy(.06f), rim.copy(.18f))), shape)
+        } else Modifier.millenniumSurface(
+            background = appPanelBrush(), shape = AppTheme.shapes.medium,
+            borderColor = MillenniumTheme.colors.border, borderWidth = 1.dp, shadowElevation = 6.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = if (ios) 16.dp else 8.dp, vertical = 4.dp)
-                .millenniumSurface(
-                    background = appPanelBrush(),
-                    shape = if (ios) androidx.compose.foundation.shape.RoundedCornerShape(20.dp) else AppTheme.shapes.medium,
-                    borderColor = MillenniumTheme.colors.border,
-                    borderWidth = if (ios) 0.dp else 1.dp,
-                    shadowElevation = if (ios) 0.dp else 6.dp)
+                .then(panel)
                 .padding(top = 4.dp, bottom = 4.dp)
         ) {
             items.forEachIndexed { index, content ->

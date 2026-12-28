@@ -51,7 +51,7 @@ internal fun ZhinPlayer(
                 0f to Color(0x99000000), .27f to Color.Transparent,
                 .55f to Color(0xCA0E0E10), 1f to Color(0xFE0E0E10))))
         } else if (appearance?.reduceTransparency != true) {
-            ZhinFlowBackground(state.coverModel, playing, Modifier.matchParentSize())
+            ZhinFlowBackground(state.coverModel, playing && LocalZhinPlayerActive.current, Modifier.matchParentSize())
         }
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val height = maxHeight

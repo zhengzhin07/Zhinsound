@@ -36,6 +36,14 @@ class SettingsViewModel(
     private val paths: Paths
 ) : ViewModel(), SettingsProvider {
     override val settingsState = repository.userSettings
+    internal data class SectionFilter(val query: String = "", val mask: Int = -1) {
+        fun includes(index: Int): Boolean = (mask and (1 shl index)) != 0
+    }
+    private val filter = MutableStateFlow(SectionFilter())
+    internal val sectionFilter = filter.asStateFlow()
+    internal fun filterSections(query: String, mask: Int) {
+        filter.value = SectionFilter(query, mask)
+    }
 
     private val _isEqualizerOpen = MutableStateFlow(false)
     val isEqualizerOpen: StateFlow<Boolean> = _isEqualizerOpen.asStateFlow()

@@ -33,6 +33,8 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResul
 import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationStrategy
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.core.playback.SequentialLazyQueuePager
+import org.spotube.spotube.modules.home.ChartSong
+import org.spotube.spotube.modules.home.VietChartPager
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -67,6 +69,55 @@ class DeviceAudioPlayerQueueLazyTest {
     @AfterTest
     fun teardown() {
         stopKoin()
+    }
+
+    @Test
+    fun recommendationsAfterCompletionStartTheNextTrackOnlyOnce() = runTest {
+        fakePlugin.setPlugin(FakePluginService(FakeMetadataTrackAPI(listOf(track("a"), track("b"), track("b")))))
+        val queue = createQueue()
+        queue.load(listOf(entry("a")))
+        awaitCondition { queue.queueFlow.value.size == 1 }
+        fakePlayer.setPlayerState(PlayerState.COMPLETED)
+        awaitCondition { fakePlayer.playerStateFlow.value == PlayerState.PLAYING }
+        assertEquals("Track b", fakePlayer.currentMediaItemFlow.value?.title)
+        assertEquals(2, fakePlayer.playlistFlow.value.size)
+        assertEquals(1, fakePlayer.jumpToCallCount)
+    }
+
+    @Test
+    fun lateChartLookupAdvancesWithoutStartingFromTheBeginning() = runTest {
+        val pending = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        val songs = (0..8).map { ChartSong("$it", "Track $it", "Artist", null, "", "", it + 1) }
+        val pager = VietChartPager(songs, "3", "3", { true }) { song ->
+            pending.complete(Unit)
+            resume.await()
+            when (song.id) {
+                "4" -> null
+                "5" -> track("3")
+                else -> track(song.id)
+            }
+        }
+        val queue = createQueue()
+        queue.loadLazy(listOf(entry("3")), pager = pager)
+        withContext(Dispatchers.IO) { withTimeout(3000L) { pending.await() } }
+        fakePlayer.setPlayerState(PlayerState.COMPLETED)
+        resume.complete(Unit)
+        awaitCondition { fakePlayer.playlistFlow.value.size >= 4 }
+        assertEquals(listOf("Track 3","Track 6","Track 7","Track 8"), fakePlayer.playlistFlow.value.map { it.title })
+        assertEquals("Track 6", fakePlayer.currentMediaItemFlow.value?.title)
+        assertEquals(1, fakePlayer.jumpToCallCount)
+    }
+
+    @Test
+    fun chartContinuationWrapsOnceAndStopsWhenSourceChanges() = runTest {
+        val songs = (0..2).map { ChartSong("$it", "Track $it", "Artist", null, "", "", it + 1) }
+        var eligible = true
+        val pager = VietChartPager(songs, "2", "2", { eligible }) { track(it.id) }
+        assertEquals("0", (pager.nextBatch().single() as QueueEntry.StreamingTrack).track.id)
+        eligible = false
+        assertTrue(pager.nextBatch().isEmpty())
+        assertTrue(!pager.hasMore)
     }
 
     private fun createQueue() = DeviceAudioPlayerQueue(

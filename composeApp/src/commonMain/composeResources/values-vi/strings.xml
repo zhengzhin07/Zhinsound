@@ -964,4 +964,6 @@
     <string name="zhin_glass_clear">Đổi độ trong của kính</string>
     <string name="zhin_glass_options">Tùy chỉnh kính và thao tác nhanh</string>
     <string name="zhin_discover_more">Khám phá thêm</string>
+    <string name="zhin_find_settings">Tìm nhóm cài đặt</string>
+    <string name="zhin_no_settings">Không tìm thấy nhóm cài đặt phù hợp.</string>
 </resources>

@@ -45,6 +45,11 @@ import org.spotube.spotube.modules.plugin.ZhinCatalog
 import org.spotube.spotube.modules.plugin.provisionZhinCatalogs
 import org.spotube.spotube.modules.welcome.WelcomeRepository
 import platform.Foundation.NSBundle
+import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
+import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.audioplayer.PlayerState
+import org.spotube.spotube.core.audioplayer.QueueEntry
+import kotlinx.coroutines.flow.combine
 
 fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(configure = {
     // Before anything else, so that startup crashes are recorded
@@ -95,9 +100,11 @@ fun InitNewPipe(
     }
 }
 
-/** Simulator review only. Resolve interfaces without starting playback or logging account data. */
+/** Simulator review only. Only player/mini use the silent local fixtures. */
 @Composable
 private fun VerifyCatalogServices(scene: String) {
+    val queue = koinInject<AudioPlayerQueue>()
+    val audio = koinInject<AudioPlayerInterface>()
     val manager = koinInject<PluginManager>()
     LaunchedEffect(scene) {
         val result = runCatching {
@@ -117,6 +124,39 @@ private fun VerifyCatalogServices(scene: String) {
                     manager.withPluginService(alternative) {
                         metadataBrowseAPI
                         check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
+                    }
+                }
+                if (scene == "player" || scene == "mini") {
+                    val cache = manager.paths.getApplicationCacheDirPath().toPath()
+                    val first = (cache / "review-a.wav").toString()
+                    val second = (cache / "review-b.wav").toString()
+                    val art = FileSystem.SYSTEM.read(cache / "review-cover.png") { readByteArray() }
+                    val tracks = listOf(
+                        QueueEntry.LocalTrack("01", listOf("Zhinsound"), 4000L, null, art, first),
+                        QueueEntry.LocalTrack("02", listOf("Zhinsound"), 60000L, null, art, second)
+                    )
+                    if (scene == "mini") {
+                        queue.load(listOf(tracks.last()), autoPlay = false)
+                        withTimeout(10_000) { audio.currentMediaItemFlow.first { it?.url == second } }
+                        return@withTimeout "ready generation=" + data.generation
+                    }
+                    queue.load(tracks, autoPlay = true)
+                    val timeline = combine(audio.currentMediaItemFlow, audio.playerStateFlow, audio.positionFlow) { item, status, time ->
+                        Triple(item?.url, status, time.inWholeMilliseconds)
+                    }
+                    timeline.first { it.first == first && it.second == PlayerState.PLAYING && it.third > 200 }
+                    timeline.first { it.first == second && it.second == PlayerState.PLAYING && it.third in 200L..3_999L }
+                    val intervals = mutableListOf<Long>()
+                    var prev = androidx.compose.runtime.withFrameNanos { it }
+                    repeat(150) {
+                        val next = androidx.compose.runtime.withFrameNanos { it }
+                        intervals += (next - prev) / 1000
+                        prev = next
+                    }
+                    intervals.sort()
+                    FileSystem.SYSTEM.write(cache / "zhin-player-metrics.txt") {
+                        writeUtf8("naturalEnd=01->02 frames=150 medianUs=" + intervals[74] +
+                            " p95Us=" + intervals[142] + " over33ms=" + intervals.count { it > 33333 })
                     }
                 }
                 "ready generation=" + data.generation

@@ -148,7 +148,11 @@ class FakeAudioPlayer : AudioPlayerInterface {
     }
 
     override suspend fun skipToNext() {
-        TODO("Not yet implemented")
+        val current = _playlistFlow.value.indexOf(_currentMediaItemFlow.value)
+        if (current >= 0 && current < _playlistFlow.value.lastIndex) {
+            jumpTo(current + 1)
+            _playerStateFlow.value = PlayerState.PLAYING
+        }
     }
 
     override suspend fun skipToPrevious() {

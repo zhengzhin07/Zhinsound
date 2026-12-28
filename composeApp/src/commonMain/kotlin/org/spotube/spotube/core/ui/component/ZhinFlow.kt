@@ -28,9 +28,11 @@ internal expect class ZhinWarp() {
 internal fun ZhinFlowBackground(model: Any?, playing: Boolean, modifier: Modifier = Modifier) {
     val still = LocalZhin.current?.reduceMotion == true
     val warp = remember { ZhinWarp() }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val foreground by lifecycle.currentStateFlow.collectAsState()
     var seconds by remember { mutableFloatStateOf(12f) }
-    LaunchedEffect(playing, still) {
-        if (!playing || still) return@LaunchedEffect
+    LaunchedEffect(playing, still, foreground) {
+        if (!playing || still || !foreground.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now ->
@@ -44,12 +46,15 @@ internal fun ZhinFlowBackground(model: Any?, playing: Boolean, modifier: Modifie
         }
     }
     Box(modifier.clipToBounds().background(Color(0xFF0E0E10))) {
-        Box(Modifier.matchParentSize().graphicsLayer {
-            // Read only in the layer phase, so the screen never recomposes for the animation.
-            renderEffect = warp.effect(size.width, size.height, seconds)
-            clip = true
-        }) {
-            AsyncImage(model, null, Modifier.fillMaxSize().blur(70.dp), contentScale = ContentScale.Crop)
+        // Keep the moving wash at quarter width and height. The sharp sleeve is a separate
+        // image. Apply scaling outside the shader so its input has only 1/16 as many pixels.
+        Box(Modifier.align(androidx.compose.ui.Alignment.Center).fillMaxSize(.25f)
+            .graphicsLayer { scaleX = 4.05f; scaleY = 4.05f }
+            .graphicsLayer {
+                renderEffect = warp.effect(size.width, size.height, seconds)
+                clip = true
+            }) {
+            AsyncImage(model, null, Modifier.fillMaxSize().blur(17.5.dp), contentScale = ContentScale.Crop)
         }
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color(0x73000000), .5f to Color(0x66000000), 1f to Color(0xB3000000))))

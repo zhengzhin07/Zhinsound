@@ -21,7 +21,19 @@ for family in compact large; do
     xcrun simctl install "$device" "$app"
     container="$(xcrun simctl get_app_container "$device" "$bundle" data)"
     rm -f "$container/Library/Caches/zhin-glass-state.txt"
-    for scene in first plugins settings library search welcome glass home; do
+    # Real VLC end-of-media test. These files live only inside the simulator cache.
+    python3 - "$container/Library/Caches" <<'PY'
+from pathlib import Path
+import shutil, sys, wave
+cache = Path(sys.argv[1])
+cache.mkdir(parents=True, exist_ok=True)
+shutil.copyfile("composeApp/src/commonMain/composeResources/drawable/zhin_mark.png", cache / "review-cover.png")
+for letter, seconds in (("a", 4), ("b", 60)):
+    with wave.open(str(cache / f"review-{letter}.wav"), "wb") as stream:
+        stream.setparams((1, 2, 44100, 0, "NONE", "NONE"))
+        stream.writeframes(bytes(seconds * 44100 * 2))
+PY
+    for scene in first plugins settings library search welcome glass home mini player; do
         launch="$(xcrun simctl launch --terminate-running-process "$device" "$bundle" -ZhinReview "$scene" -AppleLanguages '(vi)' -AppleLocale vi_VN)"
         pid="$(echo "$launch" | awk '{print $NF}')"
         proof="$container/Library/Caches/zhin-$scene.txt"
@@ -44,7 +56,10 @@ for family in compact large; do
             exit 1
         fi
     done
-    for state in first plugins settings library search welcome glass home; do
+    cp "$container/Library/Caches/zhin-player-metrics.txt" "$screens/$family-player-metrics.txt"
+    cat "$screens/$family-player-metrics.txt"
+    echo
+    for state in first plugins settings library search welcome glass home mini player; do
         grep -qx 'ready generation=2' "$screens/$family-$state.txt"
     done
     cmp "$screens/$family-first.txt" "$screens/$family-home.txt"

@@ -41,6 +41,9 @@ data class LazyQueueProgress(
  * Implementations are stateful and invoked sequentially under the queue's paging lock.
  */
 interface LazyQueuePager {
+    /** Point lookups can ask for a shorter window than paginated collections. */
+    val lookaheadThreshold: Int get() = 10
+
     /** Total tracks in the backing collection when known; null if indeterminate. */
     val totalCount: Int?
 

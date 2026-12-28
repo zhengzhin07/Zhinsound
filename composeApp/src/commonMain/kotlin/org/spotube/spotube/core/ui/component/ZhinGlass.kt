@@ -46,6 +46,7 @@ import org.spotube.spotube.core.ui.theming.isLightAppearance
 
 /** Installed by the iOS host. Other platforms continue using their existing layout. */
 internal interface ZhinDesign {
+    val reviewPlayer: Boolean get() = false
     val reduceMotion: Boolean
     val reduceTransparency: Boolean
     val tintedGlass: Boolean get() = true
@@ -55,6 +56,20 @@ internal interface ZhinDesign {
 }
 
 /** SwiftUI owns only these controls. Navigation and player state stay in Compose. */
+internal interface ZhinSettingsHost {
+    @Composable
+    fun Search(modifier: Modifier, catalog: String, query: String, light: Boolean, onChange: (String, Int) -> Unit)
+}
+
+internal val LocalZhinExpand = staticCompositionLocalOf<() -> Unit> { {} }
+
+internal interface ZhinMiniHost {
+    @Composable
+    fun Mini(modifier: Modifier, title: String, artist: String, cover: Any?, playing: Boolean,
+             tight: Boolean, light: Boolean, canSkip: Boolean, toggleText: String, nextText: String,
+             elapsed: () -> Float, buffered: () -> Float, onAction: (Int) -> Unit)
+}
+
 internal interface ZhinIslandHost {
     @Composable
     fun Island(modifier: Modifier, toolbar: Boolean, selected: Int, labels: List<String>,
@@ -64,6 +79,7 @@ internal interface ZhinIslandHost {
 internal val LocalZhin = staticCompositionLocalOf<ZhinDesign?> { null }
 // A native control rendered above Metal must leave hit testing when a sheet covers the page.
 internal val LocalZhinCovered = compositionLocalOf { false }
+internal val LocalZhinPlayerActive = compositionLocalOf { true }
 @Composable
 internal fun glassAccent(): Color = when {
     LocalZhin.current?.tintedGlass == false -> if (isLightAppearance()) Color(0xFF171D26) else Color.White
@@ -94,7 +110,10 @@ internal fun ZhinGlass(
         if (design != null && !design.reduceTransparency) {
             val clear = design.clearGlass
             val ocean = design.tintedGlass
-            key(clear, ocean, light) { design.Material(Modifier.matchParentSize()) }
+            // UIKit underlays punch through the Metal canvas. Controls inside a player
+            // sheet must sample only its own blurred art, never the collection below.
+            if (!darkSurface) key(clear, ocean, light) { design.Material(Modifier.matchParentSize()) }
+            else Box(Modifier.matchParentSize().background(Color(0xFF0D1827).copy(if (clear) .43f else .62f)))
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
                 (if (light) Color.White else if (ocean) Color(0xFF1F5482) else Color(0xFF373E49))
                     .copy(alpha = if (clear) .21f else .46f),

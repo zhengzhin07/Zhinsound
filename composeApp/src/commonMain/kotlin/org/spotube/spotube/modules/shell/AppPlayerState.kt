@@ -114,12 +114,18 @@ internal fun rememberPlayerUiState(
     val fallbackArtists = stringResource(Res.string.player_fallback_artists)
     val unknownAlbum = stringResource(Res.string.player_unknown_album)
 
+    val artists = androidx.compose.runtime.remember(currentQueueEntry) {
+        currentQueueEntry?.displayArtists().orEmpty()
+    }
+    val artistList = androidx.compose.runtime.remember(currentQueueEntry) {
+        currentQueueEntry?.displayArtistList().orEmpty()
+    }
     val state = PlayerUiState(
         queue = queue,
         currentQueueEntry = currentQueueEntry,
         title = currentQueueEntry?.displayTitle().orEmpty().ifBlank { fallbackTitle },
-        artists = currentQueueEntry?.displayArtists().orEmpty().ifBlank { fallbackArtists },
-        artistList = currentQueueEntry?.displayArtistList().orEmpty(),
+        artists = artists.ifBlank { fallbackArtists },
+        artistList = artistList,
         album = currentQueueEntry?.displayAlbum(unknownAlbum).orEmpty(),
         position = position,
         bufferingPosition = bufferingPosition,

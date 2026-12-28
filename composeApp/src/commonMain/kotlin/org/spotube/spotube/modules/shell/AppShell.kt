@@ -47,6 +47,7 @@ import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.player_now_playing
 import org.spotube.spotube.core.ui.component.LocalZhin
 import org.spotube.spotube.core.ui.component.LocalZhinCovered
+import org.spotube.spotube.core.ui.component.LocalZhinPlayerActive
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -479,6 +480,9 @@ internal fun CompactPlayerOverlay(
     val design = LocalZhin.current
     val dockEnabled = design != null && !chromeUiState.hideFloatingPlayer
     val route = navigationState.backStacks[navigationState.topLevelRoute]?.lastOrNull()
+    if (design?.reviewPlayer == true && dockEnabled) {
+        LaunchedEffect(sheetState) { sheetState.animateTo(SheetDetent.FullyExpanded) }
+    }
     androidx.compose.runtime.LaunchedEffect(route, dockEnabled) { viewModel.setCollapsed(false) }
     val compact by animateFloatAsState(
         if (dockEnabled && chromeUiState.collapsed) 1f else 0f,
@@ -488,6 +492,10 @@ internal fun CompactPlayerOverlay(
         DockScrollConnection(with(density) { 24.dp.toPx() }, viewModel::setCollapsed)
     }
     CompositionLocalProvider(
+        org.spotube.spotube.core.ui.component.LocalZhinExpand provides remember<() -> Unit>(sheetState) {
+            { scope.launch { sheetState.animateTo(SheetDetent.FullyExpanded) } }
+        },
+        LocalZhinPlayerActive provides (expandedPlayerVisible && !LocalZhinCovered.current),
         LocalZhinCovered provides (LocalZhinCovered.current || expandedPlayerVisible),
         LocalDockProgress provides compact.coerceIn(0f, 1f)
     ) {

@@ -22,6 +22,16 @@ private final class GlassKit: NSObject, ZhinUIKit {
     private var exercisedTools = false
     #endif
 
+    func settingsSearch(catalog: String, query: String, light: Bool, sink: ZhinSettingsSink) -> UIViewController {
+        let field = ZhinSettingsSearch(index: ZhinSettingsIndex(catalog), sink: sink, light: light, query: query)
+        let host = UIHostingController(rootView: field)
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        host.overrideUserInterfaceStyle = light ? .light : .dark
+        host.view.backgroundColor = .clear
+        host.view.isOpaque = false
+        return host
+    }
+
     func glassOptions() -> Int32 {
         let defaults = UserDefaults.standard
         let ocean = defaults.object(forKey: ZhinGlassKeys.ocean) as? Bool ?? true
@@ -58,6 +68,35 @@ private final class GlassKit: NSObject, ZhinUIKit {
             }
         }
         #endif
+    }
+
+    func createMini(sink: ZhinActionSink) -> UIViewController {
+        let host = UIHostingController(rootView: ZhinNativeMini(model: ZhinMiniModel(sink: sink)))
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        host.view.backgroundColor = .clear
+        host.view.isOpaque = false
+        return host
+    }
+
+    func applyMini(controller: UIViewController, title: String, artist: String, playing: Bool,
+                   tight: Bool, light: Bool, canSkip: Bool, toggleText: String, nextText: String) {
+        guard let host = controller as? UIHostingController<ZhinNativeMini> else { return }
+        let model = host.rootView.model
+        let info = ZhinMiniInfo(title: title, artist: artist, playing: playing, tight: tight,
+                                light: light, canSkip: canSkip, toggleText: toggleText, nextText: nextText)
+        if model.info != info { model.info = info }
+        let style: UIUserInterfaceStyle = light ? .light : .dark
+        if host.overrideUserInterfaceStyle != style { host.overrideUserInterfaceStyle = style }
+    }
+
+    func miniArtwork(controller: UIViewController, image: UIImage?) {
+        guard let host = controller as? UIHostingController<ZhinNativeMini> else { return }
+        host.rootView.model.artwork = image
+    }
+
+    func miniProgress(controller: UIViewController, elapsed: Float, buffered: Float) {
+        guard let host = controller as? UIHostingController<ZhinNativeMini> else { return }
+        host.rootView.model.ring.progress = (CGFloat(elapsed), CGFloat(buffered))
     }
 
     func createGlass() -> UIView {

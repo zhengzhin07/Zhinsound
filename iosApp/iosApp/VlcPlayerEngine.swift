@@ -52,6 +52,9 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
     private var volumePercent: Int32 = 100
     private var lastReportedDurationMs: Int64 = 0
     private var lastReportedState: NativePlayerState?
+    private var reachedEnd = false
+    private var explicitStop = false
+    private var lastPositionMs: Int64 = 0
     private var scopedFolder: URL?
     /// The curve last sent from Kotlin, or nil while the equalizer is off.
     private var equalizerCurve: (preamp: Float, gains: [Float])?
@@ -106,6 +109,7 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
                 return
             }
 
+            self.explicitStop = true
             if self.scopedFolder != nil {
                 self.player.stop()
                 self.player.media = nil
@@ -122,6 +126,9 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             }
             self.lastReportedDurationMs = 0
             self.player.media = media
+            self.lastPositionMs = startPositionMs
+            self.reachedEnd = false
+            self.explicitStop = false
             self.applyPlaybackSettings()
             self.report(.opening)
             if autoPlay { self.startPlayback() }
@@ -145,6 +152,7 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
     func stop() {
         onMain {
             guard !self.released else { return }
+            self.explicitStop = true
             self.player.stop()
             self.player.media = nil
             self.releaseFolderAccess()
@@ -154,6 +162,7 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
     func seekTo(positionMs: Int64) {
         onMain {
             guard !self.released, self.player.isSeekable else { return }
+            self.lastPositionMs = positionMs
             self.player.time = VLCTime(number: NSNumber(value: positionMs))
         }
     }
@@ -190,6 +199,7 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             guard !self.released else { return }
             self.released = true
             self.player.delegate = nil
+            self.explicitStop = true
             self.player.stop()
             self.player.media = nil
             self.releaseFolderAccess()
@@ -208,8 +218,10 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
     // MARK: VLCMediaPlayerDelegate
 
     func mediaPlayerStateChanged(_ aNotification: Notification) {
-        onMain {
-            guard !self.released else { return }
+        // VLC can go from .ended to .stopped in one run-loop turn. Consume callbacks
+        // already on the main thread immediately, before the state changes again.
+        deliverEvent {
+            guard !self.released, !self.reachedEnd, !self.explicitStop else { return }
             switch self.player.state {
             case .opening:
                 self.report(.opening)
@@ -221,10 +233,15 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             case .paused:
                 self.report(.paused)
             case .ended:
-                self.releaseFolderAccess()
-                self.report(.ended)
+                self.finishOnce()
             case .stopped:
-                self.report(.idle)
+                if self.lastReportedDurationMs > 1_500,
+                   self.lastPositionMs >= self.lastReportedDurationMs - 1_000,
+                   self.lastReportedState == .playing || self.lastReportedState == .buffering {
+                    self.finishOnce()
+                } else {
+                    self.report(.idle)
+                }
             case .error:
                 self.releaseFolderAccess()
                 self.listener?.onError(message: "VLC could not play this media")
@@ -235,18 +252,30 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
         }
     }
 
+    private func finishOnce() {
+        guard !reachedEnd, !explicitStop else { return }
+        reachedEnd = true
+        releaseFolderAccess()
+        report(.ended)
+    }
+
+    private func deliverEvent(_ work: @escaping () -> Void) {
+        if Thread.isMainThread { work() } else { onMain(work) }
+    }
+
     private func releaseFolderAccess() {
         scopedFolder?.stopAccessingSecurityScopedResource()
         scopedFolder = nil
     }
 
     func mediaPlayerTimeChanged(_ aNotification: Notification) {
-        onMain {
-            guard !self.released else { return }
+        deliverEvent {
+            guard !self.released, !self.explicitStop, !self.reachedEnd else { return }
             // Time only advances while playing, whatever the last state notification said.
             if self.player.isPlaying { self.report(.playing) }
             self.reportDuration()
             if let ms = self.player.time.value?.int64Value, ms >= 0 {
+                self.lastPositionMs = ms
                 self.listener?.onTime(positionMs: ms)
             }
         }

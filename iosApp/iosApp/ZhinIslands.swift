@@ -95,15 +95,7 @@ struct ZhinIslandView: View {
     }
 
     @ViewBuilder private func surface<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        let padded = content().padding(4)
-        if opaque {
-            padded.background(Color(uiColor: .secondarySystemBackground), in: Capsule())
-        } else if #available(iOS 26.0, *) {
-            padded.glassEffect((clear ? Glass.clear : Glass.regular).tint(ocean ? Color.blue.opacity(0.13) : nil), in: .capsule)
-        } else {
-            padded.background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(.white.opacity(0.23)).allowsHitTesting(false))
-        }
+        content().padding(4).modifier(ZhinCapsule())
     }
 
     private var dock: some View {
@@ -125,5 +117,23 @@ struct ZhinIslandView: View {
         }.padding(.horizontal,2)
             .environment(\.colorScheme, model.light ? .light : .dark)
             .animation(reduce ? nil : .spring(response:0.42, dampingFraction:0.79), value:model.selected)
+    }
+}
+
+/// One material for both the tab bar and mini player. Render on top of the Metal page.
+struct ZhinCapsule: ViewModifier {
+    @AppStorage(ZhinGlassKeys.ocean) private var ocean = true
+    @AppStorage(ZhinGlassKeys.clear) private var clear = false
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if opaque {
+            content.background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+        } else if #available(iOS 26.0, *) {
+            content.glassEffect((clear ? Glass.clear : Glass.regular).tint(ocean ? Color.blue.opacity(0.13) : nil), in: .capsule)
+        } else {
+            content.background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(.white.opacity(0.23)).allowsHitTesting(false))
+        }
     }
 }

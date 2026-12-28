@@ -294,7 +294,7 @@ class DeviceAudioPlayerQueue(
         val playlist = audioPlayer.playlistFlow.value
         val currentUrl = audioPlayer.currentMediaItemFlow.value?.url
         val currentIndex = playlist.indexOfFirst { it.url == currentUrl }.coerceAtLeast(0)
-        return playlist.size - currentIndex - 1 <= LAZY_LOOKAHEAD_THRESHOLD
+        return playlist.size - currentIndex - 1 <= (activePager?.lookaheadThreshold ?: LAZY_LOOKAHEAD_THRESHOLD)
     }
 
     /**
@@ -620,7 +620,7 @@ class DeviceAudioPlayerQueue(
 
         val startPlaylist = audioPlayer.playlistFlow.value
         val startCurrent = audioPlayer.currentMediaItemFlow.value
-        val startCollection = currentCollectionEntryState.value
+        val generation = userMutationEpoch
         val queue = queueFlow.value
         val streamingTracks = queue.filterIsInstance<QueueEntry.StreamingTrack>()
         if (streamingTracks.isEmpty()) return
@@ -659,10 +659,11 @@ class DeviceAudioPlayerQueue(
 
             val blacklistedTrackIds = blacklistRepository.blacklistedTracks.first().map { it.id }.toSet()
             val blacklistedArtistIds = blacklistRepository.blacklistedArtists.first().map { it.id }.toSet()
+            val alreadyQueued = streamingTracks.mapTo(mutableSetOf()) { it.track.id }
             val filteredRecommendations = recommendations.filter { track ->
                 val trackBlacklisted = track.id in blacklistedTrackIds
                 val artistBlacklisted = track.artists.any { it.id in blacklistedArtistIds }
-                !trackBlacklisted && !artistBlacklisted
+                !trackBlacklisted && !artistBlacklisted && alreadyQueued.add(track.id)
             }
             if (filteredRecommendations.isEmpty()) {
                 logger.w { "Endless playback: all recommendations were blacklisted" }
@@ -677,8 +678,18 @@ class DeviceAudioPlayerQueue(
                 QueueEntry.StreamingTrack(track = track, url = "")
             }
             logger.i { "Endless playback: adding ${newEntries.size} recommended tracks to queue" }
-            // Preserve the existing collection context instead of clearing it with null.
-            addAllToQueue(newEntries, startCollection ?: currentCollectionEntryState.value)
+            // addAllToQueue only edits the playlist. A completed decoder also needs to
+            // advance, exactly as when a lazy collection page arrives after the end.
+            queueMutationMutex.withLock {
+                if (generation != userMutationEpoch || endlessPlaybackSuppressed ||
+                    settingsProvider.settingsState.value?.enableEndlessPlayback != true ||
+                    audioPlayer.loopStateFlow.value != LoopState.NONE ||
+                    audioPlayer.playerStateFlow.value != PlayerState.COMPLETED ||
+                    audioPlayer.currentMediaItemFlow.value != startCurrent ||
+                    audioPlayer.playlistFlow.value != startPlaylist ||
+                    pluginProvider.selectedMetadataPlugin.value !== metadataService) return@withLock
+                appendEntriesInternal(newEntries)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

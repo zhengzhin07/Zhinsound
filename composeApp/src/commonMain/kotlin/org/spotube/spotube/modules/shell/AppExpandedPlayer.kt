@@ -197,7 +197,9 @@ fun AppExpandedPlayer(
     audioPlayerQueue: AudioPlayerQueue = koinInject(),
     playerOptionsViewModel: PlayerOptionsViewModel = koinViewModel()
 ) {
-    val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
+    val iosPlayer = org.spotube.spotube.core.ui.component.LocalZhin.current != null
+    val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue,
+        observePosition = !iosPlayer || org.spotube.spotube.core.ui.component.LocalZhinPlayerActive.current)
     val jamRoomService: JamRoomService = koinInject()
     val isJamGuest by jamRoomService.role
         .map { it == JamRole.Guest }
@@ -249,11 +251,7 @@ fun AppExpandedPlayer(
 
     PlayerOptionDialogs(viewModel = playerOptionsViewModel)
 
-    LaunchedEffect(playerUiState.progress, isSeeking) {
-        if (!isSeeking) {
-            seekProgress = playerUiState.progress
-        }
-    }
+    val visiblePosition = if (isSeeking) seekProgress else playerUiState.progress
 
     fun onPlayPause() {
         scope.launch {
@@ -288,14 +286,8 @@ fun AppExpandedPlayer(
     fun onSeekFinished() {
         val durationMillis = playerUiState.seekDuration.inWholeMilliseconds
         if (durationMillis <= 0L) return
-        scope.launch {
-            audioPlayer.seekTo(
-                (durationMillis * seekProgress.coerceIn(
-                    0f,
-                    1f
-                )).toLong().milliseconds
-            )
-        }
+        val target = (durationMillis * seekProgress.coerceIn(0f, 1f)).toLong().milliseconds
+        scope.launch { audioPlayer.seekTo(target) }
     }
 
     LaunchedEffect(moreOptionsSheetState.bottomSheetState.currentDetent) {
@@ -455,7 +447,7 @@ fun AppExpandedPlayer(
         val transport = AppComponents.slot(PlayersSlots.ExpandedPlayerTransport)[AppState.Default]
         if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
             ZhinPlayer(
-                state = playerUiState, guest = isJamGuest, position = seekProgress,
+                state = playerUiState, guest = isJamGuest, position = visiblePosition,
                 onSeek = { seekProgress = it; isSeeking = true },
                 onSeekEnd = { isSeeking = false; onSeekFinished() },
                 onVolume = { volume -> scope.launch { audioPlayer.setVolume(volume) } },
@@ -567,7 +559,7 @@ fun AppExpandedPlayer(
 
             Column(modifier = Modifier.padding(transport.seekPadding)) {
                 PlayerSeekBar(
-                    value = seekProgress,
+                    value = visiblePosition,
                     bufferedProgress = playerUiState.bufferedProgress,
                     isBuffering = playerUiState.isBuffering,
                     onValueChange = {
