@@ -1,5 +1,16 @@
 # Báo cáo Zhinsound iOS
 
+### 30. Đã xuất Zhinsound 6.3.0 build 17 cho iPhone
+
+[IPA chưa ký](https://github.com/zhengzhin07/Zhinsound/actions/runs/52239469884/artifacts/18032010488) · [Mã nguồn cùng phiên bản](https://github.com/zhengzhin07/Zhinsound/actions/runs/52239469884/artifacts/18032270149) · [16 ảnh iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52241811444/artifacts/18028644645) · [Commit](https://github.com/zhengzhin07/Zhinsound/tree/4a3a101)
+
+[Job thiết bị](https://github.com/zhengzhin07/Zhinsound/actions/runs/52239469884/job/161545636816) thành công. Máy mô phỏng ở lượt chung bị hủy khi xếp hàng, lượt độc lập ở mục 29 đã qua. Tải artifact về, giải nén một lần lấy `Zhinsound-unsigned-1.1.ipa`. Tệp Cloud có tên `Zhinsound-17.ipa` với cùng nội dung. Ký bằng hồ sơ hợp lệ trong LCSign. Khi cập nhật, giữ bundle đã dùng và cùng danh tính ký nếu hồ sơ cho phép.
+
+- Đã xác minh arm64 iOS 15 trở lên, bundle gốc `app.zhinsound.player`, chế độ audio nền, MobileVLCKit, AGPL và ghi công. Gói YouTube Music 0.2.1 có 10 mô-đun, Spotify 1.1.0 có 12 mô-đun. Không kèm âm thanh demo.
+- Đã đối chiếu bản Xcode và bản tải từ máy chủ Cloud. Tệp có 57.077.043 byte, SHA-256 `ccf498dcdcbbfc4db75735627885edf4fc5c5ef1d51e6a8cddd75928df7f8aa4`. Tải đầy đủ và tải từng phần thành công.
+- Chạm thanh chỉnh góc trên bên phải Trang chủ để đổi kính. Chạm logo Zhinsound vào Cài đặt. Khi có bài đang phát, vuốt ngang mini player đổi bài trong hàng chờ, chạm hoặc vuốt lên mở trình phát.
+- Cần kiểm chứng thực tế trên iPhone đã ký, gồm phát nhạc trực tuyến, điều khiển khóa màn hình và giao diện dự phòng iOS 15–18.
+
 ### 29. Kiểm tra lại sau khi sửa nền trắng
 
 [Lượt kiểm tra độc lập](https://github.com/zhengzhin07/Zhinsound/actions/runs/52241811444) đã thành công với Xcode 26.3 và iOS 26.2. Mã ứng dụng khớp với `4a3a101`. Đã xem [bộ ảnh chụp](https://github.com/zhengzhin07/Zhinsound/actions/runs/52241811444/artifacts/18028644645) trên iPhone SE 3 và 16 Pro Max. Nút chỉnh kính đã mở qua đường gọi SwiftUI → Compose trên cả hai máy. Tỷ lệ điểm gần trắng trong các vùng kiểm tra hiện là 3,1–6,9%. Cả 16 lần mở đều có kết quả `ready generation=2` và bước kiểm thử Kotlin/iOS đã qua.
