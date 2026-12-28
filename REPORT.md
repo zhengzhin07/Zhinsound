@@ -1,5 +1,13 @@
 # Báo cáo Zhinsound iOS
 
+### 47. Đã xuất Zhinsound 1.0.1 · Build 23
+
+- [Mã ứng dụng 9d58a90](https://github.com/zhengzhin07/Zhinsound/tree/9d58a90bac20579ec74f318786c38b2a1aa4be39) trên nhánh `build/night`. [Tác vụ đóng gói iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52346108671/job/161901849339) thành công. Mở [Artifacts](https://github.com/zhengzhin07/Zhinsound/actions/runs/52346108671) rồi tải `Zhinsound-unsigned-1.0.1-base` và giải nén một lần. Mã nguồn đi kèm là `Zhinsound-source`. Gói nền công khai không chứa video riêng.
+- Bản riêng của chủ ứng dụng là `Zhinsound-unsigned-1.0.1.ipa` có intro, 66.946.478 byte, SHA-256 `96225048a5391029a143795b34bee87de8cc749064453bec93d64dec00ea19c6`. Giữ đủ 89 mục trong bản nền, chỉ thêm video. Đã đối chiếu tệp tải xuống đầy đủ và theo đoạn. Bản arm64 dành cho iOS 15 trở lên, Bundle ID `app.zhinsound.player`, phiên bản 1.0.1, số build 23. Cần ký trước khi cài. [Hướng dẫn đóng gói và ký](zhinsound-build/README.md).
+- Lượt mô phỏng chung bị hủy khi xếp hàng. [Kiểm thử riêng cùng mã](https://github.com/zhengzhin07/Zhinsound/actions/runs/52349137637) đã qua bộ kiểm thử Kotlin iOS và chụp 26 ảnh trong gói `Zhinsound-screens`. Ảnh `compact-plugins.png` và `large-plugins.png` cho thấy đường dẫn cũ mở Cài đặt. Trang chào chỉ còn Chào mừng và Giao diện. Đã kiểm tra nhóm Phát lại, hai bản dịch và sự vắng mặt của năm nhãn trình cài trong tài nguyên IPA.
+- iPhone SE 3 và 17 Pro Max mô phỏng iOS 26.5 đều nạp 15 gói, giải mã ảnh, chạy intro kiểm thử và tự chuyển từ tệp im lặng 01 sang 02. Phân vị 95 là 16,67 ms, không có khoảng trên 33 ms trong 150 khoảng khung hình mỗi máy khi kiểm tra màn Đang phát.
+- Có 17 plugin tính cả hai nguồn tích hợp. Khi cài mới, năm dịch vụ âm thanh có thể được thử theo lượt. Hai máy chủ riêng chỉ được dùng khi có cấu hình. Plugin ghi lịch sử không tự bật. Xem [quyền riêng tư](PRIVACY_POLICY.md) và [ghi công](iosApp/iosApp/NOTICE.txt). Chưa xác minh ký LCSign, thiết bị thật, phát trực tuyến và lời của từng bài. Không thể suy ra mức phủ nhạc từ kết quả thử ngoại tuyến.
+
 ### 46. Zhinsound v1.0.1 · Build 23 · Gỡ trình cài plugin trên iOS
 
 - Thay bản 22 đang chạy bằng lượt build mới trên `build/night`. Giữ 15 gói, hai nguồn tích hợp, cơ chế đổi nguồn riêng cho từng vai trò và dữ liệu cũ.
