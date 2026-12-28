@@ -63,7 +63,15 @@ struct ComposeView: UIViewControllerRepresentable {
 }
 
 struct ContentView: View {
+    // Once per launch; returning from the background does not replay it.
+    @State private var intro = true
+
     var body: some View {
-        ComposeView().ignoresSafeArea()
+        ZStack {
+            ComposeView().ignoresSafeArea()
+            if intro {
+                ZhinIntro { intro = false }.zIndex(1)
+            }
+        }
     }
 }
