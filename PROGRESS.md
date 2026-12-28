@@ -1,5 +1,11 @@
 # Tiến độ Zhinsound iOS
 
+### 29. Kiểm tra lại sau khi sửa nền trắng
+
+[Lượt kiểm tra độc lập](https://github.com/zhengzhin07/Zhinsound/actions/runs/52241811444) đã thành công với Xcode 26.3 và iOS 26.2. Mã ứng dụng khớp với `4a3a101`. Đã xem [bộ ảnh chụp](https://github.com/zhengzhin07/Zhinsound/actions/runs/52241811444/artifacts/18028644645) trên iPhone SE 3 và 16 Pro Max. Nút chỉnh kính đã mở qua đường gọi SwiftUI → Compose trên cả hai máy. Tỷ lệ điểm gần trắng trong các vùng kiểm tra hiện là 3,1–6,9%. Cả 16 lần mở đều có kết quả `ready generation=2` và bước kiểm thử Kotlin/iOS đã qua.
+
+Phần mô phỏng kiểm tra dịch vụ danh mục, tìm kiếm, âm thanh và lời khởi tạo được. Chưa kiểm chứng phát trực tuyến, điều khiển khi khóa màn hình hoặc ký bằng LCSign trên iPhone thật.
+
 ### 28. Kiểm tra giao diện độc lập
 
 Bản sửa ở `4a3a101` đã qua 179 kiểm thử JVM. Máy mô phỏng của lượt chạy chung bị hủy do hàng chờ macOS trong lúc máy xuất IPA vẫn hoạt động. Đã bổ sung workflow `Zhinsound glass review` để chạy lại cùng kịch bản mô phỏng và kiểm thử iOS trên máy macOS 15 với Xcode 26.3. Mã ứng dụng giữ nguyên.
