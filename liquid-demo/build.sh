@@ -8,14 +8,16 @@ if [[ "${1:-device}" == device ]]; then
     xcodebuild "${common[@]}" -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
     src="build/Derived/Build/Products/Release-iphoneos/ZhinGlass.app"
     test -x "$src/ZhinGlass"
-    xcrun lipo -verify_arch arm64 "$src/ZhinGlass"
+    xcrun lipo -archs "$src/ZhinGlass" | grep -qw arm64
+    ls -lh "$src"
     test -s "$src/covers.png"
     for n in {0..5}; do test -s "$src/s$n.m4a"; done
     test "$(plutil -extract CFBundleIdentifier raw -o - "$src/Info.plist")" = app.zhinsound.liquiddemo
     stage="$(mktemp -d "$PWD/build/device.XXXXXXXX")"
     mkdir -p "$stage/Payload"
     ditto "$src" "$stage/Payload/ZhinGlass.app"
-    (cd "$stage"; zip -qry ../../ZhinGlass.ipa Payload)
+    (cd "$stage"; zip -qry ZhinGlass.ipa Payload)
+    mv "$stage/ZhinGlass.ipa" build/ZhinGlass.ipa
     unzip -tq build/ZhinGlass.ipa
     shasum -a 256 build/ZhinGlass.ipa
 else
@@ -34,7 +36,7 @@ else
             xcrun simctl io "$device" screenshot "build/screens/$family-$view.png"
         done
         if [[ "$family" == large ]]; then
-            xcodebuild "${common[@]}" -configuration Debug -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO test
+            xcodebuild "${common[@]}" -configuration Debug -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
         fi
         xcrun simctl shutdown "$device"
         trap - EXIT

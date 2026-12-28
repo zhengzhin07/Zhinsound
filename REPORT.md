@@ -1,5 +1,9 @@
 # Báo cáo Zhinmusic iOS
 
+### 23. Kiểm tra tệp xuất của demo
+
+Xcode 26.6 đã biên dịch bản Release. Đã sửa lỗi trong bước kiểm tra arm64 bằng `lipo -archs` và sửa đường dẫn ZIP về `liquid-demo/build/ZhinGlass.ipa`. Đã kiểm tra cấu trúc đóng gói trên Linux, đang chạy lại trên máy Mac.
+
 ### 22. Demo cảm ứng trong trình duyệt
 
 Đã thêm bản mô phỏng trong `liquid-demo/web` và hướng dẫn chạy riêng. Kiểm tra phát, tua, chuyển cảnh, màu kính, lưu và tìm kiếm trên Chromium ở 320, 390, 440 và 1366 px, WebKit Linux ở 320 và 390 px. Đã thử thêm thao tác vuốt ngang, mở và thu nhỏ trình phát trên hai trình duyệt. Bản web dùng CSS, vật liệu của Apple phải thử trên iOS 26. Máy chủ đã phản hồi đủ tài nguyên, hỗ trợ HTTP Range cho sáu đoạn âm thanh mẫu.
