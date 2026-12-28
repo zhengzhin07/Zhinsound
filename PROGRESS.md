@@ -2,9 +2,11 @@
 
 ### 20. Đổi tên lại thành Zhinsound
 
+Đã xuất IPA ở commit `7284c95`, [lượt chạy](https://github.com/zhengzhin07/Zhinsound/actions/runs/52205269106): [Zhinsound-unsigned-1.0](https://github.com/zhengzhin07/Zhinsound/actions/runs/52205269106/artifacts/18015994230), qua `verify_ipa.py`. SHA-256 `118f74449c8933b2843128e44229b0c7d831cc203fb2ff389c893fd28dc383f6`. Job simulator bị hủy trong lượt đầu, chưa có ảnh giao diện.
+
 Theo yêu cầu, tên app, tệp `Zhinsound-unsigned-1.0.ipa`, workflow và artifact trên GitHub dùng tên Zhinsound. Bundle ID giữ nguyên. Các mục cũ giữ tên tại thời điểm ghi.
 
-### 19. Giao diện mới: nền bìa chuyển động, thanh tua dày, lời lớn (chờ GitHub Actions)
+### 19. Giao diện mới: nền bìa chuyển động, thanh tua dày, lời lớn 
 
 Nền bìa chuyển động lấy từ Sweet Lyrics (AGPL-3.0). Phong cách tham khảo YesPlayMusic: nền đen, lời chào theo giờ, nút viên thuốc trắng, thanh tua chứa thời gian. Lời cuộn theo lò xo, nhấn giữ để chép dòng. Cơ chế phát nhạc và hai plugin không đổi. Đổi icon theo ảnh người dùng gửi, thêm intro khi mở app, IPA tên `Zhinsound-unsigned-1.0.ipa`. Máy Linux chỉ kiểm tra được cú pháp SkSL, không tải được thư viện Gradle nên chưa biên dịch Kotlin tại chỗ.
 
