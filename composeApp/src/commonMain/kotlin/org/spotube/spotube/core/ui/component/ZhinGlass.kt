@@ -62,6 +62,8 @@ internal interface ZhinIslandHost {
 }
 
 internal val LocalZhin = staticCompositionLocalOf<ZhinDesign?> { null }
+// A native control rendered above Metal must leave hit testing when a sheet covers the page.
+internal val LocalZhinCovered = compositionLocalOf { false }
 @Composable
 internal fun glassAccent(): Color = when {
     LocalZhin.current?.tintedGlass == false -> if (isLightAppearance()) Color(0xFF171D26) else Color.White

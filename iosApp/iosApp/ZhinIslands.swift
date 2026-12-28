@@ -11,6 +11,7 @@ enum ZhinGlassKeys {
 final class ZhinIslandState: ObservableObject {
     let toolbar: Bool
     let sink: ZhinActionSink
+    @Published var light = false
     @Published var selected = -1
     @Published var labels = ["", "", ""]
 
@@ -28,10 +29,9 @@ struct ZhinIslandView: View {
     @AppStorage(ZhinGlassKeys.clear) private var clear = false
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.accessibilityReduceTransparency) private var opaque
-    @Environment(\.colorScheme) private var scheme
     private var accent: Color {
         guard ocean else { return .primary }
-        return scheme == .light ? Color(red:0,green:0.35,blue:0.68) : Color(red:0.38,green:0.83,blue:1)
+        return model.light ? Color(red:0,green:0.35,blue:0.68) : Color(red:0.38,green:0.83,blue:1)
     }
     private var expanded: Bool { model.selected == 1 }
 
@@ -123,6 +123,7 @@ struct ZhinIslandView: View {
                 dock.frame(height:60)
             }
         }.padding(.horizontal,2)
+            .environment(\.colorScheme, model.light ? .light : .dark)
             .animation(reduce ? nil : .spring(response:0.42, dampingFraction:0.79), value:model.selected)
     }
 }

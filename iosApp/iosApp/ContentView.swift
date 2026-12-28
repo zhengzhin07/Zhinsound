@@ -42,6 +42,7 @@ private final class GlassKit: NSObject, ZhinUIKit {
         guard let host = controller as? UIHostingController<ZhinIslandView> else { return }
         let state = host.rootView.model
         let labels = [first, second, third]
+        if state.light != light { state.light = light }
         if state.labels != labels { state.labels = labels }
         if state.selected != Int(selected) { state.selected = Int(selected) }
         let style: UIUserInterfaceStyle = light ? .light : .dark

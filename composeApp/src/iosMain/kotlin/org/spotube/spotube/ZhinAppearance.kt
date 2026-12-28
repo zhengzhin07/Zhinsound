@@ -1,6 +1,9 @@
 package org.spotube.spotube
 
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.ExperimentalComposeUiApi
+import org.spotube.spotube.core.ui.component.LocalZhinCovered
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.viewinterop.UIKitViewController
@@ -42,10 +45,14 @@ internal class IosDesign(private val kit: ZhinUIKit) : ZhinDesign, ZhinIslandHos
     override val tintedGlass get() = (options and 1) != 0
     override val clearGlass get() = (options and 2) != 0
 
-    @OptIn(ExperimentalForeignApi::class)
+    @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
     @Composable
     override fun Island(modifier: Modifier, toolbar: Boolean, selected: Int, labels: List<String>,
                         light: Boolean, onAction: (Int) -> Unit) {
+        if (LocalZhinCovered.current) {
+            Spacer(modifier)
+            return
+        }
         val current by rememberUpdatedState(onAction)
         UIKitViewController(
             factory = {
@@ -57,7 +64,10 @@ internal class IosDesign(private val kit: ZhinUIKit) : ZhinDesign, ZhinIslandHos
             update = { kit.applyIsland(it, selected, labels[0], labels[1], labels[2], light) },
             properties = UIKitInteropProperties(
                 interactionMode = UIKitInteropInteractionMode.NonCooperative,
-                isNativeAccessibilityEnabled = true
+                isNativeAccessibilityEnabled = true,
+                // A transparent hosting controller must sample the music page, not the white
+                // UIWindow underneath a rectangular cutout in the Metal framebuffer.
+                placedAsOverlay = true
             )
         )
     }

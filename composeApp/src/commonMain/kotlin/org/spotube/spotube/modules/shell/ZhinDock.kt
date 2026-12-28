@@ -106,7 +106,7 @@ internal fun ZhinTabs(
                             navigator.navigate(it.route)
                         }
                     }
-                    Box(Modifier.align(Alignment.TopEnd).padding(end = 85.dp)) { badge() }
+                    Box(Modifier.align(Alignment.TopEnd).offset(y = (-4).dp).padding(end = 90.dp)) { badge() }
                 }
                 return@dock
             }

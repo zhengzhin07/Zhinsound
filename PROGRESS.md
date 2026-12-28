@@ -1,5 +1,11 @@
 # Tiến độ Zhinsound iOS
 
+### 27. Sửa khung trắng quanh các nút kính trên iOS 26
+
+Mô phỏng ở lượt 52235046489 qua các kiểm tra khởi động, phản hồi nút và kiểm thử Kotlin. Khi xem ảnh đã phát hiện SwiftUI nằm trong phần bị khoét khỏi lớp Metal nên kính nhận nền trắng. Đưa riêng các nút SwiftUI lên trên lớp vẽ, đồng bộ giao diện tối và gỡ nút khỏi vùng tương tác khi mở trình phát, hàng chờ hoặc lời bài hát.
+
+Đã thêm kiểm tra ảnh vùng thanh chỉnh trên Trang chủ và vùng thanh tab trong Thư viện. Cả bốn vùng ở ảnh lỗi trên SE và 17 Pro Max có 50–77% điểm sáng gần trắng, vượt ngưỡng 40%. Chờ lượt chạy xác nhận bản sửa.
+
 ### 26. Tách máy build IPA và máy kiểm tra giao diện
 
 GitHub đã hủy hai lượt xếp hàng của bản 17 do thiếu máy macOS arm64. Chuyển riêng việc xuất IPA sang máy macOS 26 Intel tiêu chuẩn. Xcode vẫn biên dịch cho iPhone arm64, có bước kiểm tra kiến trúc tệp thực thi. Phần mô phỏng tiếp tục dùng máy Apple silicon.

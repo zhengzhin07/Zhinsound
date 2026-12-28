@@ -10,6 +10,7 @@ on:
       - 'native/Plugins/*.smplug'
       - 'zhinsound-build/*.sh'
       - 'zhinsound-build/verify_ipa.py'
+      - 'zhinsound-build/check_glass.swift'
       - 'composeApp/src/iosMain/**'
       - 'composeApp/src/mobileMain/**'
       - 'composeApp/src/commonMain/**'

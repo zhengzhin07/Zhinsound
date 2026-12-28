@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.player_now_playing
 import org.spotube.spotube.core.ui.component.LocalZhin
+import org.spotube.spotube.core.ui.component.LocalZhinCovered
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -231,6 +232,7 @@ fun AppShell(
             viewModel.bottomOverlayInset(useSidebar, navigationBarInset, chromeUiState)
 
         CompositionLocalProvider(
+            LocalZhinCovered provides (isLyricsOverlayVisible || isAlternativeVisible || isQueueVisible),
             LocalAppShellBottomInset provides bottomOverlayInset,
             LocalAppShellViewModel provides viewModel,
             LocalAppSnackbarHostState provides snackbarHostState
@@ -485,7 +487,10 @@ internal fun CompactPlayerOverlay(
     val scroll = remember(density, viewModel, route) {
         DockScrollConnection(with(density) { 24.dp.toPx() }, viewModel::setCollapsed)
     }
-    CompositionLocalProvider(LocalDockProgress provides compact.coerceIn(0f, 1f)) {
+    CompositionLocalProvider(
+        LocalZhinCovered provides (LocalZhinCovered.current || expandedPlayerVisible),
+        LocalDockProgress provides compact.coerceIn(0f, 1f)
+    ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (design == null) content()
             else Box(Modifier.fillMaxSize().then(if (dockEnabled) Modifier.nestedScroll(scroll) else Modifier)) { content() }

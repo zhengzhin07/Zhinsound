@@ -51,3 +51,4 @@ for family in compact large; do
     xcrun simctl shutdown "$device"
     trap - EXIT
 done
+xcrun swift zhinsound-build/check_glass.swift "$screens"
