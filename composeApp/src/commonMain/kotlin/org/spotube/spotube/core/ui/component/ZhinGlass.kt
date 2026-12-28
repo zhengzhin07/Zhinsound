@@ -47,6 +47,7 @@ import org.spotube.spotube.core.ui.theming.isLightAppearance
 /** Installed by the iOS host. Other platforms continue using their existing layout. */
 internal interface ZhinDesign {
     val reviewPlayer: Boolean get() = false
+    val marketingVersion: String? get() = null
     val reduceMotion: Boolean
     val reduceTransparency: Boolean
     val tintedGlass: Boolean get() = true

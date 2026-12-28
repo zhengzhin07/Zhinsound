@@ -82,6 +82,8 @@ class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
 }
 
 internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: Boolean = false) : ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost, ZhinVideoHost {
+    override val marketingVersion = platform.Foundation.NSBundle.mainBundle
+        .objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
     private var options by mutableStateOf(kit.glassOptions())
     override val tintedGlass get() = (options and 1) != 0
     override val clearGlass get() = (options and 2) != 0

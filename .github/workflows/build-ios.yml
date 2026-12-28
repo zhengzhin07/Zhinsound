@@ -28,7 +28,7 @@ jobs:
   ios:
     # The simulator requires an Apple silicon Mac. iPhone Release can also cross-compile
     # on a standard Intel Mac, so device builds do not wait for the same runner pool.
-    runs-on: ${{ matrix.variant == 'device' && 'macos-26-intel' || 'macos-latest' }}
+    runs-on: ${{ matrix.variant == 'device' && 'macos-26-intel' || 'macos-15' }}
     timeout-minutes: 130
     strategy:
       fail-fast: false
@@ -46,6 +46,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: false
+      - name: Select simulator Xcode
+        if: matrix.variant == 'simulator'
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
       - name: Prepare iOS toolchain
         run: |
           xcodebuild -version
@@ -59,14 +62,14 @@ jobs:
         if: matrix.variant == 'device'
         run: |
           bash zhinsound-build/build_ios.sh
-          unzip -tq build/zhinsound-ios/Zhinsound-unsigned-1.3.ipa
-          python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.3.ipa
-          shasum -a 256 build/zhinsound-ios/Zhinsound-unsigned-1.3.ipa
+          unzip -tq build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
+          python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
+          shasum -a 256 build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
       - uses: actions/upload-artifact@v7
         if: matrix.variant == 'device'
         with:
-          name: Zhinsound-unsigned-1.3-base
-          path: build/zhinsound-ios/Zhinsound-unsigned-1.3.ipa
+          name: Zhinsound-unsigned-1.0.1-base
+          path: build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
           if-no-files-found: error
           compression-level: 0
       - name: Package corresponding source

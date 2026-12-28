@@ -55,6 +55,9 @@ fun SupportDialog(
             MillenniumDialogClose()
         }
         MillenniumDialogBody {
+            org.spotube.spotube.core.ui.component.LocalZhin.current?.marketingVersion?.let {
+                Text("Zhinsound v$it")
+            }
             MillenniumDialogDescription(stringResource(Res.string.project_info_notice))
             if (org.spotube.spotube.modules.plugin.zhinIOS) {
                 MillenniumButton(onClick = {

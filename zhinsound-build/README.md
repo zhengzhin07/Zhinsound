@@ -40,7 +40,7 @@ bash zhinsound-build/build_ios.sh
 
 Script dùng CocoaPods tạo `iosApp/iosApp.xcworkspace`, build scheme
 `iosApp` ở cấu hình Release và xuất IPA chưa ký tại
-`build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa`. Ký bằng profile phù hợp với
+`build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa`. Ký bằng profile phù hợp với
 Bundle ID bạn chọn. Bản build từ source có tiến trình Zhinsound. Tài nguyên Compose được Gradle sinh lại từ XML khi
 build. Bản vá bỏ khởi tạo cầu ghi log Rust trên iOS vẫn có trong
 `MainViewController.kt`.
@@ -48,21 +48,24 @@ build. Bản vá bỏ khởi tạo cầu ghi log Rust trên iOS vẫn có trong
 ## Build bằng GitHub Actions
 
 1. Trên nhánh `build/night`, đẩy commit có thay đổi trong `composeApp/src/commonMain`, `commonTest`, `mobileMain`, `iosMain`, `iosApp`, script build hoặc workflow. GitHub sẽ chạy [Build Zhinsound iOS](https://github.com/zhengzhin07/Zhinsound/actions/workflows/build-ios.yml?query=branch%3Abuild%2Fnight). Nếu workflow đã có trên nhánh mặc định thì cũng có thể chọn **Run workflow** và chọn nhánh này.
-2. Mở lần chạy có mã commit tương ứng. Job **device** dùng macOS và Xcode để biên dịch ứng dụng Kotlin của Spotube. Sau khi thành công, tải **Zhinsound-unsigned-1.0** trong **Artifacts**. Giải nén một lần để nhận `Zhinsound-unsigned-1.0.ipa`. Tệp này chưa ký. Với LCSign, nhập IPA, chọn chứng chỉ và provisioning profile tương thích, ký rồi cài.
+2. Mở lần chạy có mã commit tương ứng. Job **device** dùng macOS và Xcode để biên dịch ứng dụng Kotlin của Spotube. Sau khi thành công, tải **Zhinsound-unsigned-1.0.1-base** trong **Artifacts**. Giải nén một lần để nhận `Zhinsound-unsigned-1.0.1.ipa`. Tệp này chưa ký. Với LCSign, nhập IPA, chọn chứng chỉ và provisioning profile tương thích, ký rồi cài.
 3. **Zhinsound-source** chứa mã nguồn ứng với IPA. Giữ mã nguồn, LICENSE và NOTICE khi chia sẻ bản sửa đổi theo AGPL. **Zhinsound-screens** chứa ảnh chụp từ job **simulator** nếu job đã chạy được đến bước chụp. Kiểm tra riêng trạng thái của cả hai job và bộ test.
-4. Từ bản 14, cài mới sẽ chuẩn bị nguồn rồi vào Trang chủ. Có thể đổi ở **ảnh đại diện → Cài đặt → Quản lý plugin → Siêu dữ liệu**. Không có nhạc mẫu hoặc tài khoản nhúng.
+4. Phiên bản ký là 1.0.1, số build riêng từ 19. Tên IPA là `Zhinsound-unsigned-1.0.1.ipa`. Giữ phiên bản khi ký. Tệp nền công khai không chứa intro riêng. Để đóng gói thêm video trước khi ký, đặt tệp của bạn tại `iosApp/iosApp/ZhinsoundSnow.mp4` rồi chạy lệnh dưới đây với hai thư mục khác nhau.
 
-## Hai gói đi kèm trên iOS từ bản 14
+```bash
+mkdir -p delivery
+python3 zhinsound-build/package_intro.py build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa delivery/Zhinsound-unsigned-1.0.1.ipa
+```
 
-Xcode chép nguyên hai tệp từ `native/Plugins/` vào tài nguyên ứng dụng. Mỗi gói chỉ được khởi tạo tự động khi khớp SHA-256 và qua bộ kiểm tra cài đặt của Spotube. YouTube Music 0.2.1 của Piper Plumber là danh mục mặc định. Spotify 1.1.0 của Sonic Liberation dùng để chuyển sang khi muốn. Hai plugin có thể dùng mạng, bộ nhớ riêng và WebView theo phạm vi khai báo. Không tự đăng nhập. Tên nguồn, giấy phép và địa chỉ dự án có trong `iosApp/iosApp/NOTICE.txt`.
+## Bốn gói đi kèm trên iOS từ bản 19
 
-Lần khởi động tiếp theo giữ lựa chọn và các thay đổi của bạn, kể cả khi bạn đã gỡ một plugin. Nếu đã có nguồn đang chọn, cài đè không tự đổi nguồn. Trình quản lý plugin gốc vẫn xử lý cập nhật và quyền bổ sung. Ứng dụng cần Internet để tải danh mục, việc hiện bài và phát được phụ thuộc từng dịch vụ, tài khoản và khu vực. Không tự phát nhạc khi mở.
+YouTube Music và Spotify dùng cho tra cứu. SoundCloud Audio và Spicy Lyrics cung cấp âm thanh và lời. Bốn gói trong native/Plugins/ được xác minh SHA-256. Các nguồn có sẵn ẩn khỏi giao diện quản lý. Dùng Cài đặt → Thêm plugin để cài tệp riêng hoặc dùng GitHub Releases và duyệt quyền cần thiết. Khả năng phát phụ thuộc nguồn, tài khoản và khu vực.
 
 Bài kiểm tra trình mô phỏng tạo tệp kết quả cho hai lần khởi động, kiểm tra đăng ký giao diện tìm kiếm và duyệt cho hai nguồn, âm thanh và lời, kiểm tra số lần cài không tăng. Không phát thử nội dung hoặc dùng tài khoản trong CI.
 
 ## Kiểm tra sau khi đóng gói
 
-Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, mã băm hai gói và mô-đun Zipline, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
+Trước khi ký, có thể chạy `python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa` trong cây mã nguồn cùng phiên bản. Công cụ kiểm tra CRC, kiểu tệp thực thi arm64, tên, hỗ trợ phát nền, thư viện MobileVLCKit, mã băm bốn gói và mô-đun Zipline, tài nguyên dùng chung và tệp ghi công. Kiểm tra này không xác nhận quyền của chứng chỉ hoặc khả năng kết nối một dịch vụ cụ thể.
 
 Trong **Cài đặt → Quản lý plugin**, nhà cung cấp **Siêu dữ liệu** phụ trách danh mục, **Âm thanh** phụ trách luồng phát và **Lời bài hát** cấp lời. Các khả năng này có thể đến từ những plugin khác nhau. Một bài hiện trong kết quả tìm kiếm vẫn cần nguồn âm thanh tương thích để phát. Sau khi cài đặt, hãy đối chiếu trên cùng nguồn, tài khoản và vùng với bản Spotube đang dùng.
 
