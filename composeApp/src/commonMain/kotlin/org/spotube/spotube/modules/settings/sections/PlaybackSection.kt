@@ -61,6 +61,8 @@ import org.spotube.spotube.resources.iconsax.IconsaxMusicPlay
 import org.spotube.spotube.resources.iconsax.IconsaxRepeatArrow
 import org.spotube.spotube.resources.iconsax.IconsaxVerticalSetting
 import org.jetbrains.compose.resources.stringResource
+import org.spotube.spotube.PlatformType
+import org.spotube.spotube.getPlatform
 
 internal fun LazyListScope.playbackSection(
     settings: UserSettings,
@@ -208,6 +210,9 @@ internal fun LazyListScope.playbackSection(
                 }
             )
         }
+        // The iOS settings menu ends here. Do not create any rows or separators for
+        // the remote controls, proxy port or blocklist. Their stored values remain intact.
+        if (getPlatform().type == PlatformType.IOS) return@buildList
         addAll(remoteControlSettingCards(settings, settingsViewModel, requestLocalNetworkPermission))
         add {
             val error_whole_number = stringResource(Res.string.settings_error_whole_number)

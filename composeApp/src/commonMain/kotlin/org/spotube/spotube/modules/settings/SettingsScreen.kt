@@ -161,28 +161,28 @@ private fun CompactSettingsContent(
                 Text(stringResource(Res.string.zhin_no_settings), color = AppTheme.colors.onSurface,
                     modifier = Modifier.padding(20.dp))
             }
-            if (selected.includes(0)) pluginsSection(
+            if (selected.includes(ZhinSettingsGroup.Plugins.ordinal)) pluginsSection(
                 navigatorCommands = navigatorCommands)
             if (settings != null) {
-                if (selected.includes(1)) languageRegionSection(
+                if (selected.includes(ZhinSettingsGroup.Language.ordinal)) languageRegionSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
-                if (selected.includes(2)) appearanceSection(
+                if (selected.includes(ZhinSettingsGroup.Appearance.ordinal)) appearanceSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel,
                     themesPageNavigation = navigatorCommands)
-                if (selected.includes(3)) playbackSection(
+                if (selected.includes(ZhinSettingsGroup.Playback.ordinal)) playbackSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel,
                     navigatorCommands = navigatorCommands,
                     requestLocalNetworkPermission = requestLocalNetworkPermission)
-                if (selected.includes(4)) jamSection(
+                if (platformType != PlatformType.IOS) jamSection(
                     settings = settings,
                     navigationCommands = navigatorCommands)
-                if (selected.includes(5)) cacheSection(
+                if (selected.includes(ZhinSettingsGroup.Cache.ordinal)) cacheSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
-                if (selected.includes(6)) downloadsSection(
+                if (selected.includes(ZhinSettingsGroup.Downloads.ordinal)) downloadsSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
                 if (isDesktopPlatform) {
@@ -190,66 +190,61 @@ private fun CompactSettingsContent(
                         settings = settings,
                         settingsViewModel = settingsViewModel)
                 }
-                if (selected.includes(7)) updatesSection(
+                if (selected.includes(ZhinSettingsGroup.Updates.ordinal)) updatesSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
             }
-            if (selected.includes(8)) supportSection()
-            // Must stay reachable when the settings fail to load
-            if (selected.includes(9)) developersSection(navigationCommands = navigatorCommands)
+            if (selected.includes(ZhinSettingsGroup.About.ordinal)) supportSection()
+            // On other platforms the log viewer remains reachable even if settings fail to load.
+            if (platformType != PlatformType.IOS) developersSection(navigationCommands = navigatorCommands)
         }
     }
 }
 
-// First row holds localized field labels. The remaining row order matches the sections above.
+// The same enum controls the Swift search mask and Compose section visibility.
+internal enum class ZhinSettingsGroup(vararg val terms: org.jetbrains.compose.resources.StringResource) {
+    Plugins(Res.string.settings_section_plugins,
+        Res.string.settings_plugins_manage_title,
+        Res.string.zhin_sources),
+    Language(Res.string.settings_section_language_region,
+        Res.string.settings_language_title,
+        Res.string.settings_country_title),
+    Appearance(Res.string.settings_section_appearance,
+        Res.string.settings_appearance_title,
+        Res.string.settings_theme_title,
+        Res.string.settings_accent_title,
+        Res.string.settings_palette_title),
+    Playback(Res.string.settings_section_playback,
+        Res.string.settings_streaming_format_title,
+        Res.string.settings_streaming_quality_title,
+        Res.string.settings_enable_endless_playback_title,
+        Res.string.settings_crossfade_title,
+        Res.string.settings_loudness_normalization_title,
+        Res.string.settings_smart_transitions_title,
+        Res.string.player_equalizer),
+    Cache(Res.string.settings_section_caching,
+        Res.string.settings_cache_folder_title,
+        Res.string.settings_cache_size_limit_title,
+        Res.string.settings_enable_music_caching_title),
+    Downloads(Res.string.settings_section_downloads,
+        Res.string.settings_download_folder_title,
+        Res.string.settings_download_format_title,
+        Res.string.settings_download_quality_title,
+        Res.string.settings_download_storage_title,
+        Res.string.settings_local_media_folders_title),
+    Updates(Res.string.settings_section_updates,
+        Res.string.settings_updates_auto_check_title),
+    About(Res.string.settings_section_about,
+        Res.string.project_info_title),
+}
+
 @Composable
 private fun settingsSearchCatalog(): String {
-    val groups = listOf(
-        listOf(stringResource(Res.string.zhin_find_settings),
-            stringResource(Res.string.common_cancel),
-            stringResource(Res.string.zhin_clear)),
-        listOf(stringResource(Res.string.settings_section_plugins),
-            stringResource(Res.string.settings_plugins_manage_title),
-            stringResource(Res.string.zhin_sources)),
-        listOf(stringResource(Res.string.settings_section_language_region),
-            stringResource(Res.string.settings_language_title),
-            stringResource(Res.string.settings_country_title)),
-        listOf(stringResource(Res.string.settings_section_appearance),
-            stringResource(Res.string.settings_appearance_title),
-            stringResource(Res.string.settings_theme_title),
-            stringResource(Res.string.settings_accent_title),
-            stringResource(Res.string.settings_palette_title)),
-        listOf(stringResource(Res.string.settings_section_playback),
-            stringResource(Res.string.settings_streaming_format_title),
-            stringResource(Res.string.settings_streaming_quality_title),
-            stringResource(Res.string.settings_blacklist_title),
-            stringResource(Res.string.settings_enable_endless_playback_title),
-            stringResource(Res.string.settings_crossfade_title),
-            stringResource(Res.string.settings_loudness_normalization_title),
-            stringResource(Res.string.settings_smart_transitions_title),
-            stringResource(Res.string.settings_playback_port_title),
-            stringResource(Res.string.player_equalizer),
-            stringResource(Res.string.settings_allow_remote_control_title)),
-        listOf(stringResource(Res.string.settings_section_jam),
-            stringResource(Res.string.settings_jam_server_title)),
-        listOf(stringResource(Res.string.settings_section_caching),
-            stringResource(Res.string.settings_cache_folder_title),
-            stringResource(Res.string.settings_cache_size_limit_title),
-            stringResource(Res.string.settings_enable_music_caching_title)),
-        listOf(stringResource(Res.string.settings_section_downloads),
-            stringResource(Res.string.settings_download_folder_title),
-            stringResource(Res.string.settings_download_format_title),
-            stringResource(Res.string.settings_download_quality_title),
-            stringResource(Res.string.settings_download_storage_title),
-            stringResource(Res.string.settings_local_media_folders_title)),
-        listOf(stringResource(Res.string.settings_section_updates),
-            stringResource(Res.string.settings_updates_auto_check_title)),
-        listOf(stringResource(Res.string.settings_section_about),
-            stringResource(Res.string.project_info_title)),
-        listOf(stringResource(Res.string.settings_section_developers),
-            stringResource(Res.string.logs_title),
-            stringResource(Res.string.logs_action_report)),
-    )
+    val header = listOf(stringResource(Res.string.zhin_find_settings),
+        stringResource(Res.string.common_cancel), stringResource(Res.string.zhin_clear))
+    val groups = listOf(header) + ZhinSettingsGroup.entries.map { group ->
+        group.terms.map { stringResource(it) }
+    }
     return groups.joinToString("\n") { group ->
         group.joinToString("\t") { it.replace('\n', ' ').replace('\t', ' ') }
     }

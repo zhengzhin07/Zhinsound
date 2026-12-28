@@ -15,6 +15,13 @@ struct ZhinSettingsSearch: View {
         self.index = index
         self.sink = sink
         self.light = light
+        #if DEBUG && targetEnvironment(simulator)
+        if UserDefaults.standard.string(forKey: "ZhinReview") == "playback",
+           index.groups.indices.contains(3) {
+            _query = State(initialValue: index.groups[3])
+            return
+        }
+        #endif
         _query = State(initialValue: query)
     }
 

@@ -206,7 +206,7 @@ fun App(
         "home" -> Routes.Home
         "library" -> Routes.Library
         "search" -> Routes.Search
-        "settings", "mini" -> Routes.Settings
+        "settings", "playback", "mini" -> Routes.Settings
         else -> if (showOnboarding) Routes.Welcome else Routes.Home
     }
 

@@ -136,6 +136,17 @@ internal enum class SettingsTab(
     About(Res.string.settings_section_about, Iconsax.IconsaxInformation),
 }
 
+internal fun visibleSettingsTabs(platform: PlatformType): List<SettingsTab> =
+    SettingsTab.entries.filter { tab ->
+        when (tab) {
+            SettingsTab.Desktop -> platform == PlatformType.Windows ||
+                platform == PlatformType.Linux || platform == PlatformType.MacOS
+            SettingsTab.Blacklist, SettingsTab.GroupJam, SettingsTab.Developers ->
+                platform != PlatformType.IOS
+            else -> true
+        }
+    }
+
 /**
  * Large-screen settings, presented as a modal overlay (dialog) over the whole app so it
  * never sits next to the main navigation sidebar.
@@ -169,13 +180,7 @@ private fun SettingsPane(
     val contentPadding = remember { PaddingValues(top = 16.dp, bottom = 24.dp) }
 
     val platformType = remember { getPlatform().type }
-    val isDesktopPlatform = platformType == PlatformType.Windows ||
-            platformType == PlatformType.Linux ||
-            platformType == PlatformType.MacOS
-
-    val tabs = remember(isDesktopPlatform) {
-        SettingsTab.entries.filter { it != SettingsTab.Desktop || isDesktopPlatform }
-    }
+    val tabs = remember(platformType) { visibleSettingsTabs(platformType) }
     var selectedIndex by rememberSaveable { mutableStateOf(0) }
     val selectedTab = tabs.getOrElse(selectedIndex) { tabs.first() }
 

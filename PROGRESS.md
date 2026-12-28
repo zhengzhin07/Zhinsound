@@ -1,5 +1,10 @@
 # Tiến độ Zhinsound iOS
 
+### 34. Thu gọn Cài đặt theo ảnh của chủ dự án
+
+- Trên iOS, bỏ hai dòng điều khiển từ xa, cổng proxy, Danh sách chặn, Máy chủ phòng, Logs và Report a problem khỏi Cài đặt. Ẩn tiêu đề Jam nhóm, Developers và đường vào cài đặt máy chủ từ màn Jam. Không thay giá trị cổng đang dùng, không xóa dữ liệu bài và nghệ sĩ đã chặn.
+- Chỉ mục tìm kiếm có 8 nhóm. Thứ tự nhóm lọc và nội dung dùng chung một danh sách. Đã kiểm tra bố cục có thanh bên và danh sách từ khóa, gồm các nhóm còn lại sau Phát lại. Nhóm kiểm thử JVM đã qua 193/193, không bỏ qua ca nào. Đã bổ sung cảnh chụp riêng nhóm Phát lại trên hai máy mô phỏng.
+
 ### 33. Video mở đầu Zhinsound Snow v2
 
 - Đưa nguyên tệp MP4 do chủ dự án cung cấp vào ứng dụng. Giữ khung hình 2560 × 1440 trên nền đen và giữ tiếng gốc ở 35% khi hệ thống cho phép. Tôn trọng chế độ im lặng và âm thanh khác. Dời việc đặt chế độ phát nhạc đến lúc phát nhạc.

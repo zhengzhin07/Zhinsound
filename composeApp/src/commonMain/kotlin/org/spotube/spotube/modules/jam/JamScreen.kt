@@ -154,7 +154,9 @@ fun JamScreen(navigationCommands: NavigationCommands) {
                         )
                     }
                 }
-                ServerStatus(state) { navigationCommands.navigateTo(Routes.JamSettings) }
+                if (org.spotube.spotube.getPlatform().type != org.spotube.spotube.PlatformType.IOS) {
+                    ServerStatus(state) { navigationCommands.navigateTo(Routes.JamSettings) }
+                }
             }
         }
     }
