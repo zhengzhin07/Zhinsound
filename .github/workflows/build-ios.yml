@@ -24,8 +24,10 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-latest
-    timeout-minutes: 100
+    # The simulator requires an Apple silicon Mac. iPhone Release can also cross-compile
+    # on a standard Intel Mac, so device builds do not wait for the same runner pool.
+    runs-on: ${{ matrix.variant == 'device' && 'macos-26-intel' || 'macos-latest' }}
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:

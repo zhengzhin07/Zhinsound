@@ -1,5 +1,9 @@
 # Tiến độ Zhinsound iOS
 
+### 26. Tách máy build IPA và máy kiểm tra giao diện
+
+GitHub đã hủy hai lượt xếp hàng của bản 17 do thiếu máy macOS arm64. Chuyển riêng việc xuất IPA sang máy macOS 26 Intel tiêu chuẩn. Xcode vẫn biên dịch cho iPhone arm64, có bước kiểm tra kiến trúc tệp thực thi. Phần mô phỏng tiếp tục dùng máy Apple silicon.
+
 ### 25. Kiểm tra điều khiển và bố cục của build 17
 
 Đã qua 179 kiểm thử JVM, không bỏ qua bài nào. Bản Linux dùng cùng mã nguồn ứng dụng, cấu hình Gradle riêng để không cần bộ công cụ Android. Đã kiểm tra điều khiển trình phát ở [320](zhinsound-build/qa/17/transport-320.png), [375](zhinsound-build/qa/17/transport-375.png) và [440](zhinsound-build/qa/17/transport-440.png) điểm, cùng mini player [thu gọn](zhinsound-build/qa/17/controls-175.png) và [đầy đủ](zhinsound-build/qa/17/controls-351.png). Đây là ảnh thành phần Compose với nền dự phòng trên JVM.
