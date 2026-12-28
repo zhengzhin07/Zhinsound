@@ -35,9 +35,12 @@ jobs:
         run: |
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun swiftc -typecheck zhinsound-build/intro_fixture.swift
+          xcrun swiftc -typecheck -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -target arm64-apple-ios15.0 \
+            iosApp/iosApp/Vendor/*/*.swift iosApp/iosApp/ZhinSettingsIndex.swift iosApp/iosApp/ZhinIntro.swift
           rustup target add aarch64-apple-ios-sim
           if ! command -v pod >/dev/null; then brew install cocoapods; fi
-      - name: Check Home controls and navigation on two iPhone sizes
+      - name: Check Home controls, settings, intro and playback on two iPhone sizes
         run: bash zhinsound-build/review_ios.sh
       - uses: actions/upload-artifact@v7
         if: always()

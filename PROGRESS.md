@@ -1,5 +1,9 @@
 # Tiến độ Zhinsound iOS
 
+### 35. Kiểm tra mô phỏng độc lập
+
+GitHub hủy lượt mô phỏng chung khi chờ máy. Chạy riêng quy trình kiểm tra hai cỡ iPhone với bước kiểm tra Swift sớm cho intro và hai thư viện. Mã ứng dụng trùng với [bản xuất IPA](https://github.com/zhengzhin07/Zhinsound/tree/5a7b7e2).
+
 ### 34. Thu gọn Cài đặt theo ảnh của chủ dự án
 
 - Trên iOS, bỏ hai dòng điều khiển từ xa, cổng proxy, Danh sách chặn, Máy chủ phòng, Logs và Report a problem khỏi Cài đặt. Ẩn tiêu đề Jam nhóm, Developers và đường vào cài đặt máy chủ từ màn Jam. Không thay giá trị cổng đang dùng, không xóa dữ liệu bài và nghệ sĩ đã chặn.
