@@ -1,5 +1,9 @@
 # Báo cáo Zhinsound iOS
 
+### 28. Kiểm tra giao diện độc lập
+
+Bản sửa ở `4a3a101` đã qua 179 kiểm thử JVM. Máy mô phỏng của lượt chạy chung bị hủy do hàng chờ macOS trong lúc máy xuất IPA vẫn hoạt động. Đã bổ sung workflow `Zhinsound glass review` để chạy lại cùng kịch bản mô phỏng và kiểm thử iOS trên máy macOS 15 với Xcode 26.3. Mã ứng dụng giữ nguyên.
+
 ### 27. Sửa khung trắng quanh các nút kính trên iOS 26
 
 Mô phỏng ở lượt 52235046489 qua các kiểm tra khởi động, phản hồi nút và kiểm thử Kotlin. Khi xem ảnh đã phát hiện SwiftUI nằm trong phần bị khoét khỏi lớp Metal nên kính nhận nền trắng. Đưa riêng các nút SwiftUI lên trên lớp vẽ, đồng bộ giao diện tối và gỡ nút khỏi vùng tương tác khi mở trình phát, hàng chờ hoặc lời bài hát.

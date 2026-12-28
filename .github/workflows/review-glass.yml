@@ -1,0 +1,49 @@
+name: Zhinsound glass review
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [build/night]
+    paths: ['.github/workflows/review-glass.yml']
+
+permissions:
+  contents: read
+
+# A simulator-only run can be retried without stopping an in-flight Release archive.
+concurrency:
+  group: zhinsound-glass-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: macos-15
+    timeout-minutes: 100
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: Prepare simulator
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          rustup target add aarch64-apple-ios-sim
+          if ! command -v pod >/dev/null; then brew install cocoapods; fi
+      - name: Check Home controls and navigation on two iPhone sizes
+        run: bash zhinsound-build/review_ios.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Zhinsound-screens
+          path: build/zhin-review/screens
+          if-no-files-found: error
+      - name: Check Kotlin and iOS regression tests
+        run: ./gradlew :composeApp:iosSimulatorArm64Test -Pnightly=false
