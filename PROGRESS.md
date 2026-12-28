@@ -1,5 +1,9 @@
 # Tiến độ Zhinmusic iOS
 
+### 21. Bản thử riêng Zhin Glass
+
+Thư mục `liquid-demo` chứa bản thử SwiftUI, tám thao tác chính gồm mở cụm nút, đổi kiểu kính, đổi màu, thu gọn tab, mở trình phát, tua, chuyển cảnh và lưu yêu thích. Âm thanh môi trường tổng hợp ngoại tuyến. Bundle riêng `app.zhinsound.liquiddemo` dành cho iOS 17+, kính hệ thống từ iOS 26. Không sửa trình phát hay IPA chính. Đã kiểm tra cú pháp Swift, chờ kết quả build và mô phỏng.
+
 ### 20. Đổi tên lại thành Zhinsound
 
 Đã xuất IPA ở commit `7284c95`, [lượt chạy](https://github.com/zhengzhin07/Zhinsound/actions/runs/52205269106): [Zhinsound-unsigned-1.0](https://github.com/zhengzhin07/Zhinsound/actions/runs/52205269106/artifacts/18015994230), qua `verify_ipa.py`. SHA-256 `118f74449c8933b2843128e44229b0c7d831cc203fb2ff389c893fd28dc383f6`. Job simulator bị hủy trong lượt đầu, chưa có ảnh giao diện.

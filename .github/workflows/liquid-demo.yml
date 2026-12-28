@@ -1,0 +1,43 @@
+name: Zhinsound Liquid Glass demo
+on:
+  push:
+    branches: [build/night]
+    paths:
+      - 'liquid-demo/App/**'
+      - 'liquid-demo/Tests/**'
+      - 'liquid-demo/media/**'
+      - 'liquid-demo/build.sh'
+      - 'liquid-demo/project.yml'
+      - '.github/workflows/liquid-demo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare Xcode and XcodeGen
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+      - name: Build standalone iPhone demo
+        run: bash liquid-demo/build.sh device
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ZhinGlass-unsigned
+          path: liquid-demo/build/ZhinGlass.ipa
+          if-no-files-found: error
+          compression-level: 0
+      - name: Test on iPhone SE and Pro Max
+        run: bash liquid-demo/build.sh simulator
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ZhinGlass-screens
+          path: liquid-demo/build/screens
+          if-no-files-found: warn
