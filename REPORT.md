@@ -1,5 +1,12 @@
 # Báo cáo Zhinsound iOS
 
+### 33. Video mở đầu Zhinsound Snow v2
+
+- Đưa nguyên tệp MP4 do chủ dự án cung cấp vào ứng dụng. Giữ khung hình 2560 × 1440 trên nền đen và giữ tiếng gốc ở 35% khi hệ thống cho phép. Tôn trọng chế độ im lặng và âm thanh khác. Dời việc đặt chế độ phát nhạc đến lúc phát nhạc.
+- Chỉ phát khi mở mới. Không có nút hoặc cử chỉ bỏ qua, không dùng hẹn giờ để kết thúc. Khóa thao tác ở màn hình chính cho tới khi AVPlayer báo hết tệp. Tạm dừng lúc app mất trạng thái hoạt động và tiếp tục khi quay lại. Nếu tệp bị thiếu hoặc giải mã thất bại, vẫn cho phép vào app. Giảm chuyển động chỉ bỏ hiệu ứng chuyển màn.
+- Tệp riêng không được đưa lên kho công khai. GitHub xuất bản nền chưa ký, không kèm video. Mô phỏng tạo thẻ thử H.264 chạy 187 khung, kiểm tra hiển thị ở giây thứ 4 và nhận sự kiện kết thúc. Để tự đóng gói, đặt MP4 tại `iosApp/iosApp/ZhinsoundSnow.mp4` trên máy riêng, rồi chạy `python3 zhinsound-build/package_intro.py base.ipa final.ipa` trước khi ký. Công cụ kiểm tra từng byte của video trong bản cuối.
+- Lần đóng gói trước khi thêm intro bị lỗi tải chỉ mục CocoaPods. Cả hai đường build dùng chung bước cài có tối đa ba lần thử. Đang chờ kết quả của bản có video.
+
 ### 32. Kiểm tra và sửa lần hai vùng điều khiển Đang phát
 
 [Kiểm thử iOS lần đầu](https://github.com/zhengzhin07/Zhinsound/actions/runs/52263013807/job/161621263199) đã qua trên iPhone SE thế hệ 3 và iPhone 17 Pro Max mô phỏng iOS 26.5. Ảnh Cài đặt có mini player cho thấy hiệu ứng kính phía trên tab. Cả hai máy tự chuyển 01 → 02 bằng VLC. Trong 150 khoảng khung hình khi Đang phát, p95 là 16,67 ms, số khoảng trên 33 ms lần lượt là 1 và 2. Đây là số đo nhịp khung Compose trên mô phỏng, không phản ánh toàn bộ thao tác cuộn hay máy thật.

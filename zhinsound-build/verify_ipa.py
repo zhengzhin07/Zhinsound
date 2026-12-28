@@ -14,7 +14,7 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def verify(ipa):
+def verify(ipa, base_only=False):
     base = "Payload/Zhinsound.app/"
     root = Path(__file__).resolve().parents[1]
     with zipfile.ZipFile(ipa) as archive:
@@ -38,6 +38,12 @@ def verify(ipa):
             require(archive.getinfo(resources + resource).file_size > 0, f"Empty {resource}")
         for item, source in (("LICENSE.txt", "LICENSE"), ("NOTICE.txt", "iosApp/iosApp/NOTICE.txt")):
             require(archive.read(base + item) == (root / source).read_bytes(), f"Wrong {item}")
+        if base_only:
+            require(base + "ZhinsoundSnow.mp4" not in files, "Private video in public base")
+        else:
+            intro = archive.read(base + "ZhinsoundSnow.mp4")
+            require(intro == (root / "iosApp/iosApp/ZhinsoundSnow.mp4").read_bytes(), "Different snow intro")
+            print("Intro", len(intro), "bytes, SHA256", hashlib.sha256(intro).hexdigest())
         for filename, digest in (
             ("YouTubeMusic.smplug", "8f13d727a048be4fafb350026414a889e70cc7325ff5618fd8a5dbd25296faf3"),
             ("Spotify.smplug", "5d83f273d425b18288c9d0bad37f1c4b357182a8f8625a71f161942cb211082e"),
@@ -69,4 +75,6 @@ def verify(ipa):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ipa", type=Path)
-    verify(parser.parse_args().ipa)
+    parser.add_argument("--base-only", action="store_true", help="Check the public base before adding the private intro")
+    args = parser.parse_args()
+    verify(args.ipa, base_only=args.base_only)

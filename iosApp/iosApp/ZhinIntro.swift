@@ -1,73 +1,152 @@
 // Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
+import AVFoundation
 import SwiftUI
+import UIKit
 
-/// Short opening animation over the app, which loads underneath. A tap skips it.
-struct ZhinIntro: View {
+/// The launch screen stays static. This local clip runs once after the app has a window.
+struct ZhinIntro: UIViewRepresentable {
     let done: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-    @State private var ripple = false
-    @State private var titled = false
-    @State private var leaving = false
 
-    private let night = Color(red: 0 / 255, green: 6 / 255, blue: 41 / 255)
-    private let neon = Color(red: 0.0, green: 0.62, blue: 1.0)
+    func makeUIView(context: Context) -> SnowVideoView {
+        let view = SnowVideoView()
+        view.onFinish = done
+        return view
+    }
 
-    var body: some View {
-        GeometryReader { screen in
-            let side = min(min(screen.size.width, screen.size.height) * 0.82, 440)
-            ZStack {
-                night
-                VStack(spacing: 8) {
-                    ZStack {
-                        if !reduceMotion {
-                            ForEach(0..<3, id: \.self) { ring in
-                                Circle()
-                                    .stroke(neon.opacity(0.55), lineWidth: 1.5)
-                                    .frame(width: side * 0.72, height: side * 0.72)
-                                    .scaleEffect(ripple ? 1.75 : 0.9)
-                                    .opacity(ripple ? 0 : 0.8)
-                                    .animation(.easeOut(duration: 1.3).delay(0.25 + Double(ring) * 0.22), value: ripple)
-                            }
-                        }
-                        Image("ZhinLogo")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: side, height: side)
-                            // Feather the artwork's edges into the backdrop.
-                            .mask(RadialGradient(gradient: Gradient(colors: [.black, .black, .clear]),
-                                                 center: .center, startRadius: 0, endRadius: side * 0.56))
-                            .scaleEffect(shown || reduceMotion ? 1 : 0.62)
-                            .rotationEffect(.degrees(shown || reduceMotion ? 0 : -24))
-                            .opacity(shown ? 1 : 0)
-                    }
-                    Text("Zhinsound")
-                        .font(.system(size: 32, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
-                        .shadow(color: neon.opacity(0.8), radius: 12)
-                        .opacity(titled ? 1 : 0)
-                        .offset(y: titled || reduceMotion ? 0 : 14)
-                }
-                .scaleEffect(leaving && !reduceMotion ? 1.14 : 1)
+    func updateUIView(_ view: SnowVideoView, context: Context) {
+        view.onFinish = done
+    }
+
+    static func dismantleUIView(_ view: SnowVideoView, coordinator: ()) {
+        view.dispose()
+    }
+}
+
+final class SnowVideoView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    private var videoLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+    private var statusObservation: NSKeyValueObservation?
+    private var started = false
+    var onFinish: (() -> Void)?
+
+    #if DEBUG && targetEnvironment(simulator)
+    private var titleObserver: Any?
+    private func proof(_ state: String) {
+        guard UserDefaults.standard.string(forKey: "ZhinReview") == "first",
+              let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
+        try? Data(state.utf8).write(to: cache.appendingPathComponent("zhin-intro-\(state).txt"), options: .atomic)
+    }
+    #endif
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil, !started else { return }
+        started = true
+        backgroundColor = .black
+        videoLayer.videoGravity = .resizeAspect
+        isAccessibilityElement = true
+        accessibilityTraits = .image
+        accessibilityLabel = "Zhinsound"
+        // No recognizer, controls or accessibility actions can skip the intro.
+        isUserInteractionEnabled = true
+        DispatchQueue.main.async { [weak self] in self?.start() }
+    }
+
+    private func start() {
+        guard onFinish != nil else { return }
+        guard let url = Bundle.main.url(forResource: "ZhinsoundSnow", withExtension: "mp4") else {
+            finish()
+            return
+        }
+        // Ambient respects the silent switch. VLC sets its own playback category when music starts.
+        let session = AVAudioSession.sharedInstance()
+        var quiet = session.isOtherAudioPlaying || session.secondaryAudioShouldBeSilencedHint
+        if session.category == .soloAmbient || session.category == .ambient {
+            do { try session.setCategory(.ambient, mode: .default) }
+            catch { quiet = true }
+        } else {
+            quiet = true
+        }
+
+        let item = AVPlayerItem(url: url)
+        let player = AVPlayer(playerItem: item)
+        player.allowsExternalPlayback = false
+        player.isMuted = quiet
+        player.volume = 0.35
+        player.actionAtItemEnd = .pause
+        videoLayer.player = player
+
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(completed(_:)), name: .AVPlayerItemDidPlayToEndTime, object: item)
+        center.addObserver(self, selector: #selector(failed(_:)), name: .AVPlayerItemFailedToPlayToEndTime, object: item)
+        center.addObserver(self, selector: #selector(pause(_:)), name: UIApplication.willResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(resume(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(audioChanged(_:)), name: AVAudioSession.interruptionNotification, object: nil)
+        statusObservation = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
+            if item.status == .failed {
+                DispatchQueue.main.async { self?.finish() }
             }
         }
-        .ignoresSafeArea()
-        .opacity(leaving ? 0 : 1)
-        .contentShape(Rectangle())
-        .onTapGesture { leave() }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Zhinsound")
-        .onAppear {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.68)) { shown = true }
-            ripple = true
-            withAnimation(.easeOut(duration: 0.45).delay(0.45)) { titled = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 1.0 : 2.1)) { leave() }
+        #if DEBUG && targetEnvironment(simulator)
+        titleObserver = player.addBoundaryTimeObserver(
+            forTimes: [NSValue(time: CMTime(seconds: 4.0, preferredTimescale: 600))], queue: .main
+        ) { [weak self] in
+            guard let self, self.videoLayer.isReadyForDisplay else { return }
+            self.proof("title")
+        }
+        #endif
+        resumeIfActive()
+    }
+
+    private func resumeIfActive() {
+        guard UIApplication.shared.applicationState == .active else { return }
+        videoLayer.player?.play()
+    }
+
+    @objc private func pause(_ notification: Notification) { videoLayer.player?.pause() }
+    @objc private func resume(_ notification: Notification) { resumeIfActive() }
+
+    @objc private func audioChanged(_ notification: Notification) {
+        guard let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber else { return }
+        DispatchQueue.main.async { [weak self] in
+            if type.uintValue == AVAudioSession.InterruptionType.began.rawValue {
+                self?.videoLayer.player?.pause()
+            } else {
+                self?.resumeIfActive()
+            }
         }
     }
 
-    private func leave() {
-        guard !leaving else { return }
-        withAnimation(.easeInOut(duration: 0.4)) { leaving = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { done() }
+    // A missing or undecodable local resource should never lock the user out.
+    @objc private func failed(_ notification: Notification) { finish() }
+
+    @objc private func completed(_ notification: Notification) {
+        #if DEBUG && targetEnvironment(simulator)
+        proof("completed")
+        #endif
+        finish()
+    }
+
+    private func finish() {
+        if !Thread.isMainThread {
+            DispatchQueue.main.async { [weak self] in self?.finish() }
+            return
+        }
+        guard let callback = onFinish else { return }
+        dispose()
+        callback()
+    }
+
+    func dispose() {
+        onFinish = nil
+        statusObservation?.invalidate()
+        statusObservation = nil
+        NotificationCenter.default.removeObserver(self)
+        #if DEBUG && targetEnvironment(simulator)
+        if let token = titleObserver { videoLayer.player?.removeTimeObserver(token) }
+        titleObserver = nil
+        #endif
+        videoLayer.player?.pause()
+        videoLayer.player = nil
     }
 }

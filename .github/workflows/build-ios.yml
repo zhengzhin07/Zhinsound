@@ -11,6 +11,7 @@ on:
       - 'zhinsound-build/*.sh'
       - 'zhinsound-build/verify_ipa.py'
       - 'zhinsound-build/check_glass.swift'
+      - 'zhinsound-build/intro_fixture.swift'
       - 'composeApp/src/iosMain/**'
       - 'composeApp/src/mobileMain/**'
       - 'composeApp/src/commonMain/**'
@@ -50,7 +51,7 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           xcrun swiftc -typecheck -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -target arm64-apple-ios15.0 \
-            iosApp/iosApp/Vendor/*/*.swift iosApp/iosApp/ZhinSettingsIndex.swift
+            iosApp/iosApp/Vendor/*/*.swift iosApp/iosApp/ZhinSettingsIndex.swift iosApp/iosApp/ZhinIntro.swift
           rustup target add aarch64-apple-ios aarch64-apple-ios-sim
           if ! command -v pod >/dev/null; then brew install cocoapods; fi
           pod --version
@@ -59,12 +60,12 @@ jobs:
         run: |
           bash zhinsound-build/build_ios.sh
           unzip -tq build/zhinsound-ios/Zhinsound-unsigned-1.2.ipa
-          python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinsound-unsigned-1.2.ipa
+          python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.2.ipa
           shasum -a 256 build/zhinsound-ios/Zhinsound-unsigned-1.2.ipa
       - uses: actions/upload-artifact@v7
         if: matrix.variant == 'device'
         with:
-          name: Zhinsound-unsigned-1.2
+          name: Zhinsound-unsigned-1.2-base
           path: build/zhinsound-ios/Zhinsound-unsigned-1.2.ipa
           if-no-files-found: error
           compression-level: 0

@@ -154,13 +154,28 @@ struct ComposeView: UIViewControllerRepresentable {
 
 struct ContentView: View {
     // Once per launch; returning from the background does not replay it.
-    @State private var intro = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var intro: Bool = {
+        #if DEBUG && targetEnvironment(simulator)
+        if let scene = UserDefaults.standard.string(forKey: "ZhinReview") { return scene == "first" }
+        #endif
+        return true
+    }()
 
     var body: some View {
         ZStack {
             ComposeView().ignoresSafeArea()
+                .allowsHitTesting(!intro)
+                .accessibilityHidden(intro)
             if intro {
-                ZhinIntro { intro = false }.zIndex(1)
+                ZhinIntro {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) { intro = false }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.black)
+                .ignoresSafeArea()
+                .transition(.opacity)
+                .zIndex(1)
             }
         }
     }

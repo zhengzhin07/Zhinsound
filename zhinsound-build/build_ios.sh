@@ -17,8 +17,7 @@ if [[ -e "$ipa" ]]; then
     exit 1
 fi
 
-pod install --project-directory=iosApp
-touch iosApp/Pods/.ensure-pods-stamp
+bash zhinsound-build/install_pods.sh
 
 export ORG_GRADLE_PROJECT_nightly=false
 xcodebuild -workspace iosApp/iosApp.xcworkspace -scheme iosApp \

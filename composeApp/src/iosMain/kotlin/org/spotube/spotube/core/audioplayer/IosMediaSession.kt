@@ -71,16 +71,17 @@ internal class IosMediaSession {
         if (configured) return
         configured = true
 
-        audioSession.setCategory(
-            category = AVAudioSessionCategoryPlayback,
-            mode = AVAudioSessionModeDefault,
-            options = 0u,
-            error = null)
+        // Installing controls at launch must not take ownership of audio during the intro.
         registerAudioSessionNotifications()
         registerRemoteCommands()
     }
 
     fun activate() {
+        audioSession.setCategory(
+            category = AVAudioSessionCategoryPlayback,
+            mode = AVAudioSessionModeDefault,
+            options = 0u,
+            error = null)
         audioSession.setActive(true, error = null)
     }
 

@@ -4,14 +4,16 @@ cd "$(dirname "$0")/.."
 output="$PWD/build/zhin-review"
 screens="$output/screens"
 mkdir -p "$screens"
-pod install --project-directory=iosApp
-touch iosApp/Pods/.ensure-pods-stamp
+bash zhinsound-build/install_pods.sh
 export ORG_GRADLE_PROJECT_nightly=false
 xcodebuild -workspace iosApp/iosApp.xcworkspace -scheme iosApp \
   -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$output" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
 
 app="$output/Build/Products/Debug-iphonesimulator/Zhinsound.app"
+if [[ ! -e "$app/ZhinsoundSnow.mp4" ]]; then
+    xcrun swift zhinsound-build/intro_fixture.swift "$app/ZhinsoundSnow.mp4"
+fi
 bundle="$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")"
 for family in compact large; do
     IFS=$'\t' read -r device model runtime < <(python3 native/Scripts/select_simulator.py "$family")
@@ -20,7 +22,8 @@ for family in compact large; do
     trap 'xcrun simctl shutdown "$device" || true' EXIT
     xcrun simctl install "$device" "$app"
     container="$(xcrun simctl get_app_container "$device" "$bundle" data)"
-    rm -f "$container/Library/Caches/zhin-glass-state.txt"
+    rm -f "$container/Library/Caches/zhin-glass-state.txt" \
+          "$container/Library/Caches/zhin-intro-title.txt" "$container/Library/Caches/zhin-intro-completed.txt"
     # Real VLC end-of-media test. These files live only inside the simulator cache.
     python3 - "$container/Library/Caches" <<'PY'
 from pathlib import Path
@@ -36,6 +39,13 @@ PY
     for scene in first plugins settings library search welcome glass home mini player; do
         launch="$(xcrun simctl launch --terminate-running-process "$device" "$bundle" -ZhinReview "$scene" -AppleLanguages '(vi)' -AppleLocale vi_VN)"
         pid="$(echo "$launch" | awk '{print $NF}')"
+        if [[ "$scene" == first ]]; then
+            for _ in {1..150}; do
+                [[ -s "$container/Library/Caches/zhin-intro-title.txt" ]] && break
+                sleep 0.1
+            done
+            xcrun simctl io "$device" screenshot "$screens/$family-intro.png"
+        fi
         proof="$container/Library/Caches/zhin-$scene.txt"
         for _ in {1..120}; do
             [[ -s "$proof" ]] && break
@@ -48,6 +58,13 @@ PY
             echo "$family $scene $(cat "$proof")"
         fi
         xcrun simctl io "$device" screenshot "$screens/$family-$scene.png"
+        if [[ "$scene" == first ]]; then
+            for phase in title completed; do
+                path="$container/Library/Caches/zhin-intro-$phase.txt"
+                grep -qx "$phase" "$path"
+                cp "$path" "$screens/$family-intro-$phase.txt"
+            done
+        fi
         if [[ "$scene" == glass ]]; then
             grep -qx expanded "$container/Library/Caches/zhin-glass-state.txt"
         fi

@@ -116,3 +116,6 @@ android/app/.cxx
 /bun.lock
 
 **/target/
+
+# The opening clip is a private input, supplied separately before signing.
+/iosApp/iosApp/ZhinsoundSnow.mp4
