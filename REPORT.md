@@ -1,5 +1,9 @@
 # Báo cáo Zhinsound iOS
 
+### 39. Kiểm tra bản ký 1.0.1
+
+Commit `ca7fabb` đã qua 207 kiểm thử JVM, không bỏ qua ca nào. Lần chạy GitHub Actions `52293189324` đang đóng gói bản iPhone. Tác vụ mô phỏng bị hủy trước khi nhận máy Mac nên dùng quy trình riêng để chạy lại cùng mã và xác nhận trường phiên bản trong gói mô phỏng.
+
 ### 38. Phiên bản hiển thị khi ký
 
 Đồng bộ tên tệp `Zhinsound-unsigned-1.0.1.ipa` và CFBundleShortVersionString 1.0.1. Mục thông tin dự án đọc phiên bản từ chính gói iOS. Mã bản dựng 19 tách riêng. Dữ liệu 100 bài đã đối chiếu trả về 73 bài sau lọc, giữ nguyên thứ hạng. 207 kiểm thử JVM của lần sửa trước khi đổi tên đã qua.

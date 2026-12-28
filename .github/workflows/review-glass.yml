@@ -42,6 +42,11 @@ jobs:
           if ! command -v pod >/dev/null; then brew install cocoapods; fi
       - name: Check Home controls, settings, intro and playback on two iPhone sizes
         run: bash zhinsound-build/review_ios.sh
+      - name: Confirm the simulator bundle also reports v1.0.1
+        run: |
+          info="build/zhin-review/Build/Products/Debug-iphonesimulator/Zhinsound.app/Info.plist"
+          test "$(plutil -extract CFBundleShortVersionString raw -o - "$info")" = "1.0.1"
+          plutil -extract CFBundleVersion raw -o - "$info" > build/zhin-review/screens/build-number.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
