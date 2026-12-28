@@ -25,9 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.composeunstyled.Text
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.spotube.millennium.composables.MillenniumPullToRefreshBox
@@ -54,19 +52,34 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
         onPauseOrDispose { }
     }
     Column(Modifier.fillMaxSize().appBackground()) {
-        val moment = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()) }
-        Text(stringResource(when (moment.hour) {
-            in 5..10 -> Res.string.zhin_greet_morning
-            in 11..17 -> Res.string.zhin_greet_afternoon
-            else -> Res.string.zhin_greet_evening
-        }), color = AppTheme.colors.onSurface.copy(.6f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 6.dp))
-        ZhinHeading(stringResource(Res.string.nav_home), statusBar = false) {
-            ZhinGlass {
-                Row {
-                    ZhinAction(if (tools) Iconsax.IconsaxCloseSquare else Iconsax.IconsaxFilterSearch,
-                        stringResource(Res.string.zhin_filter)) { tools = !tools }
-                    ZhinAvatar()
+        val design = LocalZhin.current
+        val settingsLabel = stringResource(Res.string.settings_screen_title)
+        BoxWithConstraints(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            val narrow = maxWidth < 350.dp
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(13.dp))
+                    .clickable(role = Role.Button, onClickLabel = settingsLabel) {
+                        design?.feedback()
+                        commands.navigateTo(Routes.Settings)
+                    }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Image(painterResource(Res.drawable.zhin_mark), null,
+                        Modifier.size(37.dp).clip(RoundedCornerShape(11.dp)))
+                    Text("Zhinsound", fontSize = if (narrow && tools) 16.sp else 25.sp, lineHeight = 30.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = (-.8).sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, color = AppTheme.colors.onSurface,
+                        modifier = Modifier.semantics { heading() })
+                }
+                if (design is ZhinIslandHost) {
+                    design.Island(Modifier.width(if (narrow && !tools) 52.dp else 156.dp).height(50.dp),
+                        true, if (tools) 1 else 0,
+                        listOf(stringResource(Res.string.zhin_glass_tint), stringResource(Res.string.zhin_glass_clear),
+                            stringResource(if (tools) Res.string.common_close else Res.string.zhin_glass_options)),
+                        isLightAppearance()) { tools = !tools }
+                } else {
+                    ZhinGlass {
+                        ZhinAction(if (tools) Iconsax.IconsaxCloseSquare else Iconsax.IconsaxFilterSearch,
+                            stringResource(Res.string.zhin_filter)) { tools = !tools }
+                    }
                 }
             }
         }
@@ -83,6 +96,7 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
                     model.refresh()
                     tools = false
                 }
+                ZhinAvatar()
                 Spacer(Modifier.weight(1f))
                 Text(stringResource(Res.string.zhin_sources), color = AppTheme.colors.onSurface,
                     fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
@@ -137,7 +151,7 @@ internal fun VietChartContent(
     val list = rememberLazyListState()
     val ink = AppTheme.colors.onSurface
     val design = LocalZhin.current
-    val highlight = if (isLightAppearance()) Color(0xFF7D268E) else Color(0xFFDEB1FF)
+    val highlight = glassAccent()
     LaunchedEffect(state.selection) { list.scrollToItem(0) }
     LazyColumn(Modifier.fillMaxSize(), state = list,
         contentPadding = PaddingValues(bottom = LocalAppShellBottomInset.current + 32.dp)) {
@@ -152,6 +166,34 @@ internal fun VietChartContent(
             }
         }
         if (state.songs.isNotEmpty()) {
+            item("spotlight") {
+                key(state.selection) { ChartSpotlight(state.highlights, state.pending, state.playingId) { pick(it, false) } }
+            }
+            if (state.discoveries.isNotEmpty()) {
+                item("discoveries") {
+                    Text(stringResource(Res.string.zhin_discover_more), fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                        lineHeight = 28.sp, color = ink, modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 12.dp)
+                            .semantics { heading() })
+                    LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        items(state.discoveries, key = { it.id }) { song ->
+                            Column(Modifier.width(146.dp).clip(RoundedCornerShape(16.dp))
+                                .clickable(role = Role.Button) { design?.feedback(); pick(song, false) }.padding(bottom = 12.dp)) {
+                                Box {
+                                    ChartArtwork(song, Modifier.size(146.dp), 17)
+                                    if (song.id == state.pending) ZhinBars(Color.White,
+                                        Modifier.align(Alignment.BottomEnd).padding(8.dp).size(36.dp)
+                                            .background(Color.Black.copy(.7f), CircleShape).padding(8.dp))
+                                }
+                                Text(song.title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink,
+                                    modifier = Modifier.padding(top = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(song.artist, fontSize = 13.sp, color = ink.copy(.72f), modifier = Modifier.padding(top = 3.dp),
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
             item("filters") {
                 LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 5.dp),
                     horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -170,9 +212,6 @@ internal fun VietChartContent(
                     }
                 }
             }
-            item("spotlight") {
-                key(state.selection) { ChartSpotlight(state.songs.take(5), state.pending) { pick(it, false) } }
-            }
             item("heading") {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 11.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -184,7 +223,7 @@ internal fun VietChartContent(
                 }
             }
             items(state.songs, key = { it.id }) { song ->
-                val play = stringResource(Res.string.player_play_content_description)
+                val play = stringResource(if (song.id == state.playingId) Res.string.player_pause_content_description else Res.string.player_play_content_description)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(15.dp))
                     .background(if (song.id == state.pending) ZhinAccent.copy(.19f) else Color.Transparent)
                     .clickable(role = Role.Button, onClickLabel = play) { design?.feedback(); pick(song, false) }
@@ -229,67 +268,48 @@ private fun ChartArtwork(song: ChartSong, modifier: Modifier, radius: Int) {
 }
 
 @Composable
-private fun ChartSpotlight(songs: List<ChartSong>, pending: String?, onPlay: (ChartSong) -> Unit) {
+private fun ChartSpotlight(songs: List<ChartSong>, pending: String?, playingId: String?, onPlay: (ChartSong) -> Unit) {
     val pager = rememberPagerState { songs.size }
     val design = LocalZhin.current
-    val playLabel = stringResource(Res.string.player_play_content_description)
     HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().padding(top = 9.dp),
         contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 10.dp, key = { songs[it].id }) { page ->
         val song = songs[page]
-        val color = moods[page % moods.size]
-        val shape = RoundedCornerShape(25.dp)
-        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 214.dp)
-            .graphicsLayer {
-                if (design?.reduceMotion != true) {
-                    val distance = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
-                    scaleY = 1f - distance * .07f
-                }
-            }.clip(shape).background(Brush.linearGradient(listOf(color, Color(0xFF141423))))
-            .border(.8.dp, Color.White.copy(.2f), shape)
+        val active = playingId == song.id
+        val playLabel = stringResource(if (active) Res.string.player_pause_content_description else Res.string.player_play_content_description)
+        val shape = RoundedCornerShape(29.dp)
+        BoxWithConstraints(Modifier.fillMaxWidth().graphicsLayer {
+            if (design?.reduceMotion != true) {
+                val distance = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
+                scaleY = 1f - distance * .07f
+            }
+        }.clip(shape).border(.85.dp, Color.White.copy(.22f), shape)
             .clickable(role = Role.Button, onClickLabel = playLabel) { design?.feedback(); onPlay(song) }) {
-            val width = maxWidth
-            val square = (width * .42f).coerceIn(94.dp, 190.dp)
-            if (design?.reduceTransparency != true) song.cover?.let {
-                AsyncImage(it, null, Modifier.matchParentSize().alpha(.66f).blur(35.dp), contentScale = ContentScale.Crop)
-            }
-            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
-                0f to Color(0xCE100B20), .49f to Color(0x8E150C21), 1f to Color.Transparent)))
-            Box(Modifier.align(Alignment.CenterEnd).padding(end = 18.dp).size(square)) {
-                Canvas(Modifier.matchParentSize().offset(x = square * .26f)) {
-                    val half = size.minDimension / 2
-                    drawCircle(Brush.sweepGradient(listOf(Color(0xFF090910), Color(0xFF484854),
-                        Color(0xFF101019), Color(0xFF373746), Color(0xFF090910))))
-                    repeat(14) { n ->
-                        drawCircle(Color.White.copy(.10f), radius = half * (.42f + n * .041f),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = .6.dp.toPx()))
+            val height = ((maxWidth + 32.dp) * .75f).coerceIn(204.dp, 335.dp)
+            val narrow = maxWidth < 325.dp
+            ChartArtwork(song, Modifier.fillMaxWidth().height(height), 29)
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                0f to Color.Transparent, .35f to Color.Black.copy(.12f),
+                .70f to Color.Black.copy(.70f), 1f to Color.Black.copy(.94f))))
+            Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(if (narrow) 16.dp else 20.dp),
+                verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ZhinBars(Color.White, Modifier.size(15.dp), active || song.id == pending)
+                        Text(stringResource(Res.string.zhin_lead), fontSize = 11.sp, letterSpacing = 1.5.sp,
+                            fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    drawCircle(color, half * .29f)
-                }
-                ChartArtwork(song, Modifier.fillMaxSize().rotate(5f)
-                    .shadow(15.dp, RoundedCornerShape(15.dp)), 15)
-            }
-            Column(Modifier.width(width - square - 23.dp).heightIn(min = 214.dp)
-                .padding(start = 18.dp, end = 6.dp, top = 19.dp, bottom = 18.dp),
-                verticalArrangement = Arrangement.SpaceBetween) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ZhinBars(Color(0xFFE9C9FF), Modifier.size(16.dp), song.id == pending)
-                    Text(stringResource(Res.string.zhin_lead), fontSize = 11.sp, letterSpacing = 1.25.sp,
-                        fontWeight = FontWeight.Bold, color = Color(0xFFF6DFFF), maxLines = 1,
-                        overflow = TextOverflow.Ellipsis)
-                }
-                Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(song.title, fontSize = if (width < 338.dp) 22.sp else 25.sp,
-                        lineHeight = 29.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                    Text(song.title, fontSize = if (narrow) 24.sp else 30.sp,
+                        lineHeight = if (narrow) 28.sp else 34.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                         overflow = TextOverflow.Ellipsis, color = Color.White)
-                    Text(song.artist, fontSize = 14.sp, lineHeight = 18.sp, color = Color.White.copy(.84f),
+                    Text(song.artist, fontSize = 15.sp, lineHeight = 19.sp, color = Color.White.copy(.88f),
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Row(Modifier.background(Color.White, CircleShape).padding(horizontal = 17.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    if (pending == song.id) ZhinBars(Color.Black, Modifier.size(18.dp))
-                    else AppIcon(Iconsax.IconsaxPlay, null, Modifier.size(18.dp), tint = Color(0xFF160F21))
-                    Text(playLabel, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = Color(0xFF160F21), fontWeight = FontWeight.Bold)
+                ZhinGlass(Modifier.size(56.dp), darkSurface = true) {
+                    Box(Modifier.fillMaxSize().background(if (design?.tintedGlass != false)
+                        ZhinAccent.copy(.56f) else Color.Black.copy(.30f)), contentAlignment = Alignment.Center) {
+                        if (pending == song.id) ZhinBars(Color.White, Modifier.size(21.dp))
+                        else AppIcon(if (active) Iconsax.IconsaxPause else Iconsax.IconsaxPlay, null, Modifier.size(25.dp), tint = Color.White)
+                    }
                 }
             }
         }

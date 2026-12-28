@@ -944,7 +944,7 @@
     <string name="zhin_new">Mới phát hành</string>
     <string name="zhin_chart">Bảng xếp hạng Việt</string>
     <string name="zhin_songs">Nhạc Việt</string>
-    <string name="zhin_lead">TÂM ĐIỂM</string>
+    <string name="zhin_lead">TIÊU ĐIỂM</string>
     <string name="zhin_chart_source">Chọn lọc từ Top 100 lượt nghe tại Việt Nam · Apple Music</string>
     <string name="zhin_refresh">Làm mới bảng xếp hạng</string>
     <string name="zhin_unavailable">Chưa có bài tiếng Việt phù hợp. Kéo xuống để thử lại.</string>
@@ -960,4 +960,8 @@
     <string name="zhin_greet_morning">Chào buổi sáng</string>
     <string name="zhin_greet_afternoon">Chào buổi chiều</string>
     <string name="zhin_greet_evening">Chào buổi tối</string>
+    <string name="zhin_glass_tint">Đổi màu kính</string>
+    <string name="zhin_glass_clear">Đổi độ trong của kính</string>
+    <string name="zhin_glass_options">Tùy chỉnh kính và thao tác nhanh</string>
+    <string name="zhin_discover_more">Khám phá thêm</string>
 </resources>

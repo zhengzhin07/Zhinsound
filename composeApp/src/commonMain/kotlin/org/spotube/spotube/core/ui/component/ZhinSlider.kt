@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composeunstyled.Text
 
-/** A thick capsule that fills with white and swells while dragged. Optional times sit inside it. */
+/** Keep the same accessible hit area for the thin player track and the lyrics capsule. */
 @Composable
 internal fun ZhinSlider(
     value: Float,
@@ -41,6 +41,8 @@ internal fun ZhinSlider(
     trailing: String? = null
 ) {
     val played = value.coerceIn(0f, 1f)
+    val slim = height < 20.dp && (leading != null || trailing != null)
+    val tint = if (LocalZhin.current?.tintedGlass != false) Color(0xFF5BD5FF) else Color.White
     var dragging by remember { mutableStateOf(false) }
     var width by remember { mutableFloatStateOf(0f) }
     val change by rememberUpdatedState(onValueChange)
@@ -73,7 +75,23 @@ internal fun ZhinSlider(
                 change(fraction(event.position.x))
             }
         }, contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxWidth().height(height + grow).clip(RoundedCornerShape(50))
+        if (slim) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(24.dp).align(Alignment.TopCenter)) {
+                width = size.width
+                val knob = (8.dp + grow / 2).toPx()
+                val line = (height + grow / 2).toPx()
+                val x = (size.width * played).coerceIn(knob, (size.width - knob).coerceAtLeast(knob))
+                val y = center.y
+                val start = androidx.compose.ui.geometry.Offset(0f, y)
+                val stop = androidx.compose.ui.geometry.Offset(x, y)
+                drawLine(Color.White.copy(.22f), start, androidx.compose.ui.geometry.Offset(size.width, y), line)
+                drawLine(Color.White.copy(.22f), start,
+                    androidx.compose.ui.geometry.Offset(size.width * buffered.coerceIn(0f, 1f), y), line)
+                drawLine(tint, start, stop, line)
+                drawCircle(tint, knob, stop)
+            }
+            SliderTimes(leading, trailing, Color.White.copy(.78f), Modifier.fillMaxWidth().align(Alignment.BottomCenter), slim = true)
+        } else Box(Modifier.fillMaxWidth().height(height + grow).clip(RoundedCornerShape(50))
             .background(Color.White.copy(.14f))
             .drawWithContent {
                 width = size.width
@@ -96,8 +114,8 @@ internal fun ZhinSlider(
 }
 
 @Composable
-private fun SliderTimes(leading: String?, trailing: String?, color: Color, modifier: Modifier) {
-    Row(modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+private fun SliderTimes(leading: String?, trailing: String?, color: Color, modifier: Modifier, slim: Boolean = false) {
+    Row(modifier.padding(horizontal = if (slim) 2.dp else 16.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween) {
         Text(leading.orEmpty(), color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         Text(trailing.orEmpty(), color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

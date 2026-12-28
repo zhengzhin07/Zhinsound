@@ -1,4 +1,10 @@
-# Tiến độ Zhinmusic iOS
+# Tiến độ Zhinsound iOS
+
+### 24. Liquid Glass trên ứng dụng chính Zhinsound 6.3.0, build 17
+
+Đã đối chiếu [ảnh bản thử](https://github.com/zhengzhin07/Zhinsound/actions/runs/52226575599/artifacts/18023747946) trên iPhone SE và 17 Pro Max. Thanh tab và cụm tùy chỉnh dùng SwiftUI qua UIKit. Chạm biểu tượng thanh chỉnh ở Trang chủ để đổi màu và độ trong. Chạm logo mở Cài đặt. Trên iOS 26 dùng Liquid Glass, các bản cũ dùng vật liệu mờ. Có chế độ nền đặc khi bật Giảm độ trong suốt.
+
+Trang chủ lấy nhạc từ bảng xếp hạng Việt Nam hiện có, hỗ trợ phát và tạm dừng bài hiện tại. Mini player có tiến độ tròn và vuốt ngang. Trình phát giữ menu, lời, thiết bị, âm lượng và hàng chờ. Giữ bundle `app.zhinsound.player` và hai gói danh mục của ứng dụng. Bổ sung bước kiểm tra phản hồi khi mở bảng tùy chỉnh trên máy mô phỏng. Swift đã qua kiểm tra cú pháp. Đang chờ Xcode và kiểm thử.
 
 ### 23. Kiểm tra tệp xuất của demo
 

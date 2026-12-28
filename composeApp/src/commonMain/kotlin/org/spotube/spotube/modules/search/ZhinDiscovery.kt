@@ -142,7 +142,7 @@ internal fun ZhinDiscovery(choose: (String) -> Unit) {
                 itemsIndexed(categories, key = { _, pair -> pair.first }) { index, (name, image) ->
                     val color = Color(swatches[index % swatches.size])
                     Box(Modifier.fillMaxWidth().heightIn(min = 109.dp).clip(RoundedCornerShape(19.dp))
-                        .background(Brush.linearGradient(listOf(color, Color(0xFF211839))))
+                        .background(Brush.linearGradient(listOf(color, Color(0xFF071B34))))
                         .border(.7.dp, Color.White.copy(.16f), RoundedCornerShape(19.dp))
                         .clickable(role = Role.Button) {
                             appearance?.feedback()

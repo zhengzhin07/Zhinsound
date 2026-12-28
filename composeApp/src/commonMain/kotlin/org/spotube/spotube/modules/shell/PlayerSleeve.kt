@@ -56,7 +56,7 @@ internal fun PlayerSleeve(
         if (distance == 0f && !still) spring(dampingRatio = .88f, stiffness = 370f) else snap())
     val scale by animateFloatAsState(if (playing || still) 1f else .91f,
         if (still) snap() else spring(dampingRatio = .84f, stiffness = 225f))
-    val shape = RoundedCornerShape(21.dp)
+    val shape = RoundedCornerShape(25.dp)
     BoxWithConstraints(Modifier.fillMaxWidth().height(height)
         .pointerInput(covers, allowSkip) {
             if (!allowSkip) return@pointerInput
@@ -87,7 +87,7 @@ internal fun PlayerSleeve(
                     rotationZ = (drag / 80f).coerceIn(-5f, 5f)
                 }
                 .shadow(18.dp, shape).clip(shape).background(ZhinSky), contentAlignment = Alignment.Center) {
-                AppIcon(Iconsax.IconsaxMusic, null, Modifier.fillMaxSize(.26f), tint = Color(0xFFC8ADE9))
+                AppIcon(Iconsax.IconsaxMusic, null, Modifier.fillMaxSize(.26f), tint = Color(0xFFBDEBFF))
                 DetailedCover(covers, Modifier.fillMaxSize()) { ratio = it.coerceIn(.56f, 2.3f) }
             }
         }

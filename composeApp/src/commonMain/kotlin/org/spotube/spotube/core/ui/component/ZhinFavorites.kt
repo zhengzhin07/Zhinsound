@@ -39,7 +39,7 @@ internal fun ZhinFavorites(
         .padding(start = 11.dp, top = 12.dp, bottom = 12.dp, end = 5.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(56.dp).background(Brush.linearGradient(
-            listOf(Color(0xFF405CEA), Color(0xFFAA47DB), Color(0xFFFF97CC))), RoundedCornerShape(15.dp)),
+            listOf(Color(0xFF0566D3), Color(0xFF139FE7), Color(0xFF5BE0FF))), RoundedCornerShape(15.dp)),
             contentAlignment = Alignment.Center) {
             AppIcon(Iconsax.IconsaxHeart2, null, Modifier.size(29.dp), tint = Color.White)
         }

@@ -349,8 +349,8 @@ private fun InstallCompiledTheme(
             palette = palette
         )
     }
-    val ios = org.spotube.spotube.core.ui.component.LocalZhin.current != null
-    val sky = org.spotube.spotube.core.ui.component.ZhinSky.takeIf { ios && dark }
+    val design = org.spotube.spotube.core.ui.component.LocalZhin.current
+    val sky = org.spotube.spotube.core.ui.component.ZhinSky.takeIf { design?.tintedGlass == true && dark }
     MillenniumTheme(dark = dark, config = config) {
         val colors = MillenniumTheme.colors
         val appColors = remember(colors) { appColorsFrom(colors) }

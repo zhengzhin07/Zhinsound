@@ -4,8 +4,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -73,13 +77,14 @@ internal fun ZhinTabs(
     val light = isLightAppearance()
     val shell = LocalAppShellViewModel.current
     val items = bottombarTabs.filterIsInstance<NavigationItem.Tab<*>>().filter { it.route != Routes.Settings }
+        .sortedBy { when (it.route) { Routes.Home -> 0; Routes.Library -> 1; else -> 2 } }
     @Composable fun tab(item: NavigationItem.Tab<*>, target: Modifier) {
         val selected = item.route == navigationState.topLevelRoute
         Box(target, contentAlignment = Alignment.Center) {
             ZhinAction(item.icon, stringResource(item.title),
                 Modifier.fillMaxSize().clip(CircleShape)
                     .background(if (selected) ZhinAccent.copy(alpha = 0.24f) else Color.Transparent),
-                active = selected, tint = if (!selected) AppTheme.colors.onSurface else if (org.spotube.spotube.core.ui.theming.isLightAppearance()) Color(0xFF721F97) else Color(0xFFD995FF)
+                active = selected, tint = if (!selected) AppTheme.colors.onSurface else glassAccent()
             ) {
                 shell?.setCollapsed(false)
                 navigator.navigate(item.route)
@@ -88,9 +93,23 @@ internal fun ZhinTabs(
         }
     }
     Box(modifier.navigationBarsPadding().height(68.dp).padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center) {
+        contentAlignment = Alignment.Center) dock@{
         if (fraction < 0.5f) {
             val selectedIndex = items.indexOfFirst { it.route == navigationState.topLevelRoute }
+            if (design is ZhinIslandHost && items.size == 3) {
+                Box(Modifier.widthIn(max = 360.dp).fillMaxWidth(.96f - .28f * fraction).height(64.dp)) {
+                    design.Island(Modifier.fillMaxSize(), false, selectedIndex,
+                        listOf(stringResource(items[0].title), stringResource(items[1].title), stringResource(items[2].title)),
+                        light) { index ->
+                        items.getOrNull(index)?.let {
+                            shell?.setCollapsed(false)
+                            navigator.navigate(it.route)
+                        }
+                    }
+                    Box(Modifier.align(Alignment.TopEnd).padding(end = 85.dp)) { badge() }
+                }
+                return@dock
+            }
             val cursor by animateFloatAsState(selectedIndex.coerceAtLeast(0).toFloat(),
                 if (design?.reduceMotion == true) snap() else spring(dampingRatio = .81f, stiffness = 430f))
             ZhinGlass(Modifier.widthIn(max = 360.dp).fillMaxWidth(.96f - .28f * fraction).height(60.dp)) {
@@ -99,14 +118,14 @@ internal fun ZhinTabs(
                     if (selectedIndex >= 0) {
                         Box(Modifier.offset(x = tabWidth * cursor).width(tabWidth).fillMaxHeight()
                             .background(Brush.linearGradient(listOf(
-                                Color(0xFFAD53DB).copy(.55f), Color(0xFF7732BB).copy(.30f))), CircleShape))
+                                Color(0xFF43B7FA).copy(.55f), Color(0xFF1479CC).copy(.30f))), CircleShape))
                     }
                     Row(Modifier.fillMaxSize()) {
                         items.forEachIndexed { index, item ->
                             val current = index == selectedIndex
                             val tint = when {
                                 current && !light -> Color.White
-                                current -> Color(0xFF310B50)
+                                current -> Color(0xFF0C3466)
                                 else -> AppTheme.colors.onSurface.copy(.81f)
                             }
                             Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
@@ -141,25 +160,51 @@ internal fun ZhinTabs(
 
 @Composable
 internal fun ZhinMiniPlayer(
-    state: PlayerUiState, modifier: Modifier, canSkip: Boolean, onToggle: () -> Unit, onNext: () -> Unit
+    state: PlayerUiState, modifier: Modifier, canSkip: Boolean, onToggle: () -> Unit, onNext: () -> Unit,
+    onPrevious: (() -> Unit)? = null
 ) {
     val tight = LocalDockProgress.current > 0.45f
     val playing = state.isPlaying || state.isBuffering
     val ink = AppTheme.colors.onSurface
     val progress = LocalDockProgress.current.coerceIn(0f, 1f)
     val artSize = lerp(43.dp, 36.dp, progress)
-    ZhinGlass(modifier.fillMaxWidth().height(56.dp), lerp(20.dp, 28.dp, progress)) {
-        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
-            listOf(ZhinAccent.copy(.23f), Color.Transparent, Color(0x127E83FF)))))
-        Row(Modifier.fillMaxSize().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(artSize).clip(RoundedCornerShape(lerp(12.dp, 18.dp, progress))).background(ZhinSky),
+    val accent = glassAccent()
+    val design = LocalZhin.current
+    val forward by rememberUpdatedState(onNext)
+    val back by rememberUpdatedState(onPrevious)
+    val swipe = if (!canSkip) Modifier else Modifier.pointerInput(state.currentQueueEntry) {
+        val limit = 45.dp.toPx()
+        var travel = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { travel = 0f },
+            onDragEnd = {
+                if (travel < -limit) {
+                    design?.feedback()
+                    forward()
+                } else if (travel > limit) {
+                    design?.feedback()
+                    back?.invoke()
+                }
+            }
+        ) { change, delta ->
+            change.consume()
+            travel += delta
+        }
+    }
+    ZhinGlass(modifier.fillMaxWidth().height(56.dp), 28.dp) {
+        Row(Modifier.fillMaxSize().then(swipe).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(artSize).drawBehind {
+                val line = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                drawCircle(ink.copy(.19f), style = line)
+                drawArc(accent.copy(.36f), -90f, state.bufferedProgress.coerceIn(0f, 1f) * 360f, false, style = line)
+                drawArc(accent, -90f, state.progress.coerceIn(0f, 1f) * 360f, false, style = line)
+            }.padding(1.dp).clip(CircleShape).background(ZhinSky),
                 contentAlignment = Alignment.Center) {
-                AppIcon(Iconsax.IconsaxMusic, null, Modifier.size(20.dp), tint = Color(0xFFE4B4FA))
+                AppIcon(Iconsax.IconsaxMusic, null, Modifier.size(20.dp), tint = Color.White)
                 state.coverModel?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             }
             if (playing && !tight) {
-                ZhinBars(if (isLightAppearance()) ZhinAccent else Color(0xFFE2BBFF),
-                    Modifier.padding(start = 8.dp).size(15.dp))
+                ZhinBars(accent, Modifier.padding(start = 8.dp).size(15.dp))
             }
             Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
                 Text(state.title, color = ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
@@ -173,7 +218,5 @@ internal fun ZhinMiniPlayer(
             if (!tight) ZhinAction(Iconsax.IconsaxNext, stringResource(Res.string.player_next_content_description),
                 enabled = canSkip, onClick = onNext)
         }
-        PlayerLinearProgressBar(state.progress, state.bufferedProgress, state.isBuffering,
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 20.dp).height(2.5.dp))
     }
 }

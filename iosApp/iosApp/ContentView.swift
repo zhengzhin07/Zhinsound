@@ -18,17 +18,60 @@ import SwiftUI
 import ComposeApp
 
 private final class GlassKit: NSObject, ZhinUIKit {
+    #if DEBUG && targetEnvironment(simulator)
+    private var exercisedTools = false
+    #endif
+
+    func glassOptions() -> Int32 {
+        let defaults = UserDefaults.standard
+        let ocean = defaults.object(forKey: ZhinGlassKeys.ocean) as? Bool ?? true
+        return (ocean ? 1 : 0) | (defaults.bool(forKey: ZhinGlassKeys.clear) ? 2 : 0)
+    }
+
+    func createIsland(toolbar: Bool, sink: ZhinActionSink) -> UIViewController {
+        let state = ZhinIslandState(toolbar: toolbar, sink: sink)
+        let host = UIHostingController(rootView: ZhinIslandView(model: state))
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        host.view.backgroundColor = .clear
+        host.view.isOpaque = false
+        return host
+    }
+
+    func applyIsland(controller: UIViewController, selected: Int32, first: String, second: String,
+                     third: String, light: Bool) {
+        guard let host = controller as? UIHostingController<ZhinIslandView> else { return }
+        let state = host.rootView.model
+        let labels = [first, second, third]
+        if state.labels != labels { state.labels = labels }
+        if state.selected != Int(selected) { state.selected = Int(selected) }
+        let style: UIUserInterfaceStyle = light ? .light : .dark
+        if host.overrideUserInterfaceStyle != style { host.overrideUserInterfaceStyle = style }
+        #if DEBUG && targetEnvironment(simulator)
+        if state.toolbar, UserDefaults.standard.string(forKey: "ZhinReview") == "glass" {
+            if !exercisedTools && selected == 0 {
+                exercisedTools = true
+                DispatchQueue.main.async { state.sink.action(code: 0) }
+            } else if exercisedTools && selected == 1,
+                      let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
+                try? Data("expanded".utf8).write(to: dir.appendingPathComponent("zhin-glass-state.txt"), options: .atomic)
+            }
+        }
+        #endif
+    }
+
     func createGlass() -> UIView {
         let effect: UIVisualEffect
         if #available(iOS 26.0, *) {
-            let treatment = UIGlassEffect(style: .regular)
-            treatment.tintColor = UIColor(red: 0.14, green: 0.11, blue: 0.23, alpha: 0.30)
+            let options = glassOptions()
+            let treatment = UIGlassEffect(style: options & 2 == 2 ? .clear : .regular)
+            if options & 1 == 1 {
+                treatment.tintColor = UIColor(red: 0.09, green: 0.57, blue: 0.91, alpha: 0.16)
+            }
             effect = treatment
         } else {
-            effect = UIBlurEffect(style: .systemThinMaterial)
+            effect = UIBlurEffect(style: .systemUltraThinMaterial)
         }
         let glass = UIVisualEffectView(effect: effect)
-        glass.overrideUserInterfaceStyle = .dark
         glass.layer.cornerCurve = .continuous
         glass.isUserInteractionEnabled = false
         glass.accessibilityElementsHidden = true

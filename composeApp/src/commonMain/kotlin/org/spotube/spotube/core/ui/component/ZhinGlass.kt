@@ -48,35 +48,56 @@ import org.spotube.spotube.core.ui.theming.isLightAppearance
 internal interface ZhinDesign {
     val reduceMotion: Boolean
     val reduceTransparency: Boolean
+    val tintedGlass: Boolean get() = true
+    val clearGlass: Boolean get() = false
     fun feedback()
     @Composable fun Material(modifier: Modifier)
 }
 
+/** SwiftUI owns only these controls. Navigation and player state stay in Compose. */
+internal interface ZhinIslandHost {
+    @Composable
+    fun Island(modifier: Modifier, toolbar: Boolean, selected: Int, labels: List<String>,
+               light: Boolean, onAction: (Int) -> Unit)
+}
+
 internal val LocalZhin = staticCompositionLocalOf<ZhinDesign?> { null }
-internal val ZhinAccent = Color(0xFF9B35C8)
+@Composable
+internal fun glassAccent(): Color = when {
+    LocalZhin.current?.tintedGlass == false -> if (isLightAppearance()) Color(0xFF171D26) else Color.White
+    isLightAppearance() -> Color(0xFF006AB6)
+    else -> Color(0xFF59CFFF)
+}
+
+internal val ZhinAccent = Color(0xFF097CCD)
 internal val ZhinSky = Brush.verticalGradient(
-    0f to Color(0xFF151419), 0.3f to Color(0xFF0E0E10), 1f to Color(0xFF0C0C0E)
+    0f to Color(0xFF073968), 0.35f to Color(0xFF071C35), 1f to Color(0xFF03070D)
 )
 
 @Composable
 internal fun ZhinGlass(
     modifier: Modifier = Modifier,
     radius: Dp = 40.dp,
+    darkSurface: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     val design = LocalZhin.current
-    val light = isLightAppearance()
+    val light = !darkSurface && isLightAppearance()
     val shape = RoundedCornerShape(radius)
-    val edge = if (light) Color(0xFF594476) else Color(0xFFECE5FF)
+    val edge = if (light) Color(0xFF44617D) else Color(0xFFE9FAFF)
     val glint = Brush.linearGradient(listOf(edge.copy(alpha = .38f),
         edge.copy(alpha = .10f), edge.copy(alpha = .22f)))
     Box(modifier.shadow(10.dp, shape, clip = false, ambientColor = Color(0x29040310),
         spotColor = Color(0x55050312)).clip(shape).border(.75.dp, glint, shape)) {
         if (design != null && !design.reduceTransparency) {
-            design.Material(Modifier.matchParentSize())
+            val clear = design.clearGlass
+            val ocean = design.tintedGlass
+            key(clear, ocean, light) { design.Material(Modifier.matchParentSize()) }
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
-                if (light) Color(0xC4FFFFFF) else Color(0x9E2A2930),
-                if (light) Color(0xB4F2F2F7) else Color(0xB4141417)
+                (if (light) Color.White else if (ocean) Color(0xFF1F5482) else Color(0xFF373E49))
+                    .copy(alpha = if (clear) .21f else .46f),
+                (if (light) Color(0xFFECF6FF) else if (ocean) Color(0xFF05172D) else Color(0xFF10141A))
+                    .copy(alpha = if (clear) .44f else .68f)
             ))))
             // Specular light along the upper rim.
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
@@ -142,7 +163,7 @@ internal fun ZhinAvatar() {
             commands.navigateTo(Routes.Settings)
         }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(34.dp).clip(CircleShape).background(
-            Brush.linearGradient(listOf(Color(0xFFDEA7FF), Color(0xFF9940D2), Color(0xFF57259A))))) {
+            Brush.linearGradient(listOf(Color(0xFF95E6FF), Color(0xFF067ECD), Color(0xFF0B346C))))) {
             val d = size.minDimension
             drawCircle(Color.White, d * .18f, Offset(d / 2, d * .36f))
             drawCircle(Color.White, d * .35f, Offset(d / 2, d * .96f))

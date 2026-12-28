@@ -30,7 +30,9 @@ def verify(ipa):
             require(info[key] == "Zhinsound", f"Wrong product for {key}")
         require("audio" in info["UIBackgroundModes"], "Background audio missing")
         require("iPhoneOS" in info["CFBundleSupportedPlatforms"], "A device build is required")
-        require(bool(info["CFBundleIdentifier"]), "Missing bundle identifier")
+        require(info["CFBundleIdentifier"] == "app.zhinsound.player", "Wrong bundle identifier")
+        require(not any(base + f"s{n}.m4a" in files for n in range(6)), "Demo audio found")
+        require(not any(name.startswith("Payload/ZhinGlass.app/") for name in files), "Unexpected demo app")
         resources = base + "compose-resources/composeResources/spotube.composeapp.generated.resources/"
         for resource in ("drawable/zhin_mark.png", "values-vi/strings.commonMain.cvr"):
             require(archive.getinfo(resources + resource).file_size > 0, f"Empty {resource}")

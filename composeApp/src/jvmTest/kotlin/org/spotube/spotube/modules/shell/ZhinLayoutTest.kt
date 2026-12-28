@@ -65,11 +65,22 @@ class ZhinLayoutTest {
                             .resolve("chart-$w.png").writeBytes(data.bytes)
                     }
                 }
-                val buttons = scene.semanticsOwners.flatMap { flatten(it.unmergedRootSemanticsNode) }
+                fun nodes() = scene.semanticsOwners.flatMap { flatten(it.unmergedRootSemanticsNode) }
+                fun visibleButtons() = nodes()
                     .filter { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }
                     .filter { it.boundsInRoot.width >= 43f && it.boundsInRoot.height >= 43f }
+                val buttons = visibleButtons().toMutableList()
+                assertTrue(buttons.isNotEmpty(), "No showcase button at $w")
+                buttons.first().config[SemanticsActions.OnClick].action!!.invoke()
+                assertTrue(calls.contains(songs.first() to false))
+                // Keep the separate queue action reachable even on a short screen.
+                val list = nodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
+                val firstRowIndex = if (songs.size > 1) 4 else 3
+                assertTrue(list.config[SemanticsActions.ScrollToIndex].action!!.invoke(firstRowIndex))
+                repeat(8) { scene.render().close() }
+                buttons.addAll(visibleButtons())
                 assertTrue(buttons.size >= 3, "Expected the hero, a row and its queue control at $w")
-                buttons.forEach { it.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() }
+                visibleButtons().forEach { it.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() }
                 assertTrue(calls.contains(songs.first() to true))
                 assertTrue(calls.contains(songs.first() to false))
             }

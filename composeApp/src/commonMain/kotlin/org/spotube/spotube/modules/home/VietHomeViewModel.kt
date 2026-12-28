@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.*
 import org.spotube.plugin_interfaces.plugin_apis.metadata.search.MetadataSearchResult
 import org.spotube.plugin_interfaces.plugin_apis.metadata.search.MetadataSupportedSearchType
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
+import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
+import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.core.jam.JamRole
@@ -26,20 +28,36 @@ internal data class VietHomeState(
     val shelves: List<VietShelf> = emptyList(),
     val pending: String? = null,
     val notice: ChartNotice? = null,
-    val acknowledged: String? = null
-)
+    val acknowledged: String? = null,
+    val playingId: String? = null
+) {
+    val highlights = songs.take(5)
+    val discoveries = songs.drop(highlights.size).take(9).ifEmpty { songs.drop(1) }
+}
 
 /** This model belongs exclusively to Home. Discovery and explicit search keep their full catalog. */
 internal class VietHomeViewModel(
     private val chart: VietChartRepository,
     private val plugins: PluginManager,
     private val queue: AudioPlayerQueue,
+    private val audio: AudioPlayerInterface,
     private val remote: RemotePlaybackController,
     private val jam: JamRoomService,
     private val blocked: BlacklistRepository
 ) : ViewModel() {
     private val mutable = MutableStateFlow(VietHomeState())
-    val state = mutable.asStateFlow()
+    private fun currentSong(songs: List<ChartSong>, entry: QueueEntry?): String? {
+        val track = (entry as? QueueEntry.StreamingTrack)?.track ?: return null
+        val artists = track.artists.map { it.name }
+        return songs.firstOrNull { it.matches(track.title, artists) }?.id
+    }
+
+    private fun PlayerState.active() = this == PlayerState.PLAYING || this == PlayerState.BUFFERING
+
+    val state = combine(mutable, queue.currentQueueEntryFlow, audio.playerStateFlow, jam.role) { home, entry, player, role ->
+        if (!player.active() || role == JamRole.Guest) home
+        else home.copy(playingId = currentSong(home.songs, entry))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), mutable.value)
     private var all: List<ChartSong> = emptyList()
     private var load: Job? = null
     private var action: Job? = null
@@ -106,6 +124,11 @@ internal class VietHomeViewModel(
         action = viewModelScope.launch {
             mutable.update { it.copy(pending = song.id, notice = null, acknowledged = null) }
             try {
+                if (!enqueue && jam.role.value != JamRole.Guest &&
+                    currentSong(listOf(song), queue.currentQueueEntryFlow.value) == song.id) {
+                    if (audio.playerStateFlow.value.active()) audio.pause() else audio.play()
+                    return@launch
+                }
                 val track = withTimeout(18_000) {
                     val service = plugins.selectedMetadataPlugin.filterNotNull().first()
                     val found = resolve(service, song)

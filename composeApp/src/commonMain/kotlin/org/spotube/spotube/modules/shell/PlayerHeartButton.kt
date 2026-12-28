@@ -23,7 +23,9 @@ import org.spotube.spotube.core.audioplayer.crossfade.NowPlayingDisplay
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import org.spotube.spotube.core.ui.component.ZhinGlass
+import org.spotube.spotube.core.ui.component.ZhinAction
 
 import org.spotube.spotube.core.ui.theming.AppTheme
 import androidx.compose.runtime.Composable
@@ -44,7 +46,8 @@ import spotube.composeapp.generated.resources.player_unlike_content_description
 @Composable
 fun PlayerHeartButton(
     repository: SavedTracksRepository = koinInject(),
-    nowPlaying: NowPlayingDisplay = koinInject()) {
+    nowPlaying: NowPlayingDisplay = koinInject(),
+    glass: Boolean = false) {
     // The track the player shows, which a crossfade's first half keeps on the outgoing one.
     val currentQueueEntry by nowPlaying.entry.collectAsStateWithLifecycle()
     val currentTrackId = (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
@@ -60,6 +63,17 @@ fun PlayerHeartButton(
         isInSavedIds
     }
 
+    if (glass) {
+        ZhinGlass(darkSurface = true) {
+            ZhinAction(if (isLiked) Iconsax.IconsaxHeart2 else Iconsax.IconsaxHeart,
+                stringResource(if (isLiked) Res.string.player_unlike_content_description else Res.string.player_like_content_description),
+                enabled = currentTrackId != null && currentTrackId !in pendingSavedTrackIds,
+                tint = if (isLiked) Color(0xFF6DDAFF) else Color.White) {
+                currentTrackId?.let { repository.toggleSavedTrack(it, isLiked) }
+            }
+        }
+        return
+    }
     MillenniumIconButton(
         onClick = { currentTrackId?.let { repository.toggleSavedTrack(it, isLiked) } },
         enabled = currentTrackId != null,

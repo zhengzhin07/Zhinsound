@@ -53,14 +53,14 @@ jobs:
         if: matrix.variant == 'device'
         run: |
           bash zhinsound-build/build_ios.sh
-          unzip -tq build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
-          python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
-          shasum -a 256 build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
+          unzip -tq build/zhinsound-ios/Zhinsound-unsigned-1.1.ipa
+          python3 zhinsound-build/verify_ipa.py build/zhinsound-ios/Zhinsound-unsigned-1.1.ipa
+          shasum -a 256 build/zhinsound-ios/Zhinsound-unsigned-1.1.ipa
       - uses: actions/upload-artifact@v7
         if: matrix.variant == 'device'
         with:
-          name: Zhinsound-unsigned-1.0
-          path: build/zhinsound-ios/Zhinsound-unsigned-1.0.ipa
+          name: Zhinsound-unsigned-1.1
+          path: build/zhinsound-ios/Zhinsound-unsigned-1.1.ipa
           if-no-files-found: error
           compression-level: 0
       - name: Package corresponding source

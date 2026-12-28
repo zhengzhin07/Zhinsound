@@ -111,7 +111,9 @@ fun AppFloatingPlayer(
     if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
         val guest = koinInject<JamRoomService>().role.collectAsState().value == JamRole.Guest
         ZhinMiniPlayer(playerUiState, if (onExpand == null) modifier else modifier.clickable(onClick = onExpand),
-            !guest, ::onPlayPause) { if (!guest) scope.launch { audioPlayer.skipToNext() } }
+            !guest, ::onPlayPause,
+            onNext = { if (!guest) scope.launch { audioPlayer.skipToNext() } },
+            onPrevious = { if (!guest) scope.launch { audioPlayer.skipToPrevious() } })
         return
     }
 

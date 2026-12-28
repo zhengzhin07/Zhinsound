@@ -20,7 +20,8 @@ for family in compact large; do
     trap 'xcrun simctl shutdown "$device" || true' EXIT
     xcrun simctl install "$device" "$app"
     container="$(xcrun simctl get_app_container "$device" "$bundle" data)"
-    for scene in first plugins settings library search welcome home; do
+    rm -f "$container/Library/Caches/zhin-glass-state.txt"
+    for scene in first plugins settings library search welcome glass home; do
         launch="$(xcrun simctl launch --terminate-running-process "$device" "$bundle" -ZhinReview "$scene" -AppleLanguages '(vi)' -AppleLocale vi_VN)"
         pid="$(echo "$launch" | awk '{print $NF}')"
         proof="$container/Library/Caches/zhin-$scene.txt"
@@ -35,12 +36,15 @@ for family in compact large; do
             echo "$family $scene $(cat "$proof")"
         fi
         xcrun simctl io "$device" screenshot "$screens/$family-$scene.png"
+        if [[ "$scene" == glass ]]; then
+            grep -qx expanded "$container/Library/Caches/zhin-glass-state.txt"
+        fi
         if ! kill -0 "$pid" 2>/dev/null; then
             find "$HOME/Library/Logs/DiagnosticReports" -name 'Zhinsound*.ips' -exec cp {} "$screens" \;
             exit 1
         fi
     done
-    for state in first plugins settings library search welcome home; do
+    for state in first plugins settings library search welcome glass home; do
         grep -qx 'ready generation=2' "$screens/$family-$state.txt"
     done
     cmp "$screens/$family-first.txt" "$screens/$family-home.txt"
