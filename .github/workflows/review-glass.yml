@@ -16,10 +16,8 @@ concurrency:
 
 jobs:
   review:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 100
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,7 +44,9 @@ jobs:
         run: |
           info="build/zhin-review/Build/Products/Debug-iphonesimulator/Zhinsound.app/Info.plist"
           test "$(plutil -extract CFBundleShortVersionString raw -o - "$info")" = "1.0.1"
-          plutil -extract CFBundleVersion raw -o - "$info" > build/zhin-review/screens/build-number.txt
+          version="$(plutil -extract CFBundleVersion raw -o - "$info")"
+          test "$version" -ge 20
+          echo "$version" > build/zhin-review/screens/build-number.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:

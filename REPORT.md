@@ -1,5 +1,9 @@
 # Báo cáo Zhinsound iOS
 
+### 41. Kiểm tra iOS với máy Mac ARM
+
+Ba tác vụ mô phỏng macOS 15 của build 20 bị hủy khi chưa được cấp máy. Chuyển riêng quy trình kiểm thử sang macOS 26 và kiểm tra số build. Vẫn dùng nguyên mã ứng dụng `ffe4800`. Lượt xuất IPA riêng trên macOS Intel đang chạy.
+
 ### 40. Zhinsound v1.0.1 · Build 20
 
 Lượt mô phỏng 52296768507 của bản 19 đã chạy trên iPhone SE 3 và iPhone 16 Pro Max, iOS 26.2. Đã kiểm tra intro, hiệu ứng kết thúc, giải mã ảnh bìa, chuyển bài và bốn gói dịch vụ. Phát hiện 1 lỗi trong 481 kiểm thử Kotlin iOS. Lọc tất cả đề xuất theo tên tiếng Việt đã làm hỏng chuyển tiếp sau bài do người dùng tự chọn ở danh mục quốc tế. Bản 20 chỉ áp dụng quy tắc lọc tiếp nối cho hàng chờ tiếng Việt. Trang chủ vẫn chọn nhạc Việt.
