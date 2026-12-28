@@ -957,4 +957,7 @@
     <string name="zhin_tap_cover">Đổi cách hiển thị ảnh bìa</string>
     <string name="zhin_hotline">Bài hát nổi bật</string>
     <string name="zhin_ready">Đang tải nhạc Việt…</string>
+    <string name="zhin_greet_morning">Chào buổi sáng</string>
+    <string name="zhin_greet_afternoon">Chào buổi chiều</string>
+    <string name="zhin_greet_evening">Chào buổi tối</string>
 </resources>

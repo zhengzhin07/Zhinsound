@@ -1602,4 +1602,7 @@
     <string name="zhin_tap_cover">Change artwork layout</string>
     <string name="zhin_hotline">Featured tracks</string>
     <string name="zhin_ready">Loading the Vietnam chart…</string>
+    <string name="zhin_greet_morning">Good morning</string>
+    <string name="zhin_greet_afternoon">Good afternoon</string>
+    <string name="zhin_greet_evening">Good evening</string>
 </resources>

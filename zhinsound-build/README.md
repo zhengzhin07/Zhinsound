@@ -109,6 +109,18 @@ của các dự án trên trong ứng dụng. Xem mã ở
 `composeApp/src/commonMain/kotlin/org/spotube/spotube/`, các thư mục
 `core/ui`, `modules/home`, `modules/shell`, `modules/lyrics`, `modules/search` và `modules/library`.
 
+### Bản 19 (28/12/2026)
+
+Theo yêu cầu áp dụng mã nguồn mở, mục này thay đổi so với bản 16:
+
+- Nền bìa chuyển động ở màn Đang phát và Lời được chuyển sang SkSL từ Sweet Lyrics
+  iOS (AGPL-3.0), tại `core/ui/component/ZhinFlow.kt` và `src/skikoShared/`.
+  Android dùng nền mờ tĩnh.
+- Màu đen, lời chào theo giờ, nút viên thuốc trắng và thanh tua dày tham khảo ảnh
+  của YesPlayMusic (GPL-3.0). Không chép mã.
+- Sur Music không có tệp giấy phép và Liquid Glass iOS System giới hạn cá nhân, học
+  tập, nên chỉ tham khảo thiết kế.
+
 Trang chủ lấy tên, ảnh và thứ tự từ [Top Songs Việt Nam](https://rss.marketingtools.apple.com/api/v2/vn/music/most-played/100/songs.json)
 của Apple Music. Chỉ giữ những tên có dấu hiệu tiếng Việt, bỏ phần ghi công khi
 nhận diện và đánh số lại trong danh sách đã lọc. Có thể bỏ sót bài có tên nước ngoài

@@ -25,7 +25,14 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -111,6 +118,7 @@ import spotube.composeapp.generated.resources.lyrics_credit_written_by
 import spotube.composeapp.generated.resources.lyrics_jump_to_current
 
 /*
+ * Modified 2026-12-28 for Zhinmusic: spring scrolling, press feedback and hold-to-copy.
  * Unified lyrics view modelled on Spicy Lyrics (https://github.com/Spikerko/spicy-lyrics,
  * AGPL-3.0). Renders word-by-word synced lines, line-by-line synced lines, and plain unsynced
  * lyrics in a single view: syllables light up with a soft moving edge, swell, lift and glow
@@ -167,13 +175,14 @@ fun LyricsView(
     attribution: LyricsAttribution?,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    ink: Color? = null,
 ) {
     val hasSynced = remember(lines) { lines.any { it is LyricsViewLine.Timed } }
     val time = rememberLyricsTime(clock, enabled = hasSynced)
     val listState = rememberLazyListState()
     val design = org.spotube.spotube.core.ui.component.LocalZhin.current
     val motion = design?.reduceMotion != true
-    val textColor = MillenniumTheme.colors.text
+    val textColor = ink ?: MillenniumTheme.colors.text
     val density = LocalDensity.current
 
     var autoScroll by remember { mutableStateOf(true) }
@@ -210,7 +219,7 @@ fun LyricsView(
 
     BoxWithConstraints(modifier) {
         val styles = remember(maxWidth, settings.sizePercent, textColor, density, design) {
-            val base = (maxWidth * (if (design != null) .076f else .07f)).coerceIn(if (design != null) 24.dp else 30.dp, 56.dp) * (settings.sizePercent / 100f)
+            val base = (maxWidth * (if (design != null) .082f else .07f)).coerceIn(if (design != null) 24.dp else 30.dp, 56.dp) * (settings.sizePercent / 100f)
             val fontSize = with(density) { base.toSp() }
             lyricsTextStyles(fontSize, textColor, with(density) { base.toPx() }, base)
         }
@@ -229,7 +238,14 @@ fun LyricsView(
 
         LaunchedEffect(focusIndex, autoScroll, lines) {
             if (!hasSynced || !autoScroll || focusIndex !in lines.indices) return@LaunchedEffect
-            if (motion) listState.animateScrollToItem(focusIndex) else listState.scrollToItem(focusIndex)
+            val row = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == focusIndex }
+            when {
+                !motion -> listState.scrollToItem(focusIndex)
+                // A critically damped glide, as in Sweet Lyrics; far jumps still go by item.
+                design != null && row != null -> listState.animateScrollBy(row.offset.toFloat(),
+                    spring(dampingRatio = 1f, stiffness = 40f, visibilityThreshold = 1f))
+                else -> listState.animateScrollToItem(focusIndex)
+            }
         }
 
         val focusStart = (lines.getOrNull(focusIndex) as? LyricsViewLine.Timed)?.start
@@ -407,7 +423,7 @@ private fun PlainLine(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun VocalLine(
     line: LyricsViewLine.Vocal,
@@ -421,6 +437,8 @@ private fun VocalLine(
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val clipboard = LocalClipboardManager.current
     val hovered by interaction.collectIsHoveredAsState()
     val surface = org.spotube.spotube.core.ui.component.LocalZhin.current
     val still = surface?.reduceMotion == true
@@ -435,6 +453,8 @@ private fun VocalLine(
         if (phase == LinePhase.Active && !line.isWordSynced && !still) 1.05f else 1f,
         tween(200, easing = CubicBezierEasing(0.37f, 0f, 0.63f, 1f))
     )
+    val pressScale by animateFloatAsState(if (pressed && !still) 0.96f else 1f,
+        spring(dampingRatio = 0.6f, stiffness = 500f))
     val density = LocalDensity.current
     val endSide = line.oppositeAligned xor line.rtl
     val centered = effects.centered && !line.oppositeAligned
@@ -451,17 +471,22 @@ private fun VocalLine(
                 )
                 .graphicsLayer {
                     this.alpha = alpha
-                    scaleX = lineScale
-                    scaleY = lineScale
+                    scaleX = lineScale * pressScale
+                    scaleY = lineScale * pressScale
                     transformOrigin = TransformOrigin(if (centered) 0.5f else if (endSide) 1f else 0f, 0.5f)
                     val radius = with(density) { blur.dp.toPx() }
                     renderEffect = if (radius > 0.5f) BlurEffect(radius, radius, TileMode.Decal) else null
                 }
                 .clip(RoundedCornerShape(16.dp))
-                .background(if (hovered) color.copy(alpha = 0.06f) else Color.Transparent)
+                .background(if (hovered || pressed) color.copy(alpha = 0.09f) else Color.Transparent)
                 .hoverable(interaction)
                 .pointerHoverIcon(PointerIcon.Hand)
-                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick,
+                    onLongClick = {
+                        // Holding a line copies it, as in Sweet Lyrics.
+                        clipboard.setText(AnnotatedString(line.text))
+                        surface?.feedback()
+                    })
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalAlignment = when {
                 line.oppositeAligned -> Alignment.End

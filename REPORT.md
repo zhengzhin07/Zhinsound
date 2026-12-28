@@ -1,5 +1,9 @@
 # Báo cáo Zhinmusic iOS
 
+### 19. Giao diện mới: nền bìa chuyển động, thanh tua dày, lời lớn (chờ GitHub Actions)
+
+Nền bìa chuyển động lấy từ Sweet Lyrics (AGPL-3.0). Phong cách tham khảo YesPlayMusic: nền đen, lời chào theo giờ, nút viên thuốc trắng, thanh tua chứa thời gian. Lời cuộn theo lò xo, nhấn giữ để chép dòng. Cơ chế phát nhạc và hai plugin không đổi. Máy Linux chỉ kiểm tra được cú pháp SkSL, không tải được thư viện Gradle nên chưa biên dịch Kotlin tại chỗ.
+
 ### 18. Đã qua kiểm thử iOS và mở ứng dụng trên hai máy mô phỏng
 
 Đã hoàn tất [lượt chạy macOS](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339), cả device và simulator đều thành công sau khi GitHub cấp máy. GitHub đã chạy `:composeApp:iosSimulatorArm64Test`. Đã xác nhận 14 lần khởi chạy (7 cảnh trên mỗi thiết bị) và tín hiệu sẵn sàng của dịch vụ danh mục, âm thanh và lời. [Ảnh kiểm tra iOS và tệp devices.txt](https://github.com/zhengzhin07/Zhinsound/actions/runs/52154272339/artifacts/17998539460) có trong tệp ZIP. Thử nghiệm mô phỏng không đăng nhập và không phát nhạc. Chưa xác minh chất lượng ảnh từng bài, đồng bộ thực tế, phát nền và ký cài trên iPhone. Kết nối tới máy Cloud báo lỗi 502 sau khi xác minh IPA. Dùng liên kết GitHub ở phần 17 nếu máy chủ Cloud chưa sẵn sàng.

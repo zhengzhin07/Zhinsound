@@ -55,8 +55,7 @@ internal interface ZhinDesign {
 internal val LocalZhin = staticCompositionLocalOf<ZhinDesign?> { null }
 internal val ZhinAccent = Color(0xFF9B35C8)
 internal val ZhinSky = Brush.verticalGradient(
-    0f to Color(0xFF191D43), 0.28f to Color(0xFF10122B),
-    0.54f to Color(0xFF090915), 0.92f to Color(0xFF050509)
+    0f to Color(0xFF151419), 0.3f to Color(0xFF0E0E10), 1f to Color(0xFF0C0C0E)
 )
 
 @Composable
@@ -76,9 +75,12 @@ internal fun ZhinGlass(
         if (design != null && !design.reduceTransparency) {
             design.Material(Modifier.matchParentSize())
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
-                if (light) Color(0xD8FFFFFF) else Color(0xBA27253D),
-                if (light) Color(0xCBF2F2F7) else Color(0xCF100F1B)
+                if (light) Color(0xC4FFFFFF) else Color(0x9E2A2930),
+                if (light) Color(0xB4F2F2F7) else Color(0xB4141417)
             ))))
+            // Specular light along the upper rim.
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                0f to Color.White.copy(if (light) .45f else .13f), .42f to Color.Transparent)))
         } else {
             Box(Modifier.matchParentSize().background(if (light) Color(0xFFF2F2F7) else Color(0xFF25252D)))
         }
@@ -118,12 +120,13 @@ internal fun ZhinAction(
 }
 
 @Composable
-internal fun ZhinHeading(title: String, trailing: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
+internal fun ZhinHeading(title: String, statusBar: Boolean = true, trailing: @Composable RowScope.() -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().then(if (statusBar) Modifier.statusBarsPadding() else Modifier)
+        .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), color = AppTheme.colors.onSurface,
-            fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 33.sp,
-            lineHeight = 39.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            fontFamily = FontFamily.Default, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp,
+            letterSpacing = (-.5).sp, lineHeight = 40.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         trailing()
     }
 }

@@ -347,6 +347,8 @@ kotlin {
         }
         val iosMain by creating {
             dependsOn(mobileMain)
+            // Skia-only code shared with the desktop target.
+            kotlin.srcDir("src/skikoShared/kotlin")
             if (zhinsoundProviderHost) {
                 kotlin.exclude("**/MainViewController.kt")
             }
@@ -364,6 +366,7 @@ kotlin {
         }
         jvmMain {
             dependsOn(androidJvmMain)
+            kotlin.srcDir("src/skikoShared/kotlin")
             dependencies {
                 // Jetpack Compose dependencies
                 implementation(compose.desktop.currentOs)

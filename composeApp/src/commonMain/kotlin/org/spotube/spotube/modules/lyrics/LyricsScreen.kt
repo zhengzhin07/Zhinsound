@@ -196,7 +196,7 @@ fun LyricsScreen(
 }
 
 @Composable
-internal fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsViewModel) {
+internal fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsViewModel, ink: Color? = null) {
     when {
         uiState.isLoading -> CenteredMessage {
             MillenniumBarsLoader(size = 48.dp)
@@ -206,7 +206,7 @@ internal fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsVie
             Text(
                 text = uiState.error ?: stringResource(Res.string.common_unknown_error),
                 style = AppTheme.typography.bodyLarge,
-                color = MillenniumTheme.colors.danger,
+                color = ink ?: MillenniumTheme.colors.danger,
                 textAlign = TextAlign.Center
             )
         }
@@ -215,7 +215,7 @@ internal fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsVie
             Text(
                 text = stringResource(Res.string.lyrics_no_lyrics),
                 style = AppTheme.typography.bodyLarge,
-                color = MillenniumTheme.colors.muted,
+                color = ink?.copy(alpha = .75f) ?: MillenniumTheme.colors.muted,
                 textAlign = TextAlign.Center
             )
         }
@@ -230,7 +230,8 @@ internal fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsVie
             songwriters = uiState.songwriters,
             attribution = uiState.attribution,
             onSeek = viewModel::seekToMs,
-            modifier = Modifier.weight(1f).fillMaxWidth()
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            ink = ink
         )
     }
 }

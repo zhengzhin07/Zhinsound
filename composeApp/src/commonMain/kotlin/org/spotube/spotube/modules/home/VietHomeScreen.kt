@@ -25,6 +25,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.composeunstyled.Text
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.spotube.millennium.composables.MillenniumPullToRefreshBox
@@ -51,7 +54,14 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
         onPauseOrDispose { }
     }
     Column(Modifier.fillMaxSize().appBackground()) {
-        ZhinHeading(stringResource(Res.string.nav_home)) {
+        val moment = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()) }
+        Text(stringResource(when (moment.hour) {
+            in 5..10 -> Res.string.zhin_greet_morning
+            in 11..17 -> Res.string.zhin_greet_afternoon
+            else -> Res.string.zhin_greet_evening
+        }), color = AppTheme.colors.onSurface.copy(.6f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 6.dp))
+        ZhinHeading(stringResource(Res.string.nav_home), statusBar = false) {
             ZhinGlass {
                 Row {
                     ZhinAction(if (tools) Iconsax.IconsaxCloseSquare else Iconsax.IconsaxFilterSearch,
@@ -148,13 +158,14 @@ internal fun VietChartContent(
                     items(state.shelves, key = { it.name }) { shelf ->
                         val selected = shelf == state.selection
                         val shape = RoundedCornerShape(24.dp)
+                        val chosen = if (isLightAppearance()) Color(0xFF111114) else Color.White
+                        val chosenText = if (isLightAppearance()) Color.White else Color(0xFF111114)
                         Box(Modifier.heightIn(min = 44.dp).semantics { this.selected = selected }
                             .clip(shape).clickable(role = Role.Tab) { design?.feedback(); choose(shelf) },
                             contentAlignment = Alignment.Center) {
                             Text(shelfName(shelf), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                                color = if (selected) Color.White else ink.copy(.85f),
-                                modifier = Modifier.background(if (selected) ZhinAccent else ink.copy(.085f), shape)
-                                    .border(.7.dp, ink.copy(.13f), shape).padding(horizontal = 16.dp, vertical = 9.dp))
+                                color = if (selected) chosenText else ink.copy(.85f),
+                                modifier = Modifier.background(if (selected) chosen else ink.copy(.085f), shape).padding(horizontal = 16.dp, vertical = 9.dp))
                         }
                     }
                 }

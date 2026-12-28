@@ -2,14 +2,13 @@ package org.spotube.spotube.modules.shell
 
 import androidx.compose.foundation.background
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.shadow
 import org.spotube.spotube.core.ui.image.coverSources
 import org.spotube.spotube.core.ui.image.DetailedCover
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,10 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.composeunstyled.Text
 import org.jetbrains.compose.resources.stringResource
-import org.spotube.millennium.composables.MillenniumSlider
 import org.spotube.spotube.core.audioplayer.LoopState
 import org.spotube.spotube.core.ui.component.*
 import org.spotube.spotube.core.ui.theming.AppIcon
@@ -44,7 +41,7 @@ internal fun ZhinPlayer(
 ) {
     val white = Color.White
     val muted = white.copy(alpha = .8f)
-    val bright = Color(0xFFE7A7FF)
+    val bright = Color(0xFFD6B0FA)
     val appearance = LocalZhin.current
     val closeText = stringResource(Res.string.player_collapse_content_description)
     val playing = state.isPlaying || state.isBuffering
@@ -54,12 +51,12 @@ internal fun ZhinPlayer(
     Box(Modifier.fillMaxSize().background(ZhinSky)) {
         if (!framed) {
             DetailedCover(covers, Modifier.matchParentSize(), crop = true)
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                0f to Color(0x99000000), .27f to Color.Transparent,
+                .55f to Color(0xCA0E0E10), 1f to Color(0xFE0E0E10))))
         } else if (appearance?.reduceTransparency != true) {
-            AsyncImage(state.coverModel, null, Modifier.matchParentSize().blur(36.dp), contentScale = ContentScale.Crop)
+            ZhinFlowBackground(state.coverModel, playing, Modifier.matchParentSize())
         }
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color(0x99080516), .27f to if (framed) Color(0x6005090F) else Color.Transparent,
-            .55f to Color(0xCA100C1A), 1f to Color(0xFE08070D))))
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val height = maxHeight
             val short = height < 680.dp
@@ -93,38 +90,14 @@ internal fun ZhinPlayer(
                             tint = white, onClick = menu)
                     }
                     Spacer(Modifier.height(if (short) 4.dp else 10.dp))
-                    PlayerSeekBar(position, state.bufferedProgress, state.isBuffering,
-                        onSeek, onSeekEnd, state.seekDuration.inWholeMilliseconds > 0,
-                        stringResource(Res.string.player_seek_label), Modifier.fillMaxWidth())
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(formatPlayerTime(state.seekDuration * position.toDouble()), color = muted, fontSize = 12.sp)
-                        Text(formatPlayerTime(state.displayDuration), color = muted, fontSize = 12.sp)
-                    }
-                    Row(Modifier.fillMaxWidth().height(if (short) 72.dp else 90.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        ZhinAction(Iconsax.IconsaxShuffle, stringResource(if (state.isShuffling)
-                            Res.string.player_disable_shuffle_content_description else Res.string.player_enable_shuffle_content_description),
-                            enabled = !guest, tint = if (state.isShuffling) bright else white, onClick = shuffle)
-                        ZhinAction(Iconsax.IconsaxPrevious, stringResource(Res.string.player_previous_content_description),
-                            enabled = !guest, tint = white, iconSize = 30.dp, onClick = previous)
-                        ZhinAction(if (playing) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                            stringResource(if (playing) Res.string.player_pause_content_description
-                                else Res.string.player_play_content_description),
-                            Modifier.size(if (short) 60.dp else 68.dp)
-                                .shadow(16.dp, CircleShape).background(white, CircleShape),
-                            tint = Color(0xFF100D18), iconSize = 32.dp, onClick = play)
-                        ZhinAction(Iconsax.IconsaxNext, stringResource(Res.string.player_next_content_description),
-                            enabled = !guest, tint = white, iconSize = 30.dp, onClick = next)
-                        ZhinAction(when (state.loopState) {
-                            LoopState.NONE -> Iconsax.IconsaxRepeateMusic
-                            LoopState.ONE -> Iconsax.IconsaxRepeateOne
-                            LoopState.ALL -> Iconsax.IconsaxRepeatMusic
-                        }, stringResource(when (state.loopState) {
-                            LoopState.NONE -> Res.string.player_loop_mode_none
-                            LoopState.ONE -> Res.string.player_loop_mode_one
-                            LoopState.ALL -> Res.string.player_loop_mode_all
-                        }), enabled = !guest, tint = if (state.loopState == LoopState.NONE) white else bright, onClick = repeat)
-                    }
+                    ZhinSlider(position, onSeek, stringResource(Res.string.player_seek_label), Modifier.fillMaxWidth(),
+                        onValueChangeFinished = onSeekEnd,
+                        enabled = state.seekDuration.inWholeMilliseconds > 0,
+                        buffered = state.bufferedProgress,
+                        leading = formatPlayerTime(state.seekDuration * position.toDouble()),
+                        trailing = formatPlayerTime(state.displayDuration))
+                    ZhinTransport(state, guest, playing, short, shuffle, previous, play, next, repeat,
+                        Modifier.padding(vertical = if (short) 8.dp else 16.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         var restore by remember { mutableFloatStateOf(.65f) }
                         ZhinAction(if (state.volume > 0f) Iconsax.IconsaxVolumeLow else Iconsax.IconsaxVolumeCross,
@@ -136,8 +109,8 @@ internal fun ZhinPlayer(
                                 onVolume(0f)
                             }
                         }
-                        MillenniumSlider(value = state.volume, onValueChange = onVolume,
-                            label = stringResource(Res.string.player_volume_label), modifier = Modifier.weight(1f))
+                        ZhinSlider(state.volume, onVolume, stringResource(Res.string.player_volume_label),
+                            Modifier.weight(1f), height = 10.dp)
                         AppIcon(Iconsax.IconsaxVolumeHigh, null, modifier = Modifier.padding(start = 10.dp).size(20.dp), tint = muted)
                     }
                     Spacer(Modifier.height(if (short) 3.dp else 10.dp))
@@ -154,5 +127,44 @@ internal fun ZhinPlayer(
                 }
             }
         }
+    }
+}
+
+/** Shuffle and repeat on dim squircles around one white capsule, as in YesPlayMusic. */
+@Composable
+internal fun ZhinTransport(
+    state: PlayerUiState, guest: Boolean, playing: Boolean, short: Boolean, shuffle: () -> Unit,
+    previous: () -> Unit, play: () -> Unit, next: () -> Unit, repeat: () -> Unit, modifier: Modifier = Modifier
+) {
+    val height = if (short) 56.dp else 64.dp
+    val side = Modifier.size(48.dp).background(Color.White.copy(.13f), RoundedCornerShape(17.dp))
+    val accent = Color(0xFFD6B0FA)
+    val dark = Color(0xFF111114)
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ZhinAction(Iconsax.IconsaxShuffle, stringResource(if (state.isShuffling)
+            Res.string.player_disable_shuffle_content_description else Res.string.player_enable_shuffle_content_description),
+            side, enabled = !guest, tint = if (state.isShuffling) accent else Color.White, onClick = shuffle)
+        Row(Modifier.weight(1f).height(height).background(Color.White, RoundedCornerShape(24.dp)),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+            ZhinAction(Iconsax.IconsaxPrevious, stringResource(Res.string.player_previous_content_description),
+                enabled = !guest, tint = dark, iconSize = 29.dp, onClick = previous)
+            ZhinAction(if (playing) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
+                stringResource(if (playing) Res.string.player_pause_content_description
+                    else Res.string.player_play_content_description),
+                Modifier.size(56.dp), tint = dark, iconSize = 36.dp, onClick = play)
+            ZhinAction(Iconsax.IconsaxNext, stringResource(Res.string.player_next_content_description),
+                enabled = !guest, tint = dark, iconSize = 29.dp, onClick = next)
+        }
+        ZhinAction(when (state.loopState) {
+            LoopState.NONE -> Iconsax.IconsaxRepeateMusic
+            LoopState.ONE -> Iconsax.IconsaxRepeateOne
+            LoopState.ALL -> Iconsax.IconsaxRepeatMusic
+        }, stringResource(when (state.loopState) {
+            LoopState.NONE -> Res.string.player_loop_mode_none
+            LoopState.ONE -> Res.string.player_loop_mode_one
+            LoopState.ALL -> Res.string.player_loop_mode_all
+        }), side, enabled = !guest, tint = if (state.loopState == LoopState.NONE) Color.White else accent,
+            onClick = repeat)
     }
 }

@@ -18,6 +18,14 @@ SimpMusic iOS (ItzNikk) and Sweet Lyrics iOS (Sppqq).
 The original Spotube lyrics engine and catalog plugins are retained.
 Chart metadata provided by Apple Music Marketing Tools, Vietnam.
 
+Zhinmusic iOS interface revision 19, 2026-12-28.
+The flowing cover background is ported from Sweet Lyrics iOS by sppq (AGPL-3.0),
+https://github.com/Sppqq/sweet-lyrics-ios, which follows @kawarp/core. Line scrolling and
+hold-to-copy follow its behaviour. Visual style also references YesPlayMusic (GPL-3.0),
+https://github.com/qier222/YesPlayMusic. No YesPlayMusic code or artwork is included.
+The background uses simplex noise, Copyright (C) 2011 Ashima Arts (Ian McEwan),
+under the MIT License; its terms are the same as those reproduced below.
+
 Melotune iOS 1.0.22, visual reference
 MIT License
 
