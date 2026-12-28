@@ -1,5 +1,14 @@
 # Tiến độ Zhinsound iOS
 
+### 36. Zhinsound 6.3.0 · Build 18 đã xuất và kiểm tra
+
+Mã nguồn ứng dụng ở commit `5a7b7e2`. Trong GitHub Actions, mở lượt `52272968303` để tải mã nguồn và tệp nền. Lượt `52275647259` chứa 24 ảnh cùng kết quả kiểm tra độc lập trong `Zhinsound-screens`.
+
+- Bản iPhone đã qua kiểm tra arm64, iOS 15+, `app.zhinsound.player`, âm thanh nền, MobileVLCKit, hai gói nguồn nhạc, giấy phép và ghi công. SHA-256 bản nền trước khi thêm video là `9158b8d9cbd239f1d42c6847c60da0ecfaa397428399401c4b12e049aa95997b`. Lượt mô phỏng chung bị hủy khi xếp hàng. Lượt độc lập dùng cùng mã ứng dụng và đã thành công.
+- Để tự đóng gói, giải nén tệp nền một lần, làm theo mục 33 để thêm video riêng và ký trước khi cài. Xác minh việc thêm video giữ nguyên 74 mục ban đầu. Đã thử tải đầy đủ và tải theo khoảng.
+- 193 kiểm thử JVM qua, không bỏ qua ca nào. Bộ kiểm thử Kotlin trên iOS đã qua. iPhone SE thế hệ 3 và iPhone 16 Pro Max mô phỏng iOS 26.2 đều hiển thị và phát hết clip kiểm thử, tự chuyển bài 01 sang 02 bằng VLC, vượt kiểm tra nền trắng. Ảnh mini player, nhóm Phát lại và thanh AirPlay đã được xem lại.
+- Mỗi máy đo 150 khoảng giữa các khung hình Compose ở màn Đang phát. Phân vị 95 là 16,67 ms trên cả hai máy. Có 1 khoảng trên 33 ms ở SE và 0 ở Pro Max. Chưa kiểm tra trên máy thật, phát trực tuyến dài, định tuyến AirPlay tới loa hoặc tua nền. Video riêng đã được giải mã cục bộ. Máy mô phỏng dùng thẻ thử H.264, không nhận video riêng.
+
 ### 35. Kiểm tra mô phỏng độc lập
 
 GitHub hủy lượt mô phỏng chung khi chờ máy. Chạy riêng quy trình kiểm tra hai cỡ iPhone với bước kiểm tra Swift sớm cho intro và hai thư viện. Mã ứng dụng trùng với [bản xuất IPA](https://github.com/zhengzhin07/Zhinsound/tree/5a7b7e2).
