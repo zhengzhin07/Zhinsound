@@ -1,5 +1,13 @@
 # Báo cáo Zhinsound iOS
 
+### 42. Zhinsound v1.0.1 · Đã xuất IPA build 20
+
+- Mã ứng dụng ở [ffe4800](https://github.com/zhengzhin07/Zhinsound/tree/ffe48003279544e7bb7a2e223825b4e64dd018ba). [Tác vụ iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52305170239/job/161762000069) đã thành công. Trong Artifacts, tải Zhinsound-unsigned-1.0.1-base và giải nén một lần. Bản nền công khai không có video riêng. Hướng dẫn thêm intro nằm trong [zhinsound-build/README.md](zhinsound-build/README.md).
+- Tệp Cloud riêng `Zhinsound-unsigned-1.0.1.ipa` có 61.500.680 byte. Đã đối chiếu nguyên vẹn 76 mục trong gói nền, chỉ thêm video của chủ ứng dụng. Phiên bản ký 1.0.1, số build 20, mã ứng dụng `app.zhinsound.player`, arm64 iOS 15 trở lên. SHA-256 bản có intro là `9130ec4c5638824c93fd989d7ca56547f9d1dc44c9513e793113ecddea1e3d0a`. Tải đầy đủ và theo đoạn đã qua kiểm tra.
+- 208 kiểm thử JVM đạt. Tác vụ mô phỏng chung bị hủy khi xếp hàng. [Kiểm thử riêng và ảnh trên hai cỡ iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52313456511) cùng mã ứng dụng đã thành công, gồm bộ Kotlin iOS và kiểm thử chuyển bài từng lỗi. Xem gói Zhinsound-screens.
+- iPhone SE 3 và iPhone 17 Pro Max mô phỏng iOS 26.5 đều nạp bốn gói, giải mã bìa, phát hết video thử, hoàn tất chuyển cảnh và chuyển tự nhiên 01 sang 02 bằng VLC. Trên 150 khoảng khung hình của màn Đang phát mỗi máy, phân vị 95 là 16,67 ms. SE có một khoảng trên 33 ms, Pro Max có 0.
+- Chưa chạy trên iPhone thật hoặc ký bằng LCSign. Máy mô phỏng dùng clip kiểm thử và âm thanh im lặng. Chưa xác nhận phát trực tuyến, lời đồng bộ, video do nguồn cấp, đổi nguồn trực tuyến hoặc hiển thị thực tế trên màn hình khóa. Tác vụ riêng của ứng dụng SwiftUI cũ nêu tại mục 40 vẫn chưa đạt.
+
 ### 41. Kiểm tra iOS với máy Mac ARM
 
 Ba tác vụ mô phỏng macOS 15 của build 20 bị hủy khi chưa được cấp máy. Chuyển riêng quy trình kiểm thử sang macOS 26 và kiểm tra số build. Vẫn dùng nguyên mã ứng dụng `ffe4800`. Lượt xuất IPA riêng trên macOS Intel đang chạy.
