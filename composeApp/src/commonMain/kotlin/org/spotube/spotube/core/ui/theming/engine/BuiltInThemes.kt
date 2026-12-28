@@ -68,7 +68,7 @@ internal const val MODERN_JSON = """
         { "value": "green",  "label": "Green",  "color": "#16a34a" },
         { "value": "orange", "label": "Orange", "color": "#ea580c" },
         { "value": "rose",   "label": "Rose",   "color": "#e11d48" },
-        { "value": "orchid", "label": "Zhinmusic", "color": "#9B35C8" },
+        { "value": "orchid", "label": "Zhinsound", "color": "#9B35C8" },
         { "value": "violet", "label": "Violet", "color": "#7c3aed" }
       ]
     },

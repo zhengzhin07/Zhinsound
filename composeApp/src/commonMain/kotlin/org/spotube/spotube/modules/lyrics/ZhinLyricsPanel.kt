@@ -1,4 +1,4 @@
-// Zhinmusic • SPDX-License-Identifier: AGPL-3.0-or-later
+// Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
 // Timing and attribution remain with Spotube's AGPL lyric renderer. Modified 2026-12-28.
 // UI reference: Sweet Lyrics iOS, https://github.com/Sppqq/sweet-lyrics-ios
 package org.spotube.spotube.modules.lyrics

@@ -1,4 +1,4 @@
-// Zhinmusic • SPDX-License-Identifier: AGPL-3.0-or-later
+// Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
 package org.spotube.spotube.modules.home
 
 import io.ktor.client.request.get

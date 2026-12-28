@@ -169,7 +169,7 @@
     <string name="settings_download_folder_title">다운로드 폴더 지정</string>
     <string name="settings_download_folder_current">현재 폴더: %1$s</string>
     <string name="settings_download_folder_description">기본 음악 폴더를 사용하려면 비워 두세요.</string>
-    <string name="settings_download_folder_placeholder">C:\Music\Zhinmusic</string>
+    <string name="settings_download_folder_placeholder">C:\Music\Zhinsound</string>
     <string name="settings_local_media_folders_title">로컬 미디어 폴더</string>
     <string name="settings_local_media_folders_subtitle_current">데스크톱에서 검색할 사용자 지정 폴더. 추가됨: %1$d</string>
     <string name="settings_local_media_folders_subtitle_empty">아직 추가한 사용자 지정 폴더가 없어요</string>
@@ -214,7 +214,7 @@
     <string name="settings_remote_device_name_title">원격 제어 기기 이름</string>
     <string name="settings_remote_device_name_subtitle">다른 기기가 이 기기를 찾을 때 표시되는 이름입니다. 현재: %1$s</string>
     <string name="settings_remote_device_name_description">네트워크의 다른 기기가 이 Spotube를 찾을 때 표시할 이름을 정하세요.</string>
-    <string name="settings_remote_device_name_placeholder">예: 거실 Zhinmusic</string>
+    <string name="settings_remote_device_name_placeholder">예: 거실 Zhinsound</string>
     <string name="settings_remote_device_name_default">기기 호스트 이름</string>
     <string name="settings_playback_port_subtitle_current">재생 프록시 서버에서 사용하는 포트입니다. 현재: %1$d</string>
     <string name="settings_playback_port_description">1에서 65535 사이의 포트를 선택하세요.</string>
@@ -231,7 +231,7 @@
     <string name="settings_desktop_discord_subtitle">데스크톱에서 현재 재생 상태를 Discord에 표시해요.</string>
 
     <string name="settings_updates_auto_check_title">자동으로 업데이트 확인</string>
-    <string name="settings_updates_auto_check_subtitle">백그라운드에서 Zhinmusic 새 버전을 확인해요.</string>
+    <string name="settings_updates_auto_check_subtitle">백그라운드에서 Zhinsound 새 버전을 확인해요.</string>
 
     <string name="settings_plugins_manage_title">플러그인 관리</string>
     <string name="settings_plugins_manage_subtitle">플러그인을 관리하세요</string>
@@ -322,7 +322,7 @@
     <string name="jam_error_create">잼 세션을 만들지 못했어요</string>
     <string name="jam_error_join">잼 세션에 참여하지 못했어요</string>
     <string name="jam_error_invalid_code">영문자와 숫자로 된 6자리 방 코드를 입력하세요.</string>
-    <string name="jam_share_message">내 Zhinmusic 잼에 참여하세요. 코드: %1$s</string>
+    <string name="jam_share_message">내 Zhinsound 잼에 참여하세요. 코드: %1$s</string>
     <string name="settings_jam_server_title">방 서버</string>
     <string name="settings_jam_server_url">서버 URL</string>
     <string name="settings_jam_server_url_invalid">https://로 시작하는 URL을 입력하세요.</string>
@@ -355,8 +355,8 @@
 
     <string name="update_action_ignore">무시</string>
     <string name="update_action_update">업데이트</string>
-    <string name="app_update_dialog_title">Zhinmusic %1$s 버전을 사용할 수 있어요</string>
-    <string name="app_update_dialog_no_notes">이번 릴리스의 새로운 기능은 Zhinmusic 다운로드 페이지에서 확인하세요.</string>
+    <string name="app_update_dialog_title">Zhinsound %1$s 버전을 사용할 수 있어요</string>
+    <string name="app_update_dialog_no_notes">이번 릴리스의 새로운 기능은 Zhinsound 다운로드 페이지에서 확인하세요.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s 버전을 사용할 수 있어요</string>
     <string name="plugin_update_dialog_current_version">현재 설치된 버전: %1$s</string>
     <string name="plugin_update_dialog_no_notes">이번 업데이트의 새로운 기능은 플러그인 페이지에서 확인하세요.</string>
@@ -365,7 +365,7 @@
     <string name="welcome_next">다음</string>
     <string name="welcome_back">뒤로</string>
     <string name="welcome_get_started">시작하기</string>
-    <string name="welcome_app_name">Zhinmusic</string>
+    <string name="welcome_app_name">Zhinsound</string>
     <string name="welcome_brand_freedom">아무런 조건 없는 음악.</string>
     <string name="welcome_brand_quiet_description">음악의 세계를 위한 오픈 소스 플레이어.\n마음껏 탐색하고, 나만의 방식으로 꾸며 보세요.</string>
     <string name="welcome_plugins_setup_guide">먼저 카탈로그 플러그인으로 노래와 플레이리스트를 찾으세요. 재생하려면 오디오 플러그인을 선택하세요. 가사와 감상 기록은 선택 사항이에요. 아래에서 플러그인을 찾아 권한을 확인하고 설치한 다음 여기서 선택하세요.</string>
@@ -379,7 +379,7 @@
     <string name="welcome_step_plugins">플러그인</string>
     <string name="welcome_step_guide">가이드</string>
 
-    <string name="welcome_guide_title">Zhinmusic 사용 방법</string>
+    <string name="welcome_guide_title">Zhinsound 사용 방법</string>
     <string name="welcome_guide_subtitle">간단한 네 단계면 바로 감상할 수 있어요.</string>
     <string name="welcome_guide_signin_title">로그인</string>
     <string name="welcome_guide_signin_desc">계정을 연결하거나 원하는 카탈로그 플러그인을 선택하세요.</string>
@@ -431,7 +431,7 @@
     <string name="welcome_how_subtitle">Spotube가 기기에서 직접 분산형 재생을 처리하는 방법은 다음과 같아요.</string>
     <string name="welcome_how_status_badge">P2P 직접 연결 • 256 KBPS OPUS</string>
     <string name="welcome_how_mockup_title">블루 아워</string>
-    <string name="welcome_how_mockup_artist">Zhinmusic · 플레이어 데모</string>
+    <string name="welcome_how_mockup_artist">Zhinsound · 플레이어 데모</string>
     <string name="welcome_how_mockup_lyric">그 사이의 순간들을 위한 작은 음악.</string>
     <string name="welcome_how_step_search_title">1. 분산형 탐색</string>
     <string name="welcome_how_step_search_desc">검색어는 선택한 카탈로그 플러그인으로 바로 전달돼요. Spotube는 취향을 분석하지 않아요.</string>
@@ -805,7 +805,7 @@
     <string name="plugin_error_builtin_add">기본 제공 플러그인은 이미 포함되어 있어 다시 추가할 수 없어요.</string>
     <string name="plugin_error_builtin_remove">기본 제공 플러그인은 삭제할 수 없어요.</string>
     <string name="plugin_error_api_version_invalid">%1$s에 잘못된 apiVersion(%2$s)이 선언되어 있어요. %3$s과(와) 호환되는 유의적 버전이 필요해요.</string>
-    <string name="plugin_error_app_api_version_invalid">Zhinmusic 플러그인 API 버전 %1$s이(가) 올바르지 않아요.</string>
+    <string name="plugin_error_app_api_version_invalid">Zhinsound 플러그인 API 버전 %1$s이(가) 올바르지 않아요.</string>
     <string name="plugin_error_api_incompatible">%1$s은(는) 플러그인 API %2$s용이지만, Spotube는 호환성이 깨지는 플러그인 API %3$s을(를) 지원해요. 같은 주 API 버전용으로 빌드된 플러그인을 설치하세요.</string>
 
     <!-- Plugin install prompts -->

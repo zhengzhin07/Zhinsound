@@ -119,7 +119,7 @@
     <string name="settings_option_name_and_code">%1$s (%2$s)</string>
 
     <string name="settings_theme_title">Tema</string>
-    <string name="settings_theme_subtitle_current">Pilih cara Zhinmusic menyesuaikan dengan tampilan sistem. Saat ini: %1$s</string>
+    <string name="settings_theme_subtitle_current">Pilih cara Zhinsound menyesuaikan dengan tampilan sistem. Saat ini: %1$s</string>
     <string name="settings_theme_light">Terang</string>
     <string name="settings_theme_dark">Gelap</string>
     <string name="settings_theme_system">Sistem</string>
@@ -169,7 +169,7 @@
     <string name="settings_download_folder_title">Ganti folder unduhan</string>
     <string name="settings_download_folder_current">Folder saat ini: %1$s</string>
     <string name="settings_download_folder_description">Biarkan kosong untuk memakai folder musik bawaan.</string>
-    <string name="settings_download_folder_placeholder">C:\Music\Zhinmusic</string>
+    <string name="settings_download_folder_placeholder">C:\Music\Zhinsound</string>
     <string name="settings_local_media_folders_title">Folder media lokal</string>
     <string name="settings_local_media_folders_subtitle_current">Folder kustom untuk dipindai di desktop. Ditambahkan: %1$d</string>
     <string name="settings_local_media_folders_subtitle_empty">Belum ada folder kustom</string>
@@ -213,8 +213,8 @@
     <string name="settings_allow_remote_control_subtitle">Izinkan perangkat lain di jaringan yang sama mengontrol pemutaran saat terhubung.</string>
     <string name="settings_remote_device_name_title">Nama perangkat kontrol jarak jauh</string>
     <string name="settings_remote_device_name_subtitle">Nama yang dilihat perangkat lain saat menemukan perangkat ini. Saat ini: %1$s</string>
-    <string name="settings_remote_device_name_description">Pilih nama yang mudah dikenali untuk ditampilkan ke perangkat lain di jaringanmu saat mereka menemukan Zhinmusic ini.</string>
-    <string name="settings_remote_device_name_placeholder">mis. Zhinmusic Ruang Tamu</string>
+    <string name="settings_remote_device_name_description">Pilih nama yang mudah dikenali untuk ditampilkan ke perangkat lain di jaringanmu saat mereka menemukan Zhinsound ini.</string>
+    <string name="settings_remote_device_name_placeholder">mis. Zhinsound Ruang Tamu</string>
     <string name="settings_remote_device_name_default">nama host perangkat</string>
     <string name="settings_playback_port_subtitle_current">Port yang dipakai server proxy pemutaran. Saat ini: %1$d</string>
     <string name="settings_playback_port_description">Pilih port antara 1 dan 65535.</string>
@@ -226,12 +226,12 @@
     <string name="settings_blacklist_subtitle">Kelola lagu dan artis yang diblokir</string>
 
     <string name="settings_desktop_minimize_title">Minimalkan ke tray</string>
-    <string name="settings_desktop_minimize_subtitle">Biarkan Zhinmusic tetap berjalan di system tray saat jendela diminimalkan.</string>
+    <string name="settings_desktop_minimize_subtitle">Biarkan Zhinsound tetap berjalan di system tray saat jendela diminimalkan.</string>
     <string name="settings_desktop_discord_title">Discord Rich Presence</string>
     <string name="settings_desktop_discord_subtitle">Tampilkan status pemutaran saat ini di Discord pada desktop.</string>
 
     <string name="settings_updates_auto_check_title">Periksa pembaruan otomatis</string>
-    <string name="settings_updates_auto_check_subtitle">Cari rilis Zhinmusic baru di latar belakang.</string>
+    <string name="settings_updates_auto_check_subtitle">Cari rilis Zhinsound baru di latar belakang.</string>
 
     <string name="settings_plugins_manage_title">Kelola Plugin</string>
     <string name="settings_plugins_manage_subtitle">Kelola plugin kamu</string>
@@ -322,7 +322,7 @@
     <string name="jam_error_create">Gagal membuat sesi Jam</string>
     <string name="jam_error_join">Gagal bergabung ke sesi Jam</string>
     <string name="jam_error_invalid_code">Masukkan kode ruang enam karakter berisi huruf dan angka.</string>
-    <string name="jam_share_message">Gabung ke Jam Zhinmusic-ku dengan kode: %1$s</string>
+    <string name="jam_share_message">Gabung ke Jam Zhinsound-ku dengan kode: %1$s</string>
     <string name="settings_jam_server_title">Server ruang</string>
     <string name="settings_jam_server_url">URL server</string>
     <string name="settings_jam_server_url_invalid">Masukkan URL yang diawali https://</string>
@@ -355,8 +355,8 @@
 
     <string name="update_action_ignore">Abaikan</string>
     <string name="update_action_update">Perbarui</string>
-    <string name="app_update_dialog_title">Zhinmusic %1$s telah tersedia</string>
-    <string name="app_update_dialog_no_notes">Lihat yang baru di rilis ini pada halaman unduhan Zhinmusic.</string>
+    <string name="app_update_dialog_title">Zhinsound %1$s telah tersedia</string>
+    <string name="app_update_dialog_no_notes">Lihat yang baru di rilis ini pada halaman unduhan Zhinsound.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s telah tersedia</string>
     <string name="plugin_update_dialog_current_version">Terpasang saat ini: %1$s</string>
     <string name="plugin_update_dialog_no_notes">Lihat yang baru di pembaruan ini pada halaman plugin.</string>
@@ -365,7 +365,7 @@
     <string name="welcome_next">Berikutnya</string>
     <string name="welcome_back">Kembali</string>
     <string name="welcome_get_started">Mulai</string>
-    <string name="welcome_app_name">Zhinmusic</string>
+    <string name="welcome_app_name">Zhinsound</string>
     <string name="welcome_brand_freedom">Musik, tanpa ikatan.</string>
     <string name="welcome_brand_quiet_description">Pemutar open source untuk dunia musik.\nBebas kamu jelajahi. Bebas kamu jadikan milikmu.</string>
     <string name="welcome_plugins_setup_guide">Mulailah dengan plugin katalog untuk menemukan lagu dan playlist. Pilih plugin audio untuk memutarnya. Lirik dan riwayat dengar bersifat opsional. Temukan plugin di bawah, tinjau izinnya, pasang, lalu pilih di sini.</string>
@@ -379,7 +379,7 @@
     <string name="welcome_step_plugins">Plugin</string>
     <string name="welcome_step_guide">Panduan</string>
 
-    <string name="welcome_guide_title">Cara menggunakan Zhinmusic</string>
+    <string name="welcome_guide_title">Cara menggunakan Zhinsound</string>
     <string name="welcome_guide_subtitle">Empat langkah singkat dan kamu siap mendengarkan.</string>
     <string name="welcome_guide_signin_title">Masuk</string>
     <string name="welcome_guide_signin_desc">Hubungkan akunmu, atau pilih plugin katalogmu sendiri.</string>
@@ -406,7 +406,7 @@
     <!-- Page 3: plugins -->
     <string name="welcome_plugins_eyebrow">Arsitektur Modular</string>
     <string name="welcome_plugins_title">Pilih dari mana musikmu berasal.</string>
-    <string name="welcome_plugins_subtitle">Zhinmusic memisahkan penemuan katalog, streaming audio, dan lirik tersinkron. Atur mesinmu di bawah atau ganti kapan saja.</string>
+    <string name="welcome_plugins_subtitle">Zhinsound memisahkan penemuan katalog, streaming audio, dan lirik tersinkron. Atur mesinmu di bawah atau ganti kapan saja.</string>
     <string name="welcome_plugins_metadata_title">Mesin Metadata</string>
     <string name="welcome_plugins_metadata_description">Mendukung penemuan musik, pencarian, daftar lagu, dan playlist.</string>
     <string name="welcome_plugins_audio_title">Mesin Audio</string>
@@ -428,13 +428,13 @@
     <!-- Page 4: how it works -->
     <string name="welcome_how_eyebrow">Arsitektur Retro-Modern</string>
     <string name="welcome_how_title">Hi-Fi murni, tanpa perantara</string>
-    <string name="welcome_how_subtitle">Begini cara Zhinmusic mengatur pemutaran terdesentralisasi langsung di perangkatmu.</string>
+    <string name="welcome_how_subtitle">Begini cara Zhinsound mengatur pemutaran terdesentralisasi langsung di perangkatmu.</string>
     <string name="welcome_how_status_badge">PEER-TO-PEER LANGSUNG • 256 KBPS OPUS</string>
     <string name="welcome_how_mockup_title">Blue hour</string>
-    <string name="welcome_how_mockup_artist">Zhinmusic · demonstrasi pemutar</string>
+    <string name="welcome_how_mockup_artist">Zhinsound · demonstrasi pemutar</string>
     <string name="welcome_how_mockup_lyric">Sedikit musik untuk momen-momen di antaranya.</string>
     <string name="welcome_how_step_search_title">1. Penemuan Terdesentralisasi</string>
-    <string name="welcome_how_step_search_desc">Pencarian langsung dikirim ke plugin katalog pilihanmu. Zhinmusic tidak pernah memprofilkan selera musikmu.</string>
+    <string name="welcome_how_step_search_desc">Pencarian langsung dikirim ke plugin katalog pilihanmu. Zhinsound tidak pernah memprofilkan selera musikmu.</string>
     <string name="welcome_how_step_stream_title">2. Resolusi Stream Langsung</string>
     <string name="welcome_how_step_stream_desc">Audio di-streaming langsung dari server konten ke perangkatmu. Tanpa lompatan proxy atau pengumpulan data jarak jauh.</string>
     <string name="welcome_how_step_playback_title">3. DSP &amp; Pemutaran Lokal</string>
@@ -805,8 +805,8 @@
     <string name="plugin_error_builtin_add">Plugin bawaan sudah disertakan dan tidak dapat ditambahkan lagi.</string>
     <string name="plugin_error_builtin_remove">Plugin bawaan tidak dapat dihapus.</string>
     <string name="plugin_error_api_version_invalid">%1$s mendeklarasikan apiVersion yang tidak valid (%2$s). Diharapkan semantic versioning yang kompatibel dengan %3$s.</string>
-    <string name="plugin_error_app_api_version_invalid">Versi API plugin Zhinmusic %1$s tidak valid.</string>
-    <string name="plugin_error_api_incompatible">%1$s menargetkan API plugin %2$s, tetapi Zhinmusic mendukung API plugin breaking %3$s. Pasang plugin yang dibuat untuk versi API breaking yang sama.</string>
+    <string name="plugin_error_app_api_version_invalid">Versi API plugin Zhinsound %1$s tidak valid.</string>
+    <string name="plugin_error_api_incompatible">%1$s menargetkan API plugin %2$s, tetapi Zhinsound mendukung API plugin breaking %3$s. Pasang plugin yang dibuat untuk versi API breaking yang sama.</string>
 
     <!-- Plugin install prompts -->
     <string name="plugin_prompt_incompatible_title">API plugin tidak kompatibel</string>

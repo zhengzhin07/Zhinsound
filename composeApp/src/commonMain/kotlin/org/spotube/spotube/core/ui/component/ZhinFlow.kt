@@ -1,4 +1,4 @@
-// Zhinmusic • SPDX-License-Identifier: AGPL-3.0-or-later
+// Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
 // Flowing cover background ported to SkSL from Sweet Lyrics iOS by sppq (AGPL-3.0),
 // SpicyLyrics/Background, itself following @kawarp/core. Modified 2026-12-28.
 // https://github.com/Sppqq/sweet-lyrics-ios

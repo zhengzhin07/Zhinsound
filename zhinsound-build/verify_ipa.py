@@ -1,4 +1,4 @@
-"""Verify a Zhinmusic device archive before offering it for signing."""
+"""Verify a Zhinsound device archive before offering it for signing."""
 import argparse
 import hashlib
 import io
@@ -15,7 +15,7 @@ def require(condition, reason):
 
 
 def verify(ipa):
-    base = "Payload/Zhinmusic.app/"
+    base = "Payload/Zhinsound.app/"
     root = Path(__file__).resolve().parents[1]
     with zipfile.ZipFile(ipa) as archive:
         broken = archive.testzip()
@@ -27,7 +27,7 @@ def verify(ipa):
             require(not path.is_absolute() and ".." not in path.parts, f"Invalid archive path {name}")
         info = plistlib.loads(archive.read(base + "Info.plist"))
         for key in ("CFBundleDisplayName", "CFBundleExecutable"):
-            require(info[key] == "Zhinmusic", f"Wrong product for {key}")
+            require(info[key] == "Zhinsound", f"Wrong product for {key}")
         require("audio" in info["UIBackgroundModes"], "Background audio missing")
         require("iPhoneOS" in info["CFBundleSupportedPlatforms"], "A device build is required")
         require(bool(info["CFBundleIdentifier"]), "Missing bundle identifier")

@@ -118,7 +118,7 @@ import spotube.composeapp.generated.resources.lyrics_credit_written_by
 import spotube.composeapp.generated.resources.lyrics_jump_to_current
 
 /*
- * Modified 2026-12-28 for Zhinmusic: spring scrolling, press feedback and hold-to-copy.
+ * Modified 2026-12-28 for Zhinsound: spring scrolling, press feedback and hold-to-copy.
  * Unified lyrics view modelled on Spicy Lyrics (https://github.com/Spikerko/spicy-lyrics,
  * AGPL-3.0). Renders word-by-word synced lines, line-by-line synced lines, and plain unsynced
  * lyrics in a single view: syllables light up with a soft moving edge, swell, lift and glow

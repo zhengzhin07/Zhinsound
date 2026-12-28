@@ -1,4 +1,4 @@
-// Zhinmusic • SPDX-License-Identifier: AGPL-3.0-or-later
+// Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
 import SwiftUI
 
 /// Short opening animation over the app, which loads underneath. A tap skips it.
@@ -41,7 +41,7 @@ struct ZhinIntro: View {
                             .rotationEffect(.degrees(shown || reduceMotion ? 0 : -24))
                             .opacity(shown ? 1 : 0)
                     }
-                    Text("Zhinmusic")
+                    Text("Zhinsound")
                         .font(.system(size: 32, weight: .heavy, design: .rounded))
                         .foregroundColor(.white)
                         .shadow(color: neon.opacity(0.8), radius: 12)
@@ -56,7 +56,7 @@ struct ZhinIntro: View {
         .contentShape(Rectangle())
         .onTapGesture { leave() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Zhinmusic")
+        .accessibilityLabel("Zhinsound")
         .onAppear {
             withAnimation(.spring(response: 0.7, dampingFraction: 0.68)) { shown = true }
             ripple = true

@@ -123,7 +123,7 @@
     <string name="settings_option_name_and_code">%1$s (%2$s)</string>
 
     <string name="settings_theme_title">Tema</string>
-    <string name="settings_theme_subtitle_current">Scegli come Zhinmusic si adatta all'aspetto del sistema. Attuale: %1$s</string>
+    <string name="settings_theme_subtitle_current">Scegli come Zhinsound si adatta all'aspetto del sistema. Attuale: %1$s</string>
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_dark">Scuro</string>
     <string name="settings_theme_system">Sistema</string>
@@ -173,7 +173,7 @@
     <string name="settings_download_folder_title">Cartella di download personalizzata</string>
     <string name="settings_download_folder_current">Cartella attuale: %1$s</string>
     <string name="settings_download_folder_description">Lascia vuoto per usare la cartella Musica predefinita.</string>
-    <string name="settings_download_folder_placeholder">C:\Music\Zhinmusic</string>
+    <string name="settings_download_folder_placeholder">C:\Music\Zhinsound</string>
     <string name="settings_local_media_folders_title">Cartelle multimediali locali</string>
     <string name="settings_local_media_folders_subtitle_current">Cartelle personalizzate da analizzare sul desktop. Aggiunte: %1$d</string>
     <string name="settings_local_media_folders_subtitle_empty">Nessuna cartella personalizzata aggiunta</string>
@@ -219,8 +219,8 @@
     <string name="settings_allow_remote_control_subtitle">Consenti agli altri dispositivi sulla stessa rete di controllare la riproduzione quando si connettono.</string>
     <string name="settings_remote_device_name_title">Nome del dispositivo per il controllo remoto</string>
     <string name="settings_remote_device_name_subtitle">Il nome che gli altri dispositivi vedono quando trovano questo. Attuale: %1$s</string>
-    <string name="settings_remote_device_name_description">Scegli un nome riconoscibile da mostrare agli altri dispositivi della tua rete quando trovano questa istanza di Zhinmusic.</string>
-    <string name="settings_remote_device_name_placeholder">es. Zhinmusic del soggiorno</string>
+    <string name="settings_remote_device_name_description">Scegli un nome riconoscibile da mostrare agli altri dispositivi della tua rete quando trovano questa istanza di Zhinsound.</string>
+    <string name="settings_remote_device_name_placeholder">es. Zhinsound del soggiorno</string>
     <string name="settings_remote_device_name_default">nome host del dispositivo</string>
     <string name="settings_playback_port_subtitle_current">Porta usata dal server proxy di riproduzione. Attuale: %1$d</string>
     <string name="settings_playback_port_description">Scegli una porta tra 1 e 65535.</string>
@@ -232,12 +232,12 @@
     <string name="settings_blacklist_subtitle">Gestisci brani e artisti in blacklist</string>
 
     <string name="settings_desktop_minimize_title">Riduci nell'area di notifica</string>
-    <string name="settings_desktop_minimize_subtitle">Mantieni Zhinmusic in esecuzione nell'area di notifica quando la finestra è ridotta a icona.</string>
+    <string name="settings_desktop_minimize_subtitle">Mantieni Zhinsound in esecuzione nell'area di notifica quando la finestra è ridotta a icona.</string>
     <string name="settings_desktop_discord_title">Rich Presence di Discord</string>
     <string name="settings_desktop_discord_subtitle">Mostra lo stato di riproduzione attuale su Discord dal desktop.</string>
 
     <string name="settings_updates_auto_check_title">Controlla automaticamente gli aggiornamenti</string>
-    <string name="settings_updates_auto_check_subtitle">Cerca nuove versioni di Zhinmusic in background.</string>
+    <string name="settings_updates_auto_check_subtitle">Cerca nuove versioni di Zhinsound in background.</string>
 
     <string name="settings_plugins_manage_title">Gestisci plugin</string>
     <string name="settings_plugins_manage_subtitle">Gestisci i tuoi plugin</string>
@@ -330,7 +330,7 @@
     <string name="jam_error_create">Impossibile creare la sessione Jam</string>
     <string name="jam_error_join">Impossibile partecipare alla sessione Jam</string>
     <string name="jam_error_invalid_code">Inserisci un codice stanza di sei caratteri composto da lettere e cifre.</string>
-    <string name="jam_share_message">Unisciti alla mia Jam su Zhinmusic con il codice: %1$s</string>
+    <string name="jam_share_message">Unisciti alla mia Jam su Zhinsound con il codice: %1$s</string>
     <string name="settings_jam_server_title">Server delle stanze</string>
     <string name="settings_jam_server_url">URL del server</string>
     <string name="settings_jam_server_url_invalid">Inserisci un URL che inizi con https://</string>
@@ -363,8 +363,8 @@
 
     <string name="update_action_ignore">Ignora</string>
     <string name="update_action_update">Aggiorna</string>
-    <string name="app_update_dialog_title">Zhinmusic %1$s è disponibile</string>
-    <string name="app_update_dialog_no_notes">Scopri le novità di questa versione nella pagina dei download di Zhinmusic.</string>
+    <string name="app_update_dialog_title">Zhinsound %1$s è disponibile</string>
+    <string name="app_update_dialog_no_notes">Scopri le novità di questa versione nella pagina dei download di Zhinsound.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s è disponibile</string>
     <string name="plugin_update_dialog_current_version">Attualmente installata: %1$s</string>
     <string name="plugin_update_dialog_no_notes">Scopri le novità di questo aggiornamento nella pagina del plugin.</string>
@@ -373,7 +373,7 @@
     <string name="welcome_next">Avanti</string>
     <string name="welcome_back">Indietro</string>
     <string name="welcome_get_started">Inizia</string>
-    <string name="welcome_app_name">Zhinmusic</string>
+    <string name="welcome_app_name">Zhinsound</string>
     <string name="welcome_brand_freedom">Musica, senza vincoli.</string>
     <string name="welcome_brand_quiet_description">Un player open source per un mondo di musica.\nTutto da esplorare. Tutto da rendere tuo.</string>
     <string name="welcome_plugins_setup_guide">Inizia con un plugin di catalogo per trovare brani e playlist. Scegli un plugin audio per riprodurli. Testi e cronologia di ascolto sono facoltativi. Scopri un plugin qui sotto, controlla le sue autorizzazioni, installalo e poi selezionalo qui.</string>
@@ -387,7 +387,7 @@
     <string name="welcome_step_plugins">Plugin</string>
     <string name="welcome_step_guide">Guida</string>
 
-    <string name="welcome_guide_title">Come usare Zhinmusic</string>
+    <string name="welcome_guide_title">Come usare Zhinsound</string>
     <string name="welcome_guide_subtitle">Quattro rapidi passaggi e sei pronto ad ascoltare.</string>
     <string name="welcome_guide_signin_title">Accedi</string>
     <string name="welcome_guide_signin_desc">Collega il tuo account o scegli il tuo plugin di catalogo.</string>
@@ -414,7 +414,7 @@
     <!-- Page 3: plugins -->
     <string name="welcome_plugins_eyebrow">Architettura modulare</string>
     <string name="welcome_plugins_title">Scegli da dove arriva la tua musica.</string>
-    <string name="welcome_plugins_subtitle">Zhinmusic separa la ricerca nel catalogo, lo streaming audio e i testi sincronizzati. Configura i tuoi motori qui sotto o cambiali in qualsiasi momento.</string>
+    <string name="welcome_plugins_subtitle">Zhinsound separa la ricerca nel catalogo, lo streaming audio e i testi sincronizzati. Configura i tuoi motori qui sotto o cambiali in qualsiasi momento.</string>
     <string name="welcome_plugins_metadata_title">Motore metadati</string>
     <string name="welcome_plugins_metadata_description">Gestisce scoperta musicale, ricerca, elenchi di brani e playlist.</string>
     <string name="welcome_plugins_audio_title">Motore audio</string>
@@ -436,13 +436,13 @@
     <!-- Page 4: how it works -->
     <string name="welcome_how_eyebrow">Architettura retro-moderna</string>
     <string name="welcome_how_title">Puro Hi-Fi, zero intermediari</string>
-    <string name="welcome_how_subtitle">Ecco come Zhinmusic gestisce la riproduzione decentralizzata direttamente sul tuo dispositivo.</string>
+    <string name="welcome_how_subtitle">Ecco come Zhinsound gestisce la riproduzione decentralizzata direttamente sul tuo dispositivo.</string>
     <string name="welcome_how_status_badge">PEER-TO-PEER DIRETTO • OPUS 256 KBPS</string>
     <string name="welcome_how_mockup_title">Ora blu</string>
-    <string name="welcome_how_mockup_artist">Zhinmusic · dimostrazione del player</string>
+    <string name="welcome_how_mockup_artist">Zhinsound · dimostrazione del player</string>
     <string name="welcome_how_mockup_lyric">Un po' di musica per i momenti di mezzo.</string>
     <string name="welcome_how_step_search_title">1. Ricerca decentralizzata</string>
-    <string name="welcome_how_step_search_desc">Le ricerche vanno direttamente al plugin di catalogo scelto. Zhinmusic non profila mai i tuoi gusti.</string>
+    <string name="welcome_how_step_search_desc">Le ricerche vanno direttamente al plugin di catalogo scelto. Zhinsound non profila mai i tuoi gusti.</string>
     <string name="welcome_how_step_stream_title">2. Risoluzione diretta degli stream</string>
     <string name="welcome_how_step_stream_desc">L'audio arriva direttamente dai server dei contenuti al tuo dispositivo. Nessun proxy intermedio né raccolta remota di dati.</string>
     <string name="welcome_how_step_playback_title">3. DSP e riproduzione in locale</string>
@@ -817,8 +817,8 @@
     <string name="plugin_error_builtin_add">I plugin integrati sono già inclusi e non possono essere aggiunti di nuovo.</string>
     <string name="plugin_error_builtin_remove">I plugin integrati non possono essere rimossi.</string>
     <string name="plugin_error_api_version_invalid">%1$s dichiara un apiVersion non valido (%2$s). È previsto un versionamento semantico compatibile con %3$s.</string>
-    <string name="plugin_error_app_api_version_invalid">La versione API dei plugin di Zhinmusic %1$s non è valida.</string>
-    <string name="plugin_error_api_incompatible">%1$s è destinato all'API plugin %2$s, ma Zhinmusic supporta l'API plugin %3$s con modifiche incompatibili. Installa un plugin creato per la stessa versione principale dell'API.</string>
+    <string name="plugin_error_app_api_version_invalid">La versione API dei plugin di Zhinsound %1$s non è valida.</string>
+    <string name="plugin_error_api_incompatible">%1$s è destinato all'API plugin %2$s, ma Zhinsound supporta l'API plugin %3$s con modifiche incompatibili. Installa un plugin creato per la stessa versione principale dell'API.</string>
 
     <!-- Plugin install prompts -->
     <string name="plugin_prompt_incompatible_title">API del plugin non compatibile</string>

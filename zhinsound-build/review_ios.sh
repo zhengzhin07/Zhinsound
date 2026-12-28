@@ -11,7 +11,7 @@ xcodebuild -workspace iosApp/iosApp.xcworkspace -scheme iosApp \
   -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$output" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
 
-app="$output/Build/Products/Debug-iphonesimulator/Zhinmusic.app"
+app="$output/Build/Products/Debug-iphonesimulator/Zhinsound.app"
 bundle="$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")"
 for family in compact large; do
     IFS=$'\t' read -r device model runtime < <(python3 native/Scripts/select_simulator.py "$family")
@@ -36,7 +36,7 @@ for family in compact large; do
         fi
         xcrun simctl io "$device" screenshot "$screens/$family-$scene.png"
         if ! kill -0 "$pid" 2>/dev/null; then
-            find "$HOME/Library/Logs/DiagnosticReports" -name 'Zhinmusic*.ips' -exec cp {} "$screens" \;
+            find "$HOME/Library/Logs/DiagnosticReports" -name 'Zhinsound*.ips' -exec cp {} "$screens" \;
             exit 1
         fi
     done

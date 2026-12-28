@@ -1,4 +1,4 @@
-// Zhinmusic • SPDX-License-Identifier: AGPL-3.0-or-later
+// Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
 // Visual style after the now-playing bar of YesPlayMusic; independent Compose implementation.
 package org.spotube.spotube.core.ui.component
 

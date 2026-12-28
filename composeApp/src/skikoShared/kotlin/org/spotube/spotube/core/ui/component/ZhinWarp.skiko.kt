@@ -1,4 +1,4 @@
-// Zhinmusic • SPDX-License-Identifier: AGPL-3.0-or-later
+// Zhinsound • SPDX-License-Identifier: AGPL-3.0-or-later
 // Noise warp from Sweet Lyrics iOS (AGPL-3.0); simplex noise by Ashima Arts (MIT).
 package org.spotube.spotube.core.ui.component
 

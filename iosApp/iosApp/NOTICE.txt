@@ -1,9 +1,9 @@
-Zhinmusic is a modified edition of Spotube 6.3.0 (2026-12-26).
+Zhinsound is a modified edition of Spotube 6.3.0 (2026-12-26).
 Copyright (C) 2026 Kingkor Roy Tirtho and Spotube Contributors.
 
 Redistribution is permitted under the GNU AGPL v3 or later, without warranty. The full license is included as LICENSE.txt.
 Original source: https://github.com/team-spotube/spotube/tree/4f6b0c433c02f4423675760f90a76acf75ff488b
-The Zhinmusic-source archive contains the modified source and build script.
+The Zhinsound-source archive contains the modified source and build script.
 
 Bundled catalog plugins, unchanged, licensed under AGPL-3.0-or-later
 YouTube Music 0.2.1 by Piper Plumber
@@ -11,14 +11,14 @@ https://github.com/piper-plumber/spotube-plugin-youtube-music
 Spotify 1.1.0 by Sonic Liberation
 https://github.com/sonic-liberation/spotube-plugin-spotify
 
-Zhinmusic iOS interface revision 16, 2026-12-27.
+Zhinsound iOS interface revision 16, 2026-12-27.
 Independent Kotlin/Compose implementation with design references from
 Liquid Glass iOS System (Sanjay Nelagadde), Sur Music iOS (aneesh-1999),
 SimpMusic iOS (ItzNikk) and Sweet Lyrics iOS (Sppqq).
 The original Spotube lyrics engine and catalog plugins are retained.
 Chart metadata provided by Apple Music Marketing Tools, Vietnam.
 
-Zhinmusic iOS interface revision 19, 2026-12-28.
+Zhinsound iOS interface revision 19, 2026-12-28.
 The flowing cover background is ported from Sweet Lyrics iOS by sppq (AGPL-3.0),
 https://github.com/Sppqq/sweet-lyrics-ios, which follows @kawarp/core. Line scrolling and
 hold-to-copy follow its behaviour. Visual style also references YesPlayMusic (GPL-3.0),

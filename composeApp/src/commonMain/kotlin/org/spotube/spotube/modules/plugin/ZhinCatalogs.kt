@@ -1,4 +1,4 @@
-// Zhinmusic iOS. SPDX-License-Identifier: AGPL-3.0-or-later
+// Zhinsound iOS. SPDX-License-Identifier: AGPL-3.0-or-later
 package org.spotube.spotube.modules.plugin
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
