@@ -146,3 +146,8 @@ https://github.com/joaosnet/spotube-twinscrobble/tree/v0.2.0
 Lyrics lookup services (no lyrics packaged)
 LRCLIB — https://lrclib.net/
 Lyrics.ovh — https://lyrics.ovh/ • https://github.com/NTag/lyrics.ovh
+
+Vietnamese chart metadata and artwork
+#zingchart · Zing MP3 — https://zingmp3.vn/zing-chart
+Consulted project documentation — https://github.com/le-dat/zingmp3
+The chart reader uses public MusicPlaylist metadata and has no affiliation with Zing MP3.

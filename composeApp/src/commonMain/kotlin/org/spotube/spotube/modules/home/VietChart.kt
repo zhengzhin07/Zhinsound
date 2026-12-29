@@ -4,6 +4,7 @@ package org.spotube.spotube.modules.home
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -20,13 +21,14 @@ import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.hours
 
-internal enum class VietShelf { Popular, Recent, Pop, Rap, Soul }
+internal enum class VietShelf { Popular, Zing, Recent, Pop, Rap, Soul }
 
 internal data class ChartSong(
     val id: String, val title: String, val artist: String, val cover: String?,
     val date: String, val genre: String, val rank: Int,
     val sourceRank: Int = rank,
-    val sourceUri: String? = null
+    val sourceUri: String? = null,
+    val durationMs: Long = 0L
 ) {
     val query get() = "$title $artist"
     fun matches(candidate: String, artists: List<String>): Boolean {
@@ -45,7 +47,7 @@ internal data class ChartSong(
 internal fun ChartSong.asChartTrack(): MetadataTrack {
     val credits = artist.split(separator).map { it.trim() }.filter(String::isNotBlank)
     return MetadataTrack(
-        id = "vn-chart:$id", title = title, durationMs = 0L, trackNumber = null, discNumber = null,
+        id = "vn-chart:$id", title = title, durationMs = durationMs, trackNumber = null, discNumber = null,
         artists = credits.map { MetadataArtist.Basic("vn-artist:${foldTitle(it)}", it, emptyList(), null) },
         album = null, thumbnails = cover?.let { listOf(Thumbnail(it, 600, 600)) },
         explicit = null, popularity = null, isrcCode = null, externalUri = sourceUri
@@ -129,8 +131,9 @@ internal fun readVietChart(body: String): List<ChartSong> {
 }
 
 internal fun List<ChartSong>.shelf(filter: VietShelf) = when (filter) {
-    VietShelf.Popular -> this
-    VietShelf.Recent -> sortedByDescending { it.date }
+    VietShelf.Popular -> filterNot { it.id.startsWith("zing-") }
+    VietShelf.Zing -> filter { it.id.startsWith("zing-") }
+    VietShelf.Recent -> filter { it.date.isNotBlank() }.sortedByDescending { it.date }
     VietShelf.Pop -> filter { it.genre == "14" }
     VietShelf.Rap -> filter { it.genre == "18" }
     VietShelf.Soul -> filter { it.genre == "15" }
@@ -138,6 +141,29 @@ internal fun List<ChartSong>.shelf(filter: VietShelf) = when (filter) {
 
 /** Only chart metadata is requested here. The selected Spotube plugin resolves playback. */
 internal class VietChartRepository(private val client: HttpClientFactory) {
+    private val zingLock = Mutex()
+    private var lastZing: TimeSource.Monotonic.ValueTimeMark? = null
+    private var zingSongs: List<ChartSong> = emptyList()
+
+    suspend fun readZing(force: Boolean): List<ChartSong> = zingLock.withLock {
+        if (!force && zingSongs.isNotEmpty() && (lastZing?.elapsedNow() ?: 1.hours) < 10.minutes)
+            return@withLock zingSongs
+        val result = withContext(Dispatchers.IO) {
+            withTimeout(6500L) {
+                val response = client.default.get(ZING_CHART) {
+                    header("Accept", "text/html")
+                    header("Cache-Control", "no-cache")
+                }
+                check(response.status.isSuccess())
+                readZingChart(decodeZingPage(response.bodyAsBytes()))
+            }
+        }
+        check(result.isNotEmpty())
+        zingSongs = result
+        lastZing = TimeSource.Monotonic.markNow()
+        result
+    }
+
     private val lock = Mutex()
     private var fetched: TimeSource.Monotonic.ValueTimeMark? = null
     private var songs: List<ChartSong> = emptyList()

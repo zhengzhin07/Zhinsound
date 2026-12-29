@@ -149,6 +149,7 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
 @Composable
 private fun shelfName(filter: VietShelf): String = when (filter) {
     VietShelf.Popular -> stringResource(Res.string.zhin_hot)
+    VietShelf.Zing -> "Zing MP3"
     VietShelf.Recent -> stringResource(Res.string.zhin_new)
     VietShelf.Pop -> "Pop"
     VietShelf.Rap -> "Hip-Hop"
@@ -233,7 +234,7 @@ internal fun VietChartContent(
                 }
             }
             item("source") {
-                Text(stringResource(Res.string.zhin_chart_source), fontSize = 12.sp, lineHeight = 17.sp,
+                Text(stringResource(if (state.selection == VietShelf.Zing) Res.string.zhin_zing_source else Res.string.zhin_chart_source), fontSize = 12.sp, lineHeight = 17.sp,
                     color = ink.copy(.72f), modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
             }
             items(state.songs, key = { it.id }) { song ->

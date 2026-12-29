@@ -1,5 +1,16 @@
 # Báo cáo Zhinsound iOS
 
+### 55. Zhinsound 1.0.1 · Build 26, kiểm tra nguồn Zing
+
+- 306/306 ca JVM đạt trên Linux gồm 305 ca kiểm thử trong kho và một lần đọc dữ liệu công khai vừa lưu cục bộ. Bảy kịch bản plugin ngoại tuyến đều đạt.
+- 94/100 mục qua bộ lọc tiêu đề tiếng Việt trong lần đọc này, cả 94 có ảnh và thời lượng. Đã thử cả phản hồi nén gzip lẫn văn bản. Danh mục sẽ thay đổi theo nguồn. Không tải nhạc hay lời bài hát trong kiểm thử.
+
+### 54. Thêm nguồn danh mục Zing MP3 cho bản tiếp theo
+
+- Máy chủ mặc định của [le-dat/zingmp3](https://github.com/le-dat/zingmp3) trả 503 Service Suspended và bản demo trả 404. Ứng dụng không gửi yêu cầu phát, lời hay thông tin đăng nhập tới máy chủ này.
+- Đọc dữ liệu MusicPlaylist công khai của [#zingchart](https://zingmp3.vn/zing-chart), lọc tiêu đề tiếng Việt, giữ hạng nguồn, ảnh và thời lượng. Bộ lọc Zing MP3 hiện khi có dữ liệu. Hai nguồn bảng xếp hạng tải độc lập, có bộ nhớ đệm riêng.
+- Chọn một bài dùng quy trình khớp bản thu và phát hiện có của Zhinsound. Chưa có nguồn phát âm thanh trực tiếp từ Zing. Giữ nguyên phần plugin ẩn.
+
 ### 53. Zhinsound 1.0.1 · Build 25, kết quả cục bộ
 
 - 303/303 kiểm thử JVM trong 38 lớp đạt trên bản sao Linux ngoại tuyến, không bỏ qua ca nào. Lần đầu phát hiện lỗi sao chép đoạn dữ liệu qua ranh giới khối khi nguồn bỏ qua Range. Đã sửa và chạy lại cả nhóm, thêm kiểm tra thanh tua.

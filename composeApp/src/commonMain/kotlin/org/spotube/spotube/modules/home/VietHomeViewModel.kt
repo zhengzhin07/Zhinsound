@@ -77,18 +77,32 @@ internal class VietHomeViewModel(
         if (load?.isActive == true) return
         load = viewModelScope.launch {
             mutable.update { it.copy(loading = true, notice = null) }
-            try {
-                all = chart.read(force)
-                val shelves = VietShelf.entries.filter { all.shelf(it).isNotEmpty() }
-                val chosen = mutable.value.selection.takeIf { it in shelves } ?: VietShelf.Popular
-                mutable.update {
-                    it.copy(loading = false, selection = chosen, shelves = shelves,
-                        songs = all.shelf(chosen), notice = if (all.isEmpty()) ChartNotice.Unavailable else null)
+            // Publish each feed as it arrives. A slow chart never holds up the other one.
+            var failed = false
+            suspend fun refreshFeed(zing: Boolean) {
+                val rows = try {
+                    if (zing) chart.readZing(force) else chart.read(force)
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    failed = true
+                    return
                 }
-            } catch (e: Exception) {
-                currentCoroutineContext().ensureActive()
-                mutable.update { it.copy(loading = false, notice = ChartNotice.Offline) }
+                if (rows.isEmpty()) return
+                all = if (zing) all.shelf(VietShelf.Popular) + rows else rows + all.shelf(VietShelf.Zing)
+                val shelves = VietShelf.entries.filter { all.shelf(it).isNotEmpty() }
+                mutable.update { state ->
+                    val chosen = state.selection.takeIf { it in shelves } ?: shelves.first()
+                    state.copy(loading = false, selection = chosen, shelves = shelves,
+                        songs = all.shelf(chosen))
+                }
             }
+            coroutineScope {
+                launch { refreshFeed(false) }
+                if (zhinIOS) launch { refreshFeed(true) }
+            }
+            if (all.isEmpty()) mutable.update {
+                it.copy(loading = false, notice = if (failed) ChartNotice.Offline else ChartNotice.Unavailable)
+            } else mutable.update { it.copy(loading = false) }
         }
     }
 
