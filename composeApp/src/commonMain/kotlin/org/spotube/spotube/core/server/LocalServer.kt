@@ -55,13 +55,20 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.koin.core.component.KoinComponent
 
+/** Shared without depending on the server itself. Queue restoration can start before bind. */
+class PlaybackProxyEndpoint {
+    internal val bound = MutableStateFlow<Int?>(null)
+    val port = bound.asStateFlow()
+}
+
 class LocalServer(
     settingsViewModel: SettingsViewModel,
     private val streamingUrlRepository: StreamingUrlRepository,
     private val audioPlayerQueue: AudioPlayerQueue,
     private val cacheManager: CacheManager,
     private val remoteControlHandler: RemoteControlHandler,
-    httpClientFactory: HttpClientFactory) : KoinComponent {
+    httpClientFactory: HttpClientFactory,
+    endpoint: PlaybackProxyEndpoint) : KoinComponent {
 
     val logger by injectLogger<LocalServer>()
     private val httpClient = httpClientFactory.create {
@@ -80,8 +87,8 @@ class LocalServer(
 
     val server: StateFlow<EmbeddedServer<*, *>?> = serverState.asStateFlow()
 
-    private val activePort = MutableStateFlow<Int?>(null)
-    val port = activePort.asStateFlow()
+    private val activePort = endpoint.bound
+    val port = endpoint.port
 
     private val activeHost = MutableStateFlow<String?>(null)
 
@@ -179,8 +186,10 @@ class LocalServer(
     }
 
     private fun stopServerLocked() {
+        val previousPort = activePort.value
+        activePort.value = null
         serverState.value?.let { engine ->
-            logger.d { "Stopping playback proxy server on port ${activePort.value}" }
+            logger.d { "Stopping playback proxy server on port $previousPort" }
             runCatching { engine.stop(gracePeriodMillis = 1_000, timeoutMillis = 3_000) }
                 .onSuccess {
                     logger.d { "Playback proxy server stopped cleanly" }
@@ -190,7 +199,6 @@ class LocalServer(
                 }
         }
         serverState.value = null
-        activePort.value = null
         activeHost.value = null
     }
 

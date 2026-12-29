@@ -49,6 +49,10 @@ import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.QueueEntry
+import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
+import org.spotube.spotube.core.server.CacheManager
+import org.spotube.spotube.core.server.PlaybackProxyEndpoint
+import org.spotube.spotube.core.server.proxyTrackUrl
 import kotlinx.coroutines.flow.combine
 
 fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(configure = {
@@ -101,11 +105,13 @@ fun InitNewPipe(
     }
 }
 
-/** Simulator review only. Only player/mini use the silent local fixtures. */
+/** Simulator review only. The first silent recording must reach VLC through the app's HTTP server. */
 @Composable
 private fun VerifyCatalogServices(scene: String) {
     val queue = koinInject<AudioPlayerQueue>()
     val audio = koinInject<AudioPlayerInterface>()
+    val cacheManager = koinInject<CacheManager>()
+    val endpoint = koinInject<PlaybackProxyEndpoint>()
     val manager = koinInject<PluginManager>()
     LaunchedEffect(scene) {
         val result = runCatching {
@@ -143,19 +149,26 @@ private fun VerifyCatalogServices(scene: String) {
                 }
                 if (scene == "player" || scene == "mini" || scene == "lyrics") {
                     val cache = manager.paths.getApplicationCacheDirPath().toPath()
-                    val first = (cache / "review-a.wav").toString()
                     val second = (cache / "review-b.wav").toString()
                     val art = FileSystem.SYSTEM.read(cache / "review-cover.png") { readByteArray() }
-                    val tracks = listOf(
-                        QueueEntry.LocalTrack("01", listOf("Zhinsound"), 4000L, null, art, first),
-                        QueueEntry.LocalTrack("02", listOf("Zhinsound"), 60000L, null, art, second)
-                    )
+                    val local = QueueEntry.LocalTrack("02", listOf("Zhinsound"), 60000L, null, art, second)
                     if (scene == "mini" || scene == "lyrics") {
-                        queue.load(listOf(tracks.last()), autoPlay = false)
+                        queue.load(listOf(local), autoPlay = false)
                         withTimeout(10_000) { audio.currentMediaItemFlow.first { it?.url == second } }
                         return@withTimeout "ready generation=" + data.generation
                     }
-                    queue.load(tracks, autoPlay = true)
+                    val track = MetadataTrack(id = "zhin-review-01", title = "01", durationMs = 4_000,
+                        trackNumber = 1, discNumber = 1, artists = emptyList(), album = null, thumbnails = null,
+                        explicit = false, popularity = 0, isrcCode = null, externalUri = null)
+                    val target = cacheManager.resolveCacheDir() / "review-a.wav"
+                    FileSystem.SYSTEM.createDirectories(cacheManager.resolveCacheDir())
+                    FileSystem.SYSTEM.copy(cache / "review-a.wav", target)
+                    cacheManager.commitCacheEntry(track.id, target.name,
+                        checkNotNull(FileSystem.SYSTEM.metadata(target).size), "audio/wav")
+                    checkNotNull(cacheManager.findCachedEntry(track.id))
+                    queue.load(listOf(QueueEntry.StreamingTrack(track, url = ""), local), autoPlay = true)
+                    val port = checkNotNull(endpoint.port.value)
+                    val first = proxyTrackUrl(port, track.id)
                     val timeline = combine(audio.currentMediaItemFlow, audio.playerStateFlow, audio.positionFlow) { item, status, time ->
                         Triple(item?.url, status, time.inWholeMilliseconds)
                     }
@@ -170,7 +183,7 @@ private fun VerifyCatalogServices(scene: String) {
                     }
                     intervals.sort()
                     FileSystem.SYSTEM.write(cache / "zhin-player-metrics.txt") {
-                        writeUtf8("naturalEnd=01->02 frames=150 medianUs=" + intervals[74] +
+                        writeUtf8("proxyPort=$port naturalEnd=01->02 frames=150 medianUs=" + intervals[74] +
                             " p95Us=" + intervals[142] + " over33ms=" + intervals.count { it > 33333 })
                     }
                 }

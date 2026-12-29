@@ -22,6 +22,15 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import co.touchlab.kermit.Logger
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
+import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
+import org.spotube.spotube.core.audioplayer.*
+import org.spotube.spotube.modules.settings.UserSettings
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.URI
@@ -35,6 +44,43 @@ class ServerBinderTest {
 
     private fun health(port: Int) =
         URI("http://$host:$port/health").toURL().readText()
+
+    @Test
+    fun playerUsesBoundPortOnConflict() = runBlocking {
+        startKoin { modules(module { factory { (tag: String?) -> Logger.withTag(tag ?: "test") } }) }
+        try {
+            ServerSocket(0, 1, InetAddress.getByName(host)).use { blocker ->
+                val requested = blocker.localPort
+                val bound = startServerWithPortFallback(host, requested) {
+                    routing { get("/stream/probe") { call.respondText("local fixture") } }
+                }
+                try {
+                    val player = FakeAudioPlayer()
+                    val settings = FakeSettingsProvider(UserSettings(playbackProxyServerPort = requested))
+                    val endpoint = PlaybackProxyEndpoint()
+                    val queue = DeviceAudioPlayerQueue(player, settings, FakeAudioPlayerQueueRepository(),
+                        FakePluginProvider(), FakeBlacklistRepository(), endpoint.port)
+                    val song = MetadataTrack("probe", "probe", 4000, null, null, emptyList(), null,
+                        null, null, null, null, null)
+                    val loading = async(start = CoroutineStart.UNDISPATCHED) {
+                        queue.load(listOf(QueueEntry.StreamingTrack(song, url = "")))
+                    }
+                    assertTrue(!loading.isCompleted)
+                    endpoint.bound.value = bound.port
+                    loading.await()
+                    val target = URI(player.lastLoadPlaylist!!.single().url)
+                    assertEquals(bound.port, target.port)
+                    assertEquals("local fixture", target.toURL().readText())
+                    queue.load(listOf(QueueEntry.StreamingTrack(song, url = proxyTrackUrl(requested, song.id))))
+                    assertEquals(target.toString(), player.lastLoadPlaylist!!.single().url)
+                } finally {
+                    bound.engine.stop(0, 500)
+                }
+            }
+        } finally {
+            stopKoin()
+        }
+    }
 
     @Test
     fun usesPreferredPortWhenFree() = runBlocking {

@@ -110,9 +110,12 @@ class StreamingUrlRepository(
         trackId: String,
         forceRefresh: Boolean = false
     ): StreamInfo? {
-        val queueEntry = audioPlayerQueue.queueFlow.value.firstOrNull {
-            it is QueueEntry.StreamingTrack && it.track.id == trackId
-        } as QueueEntry.StreamingTrack?
+        // VLC can issue its first GET before the combined queue flow publishes the load.
+        val queueEntry = (audioPlayerQueue.getCurrentQueueEntry() as? QueueEntry.StreamingTrack)
+            ?.takeIf { it.track.id == trackId }
+            ?: (audioPlayerQueue.queueFlow.value.firstOrNull {
+                it is QueueEntry.StreamingTrack && it.track.id == trackId
+            } as? QueueEntry.StreamingTrack)
 
         if (queueEntry == null) {
             logger.v { "Track $trackId is not present in current queue" }
@@ -256,7 +259,7 @@ class StreamingUrlRepository(
 
     private suspend fun resolveBundled(
         track: MetadataTrack, manager: PluginManager, providers: List<PluginEntry>,
-        force: Boolean, rejectCurrent: Boolean
+        force: Boolean, rejectCurrent: Boolean, rejectedUrl: String? = null
     ): StreamInfo? {
         val selected = providers.first().id
         val prefs = settingsRepository.userSettings.value
@@ -265,10 +268,16 @@ class StreamingUrlRepository(
         val id = track.id
         fun current() = manager.selectedAudioPlugin.value?.pluginId == selected &&
             (!rejectCurrent || (audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack)?.track == track)
-        return rotation(id, selected).resolve(providers, rejectCurrent, ::current) { plugin ->
+        return rotation(id, selected).resolve(providers, rejectCurrent, ::current, rejectedUrl) { plugin ->
             if (!force) getCachedStreamUrl(id, format, quality, plugin.id)?.let { return@resolve it }
             if (!manager.hasProviderSetup(plugin)) return@resolve null
-            val saved = matchedTracksRepository.getTrackSource(track, plugin.id)
+            val saved = try {
+                matchedTracksRepository.getTrackSource(track, plugin.id)
+            } catch (failure: Exception) {
+                currentCoroutineContext().ensureActive()
+                logger.w(failure) { "Failed to read match for $id" }
+                null
+            }
             val resolved = manager.withPluginService(plugin) {
                 audioAPI.zhinMatch(track, saved, format, quality)
             } ?: return@resolve null
@@ -279,12 +288,34 @@ class StreamingUrlRepository(
             if (resolved.candidates.isNotEmpty()) cacheAlternatives(id, resolved.candidates, plugin.id)
             // Do not overwrite a user's preferred match with a temporary backup.
             if (plugin.id == selected && saved?.id != resolved.recording.id) {
-                matchedTracksRepository.saveTrackSource(track, resolved.recording.toBasic(), plugin.id)
+                try {
+                    matchedTracksRepository.saveTrackSource(track, resolved.recording.toBasic(), plugin.id)
+                } catch (failure: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    logger.w(failure) { "Failed to persist match for $id" }
+                }
             }
             cacheStreamInfo(id, info, format, quality, resolved.recording, stream, plugin.id)
             noteResolved(id, plugin.id, info)
             info
         }.also { if (it == null) noteResolved(id, selected, null) }
+    }
+
+    /** Reject only the failed URL. Do not evict a newer match found by another VLC request. */
+    internal suspend fun retryAfterRejection(trackId: String, failedUrl: String): StreamInfo? {
+        invalidateCachedStreamUrl(trackId, failedUrl)
+        if (zhinIOS && pluginManager is PluginManager) {
+            val selected = pluginManager.selectedAudioPlugin.value?.pluginId
+            val data = pluginManager.state.value as? PluginManagerStates.Data
+            val providers = selected?.let { data?.zhinAudioOrder(it) }.orEmpty()
+            if (providers.isNotEmpty()) {
+                val entry = audioPlayerQueue.getCurrentQueueEntry() as? QueueEntry.StreamingTrack ?: return null
+                if (entry.track.id != trackId) return null
+                return resolveBundled(entry.track, pluginManager, providers, force = false,
+                    rejectCurrent = true, rejectedUrl = failedUrl)
+            }
+        }
+        return resolveStreamInfo(trackId, forceRefresh = true)
     }
 
     internal suspend fun prepareAlternate(trackId: String, blocked: BlacklistRepository): Boolean? {

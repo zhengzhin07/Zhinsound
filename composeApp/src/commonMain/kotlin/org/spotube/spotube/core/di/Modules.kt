@@ -51,6 +51,7 @@ import org.spotube.spotube.core.playback.CollectionPlaybackHelper
 import org.spotube.spotube.core.server.AlternativeTracksRepository
 import org.spotube.spotube.core.server.CacheManager
 import org.spotube.spotube.core.server.LocalServer
+import org.spotube.spotube.core.server.PlaybackProxyEndpoint
 import org.spotube.spotube.core.server.MatchedTracksRepository
 import org.spotube.spotube.core.server.TrackSourceRepository
 import org.spotube.spotube.core.server.StreamingUrlRepository
@@ -392,6 +393,7 @@ val sharedModules = module {
     }
     singleOf(::CacheManager)
     singleOf(::AlternativeTracksRepository)
+    single { PlaybackProxyEndpoint() }
     singleOf(::LocalServer) withOptions {
         createdAtStart()
     }
@@ -411,7 +413,7 @@ val sharedModules = module {
     }
     singleOf(::AudioPlayerQueueRepository) { bind<QueueStateRepository>() }
     single<AudioPlayerQueue> {
-        DeviceAudioPlayerQueue(get(), get(), get(), get(), get())
+        DeviceAudioPlayerQueue(get(), get(), get(), get(), get(), get<PlaybackProxyEndpoint>().port)
     }
 
     single { DiscordRpcService(get(), get()) } withOptions { createdAtStart() }

@@ -38,6 +38,24 @@ for letter, seconds in (("a", 4), ("b", 60)):
         stream.writeframes(bytes(seconds * 44100 * 2))
 PY
     for scene in first plugins settings playback library search welcome glass home mini lyrics player; do
+        # Simulators share the Mac loopback interface. Hold the default port for the second player run.
+        if [[ "$family" == large && "$scene" == player ]]; then
+            xcrun simctl terminate "$device" "$bundle"
+            marker="$output/hold-port-$$"
+            python3 - "$marker" <<'PY' &
+import pathlib, socket, sys, time
+with socket.socket() as listener:
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind(("127.0.0.1", 14769))
+    listener.listen()
+    pathlib.Path(sys.argv[1]).touch()
+    time.sleep(180)
+PY
+            holder=$!
+            trap 'kill "$holder" 2>/dev/null || true; xcrun simctl shutdown "$device" || true' EXIT
+            for _ in {1..50}; do [[ -e "$marker" ]] && break; sleep 0.1; done
+            [[ -e "$marker" ]]
+        fi
         launch="$(xcrun simctl launch --terminate-running-process "$device" "$bundle" -ZhinReview "$scene" -AppleLanguages '(vi)' -AppleLocale vi_VN)"
         pid="$(echo "$launch" | awk '{print $NF}')"
         if [[ "$scene" == first ]]; then
@@ -80,6 +98,13 @@ PY
     cp "$container/Library/Caches/zhin-player-metrics.txt" "$screens/$family-player-metrics.txt"
     cat "$screens/$family-player-metrics.txt"
     echo
+    grep -Eq '^proxyPort=[1-9][0-9]* naturalEnd=01->02 ' "$screens/$family-player-metrics.txt"
+    if [[ "$family" == large ]]; then
+        if grep -q '^proxyPort=14769 ' "$screens/$family-player-metrics.txt"; then exit 1; fi
+        kill "$holder"
+        wait "$holder" || true
+        trap 'xcrun simctl shutdown "$device" || true' EXIT
+    fi
     for state in first plugins settings playback library search welcome glass home mini lyrics player; do
         grep -qx 'ready generation=15' "$screens/$family-$state.txt"
     done

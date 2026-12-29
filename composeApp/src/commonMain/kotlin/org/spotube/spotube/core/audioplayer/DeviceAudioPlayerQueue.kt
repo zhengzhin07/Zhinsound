@@ -18,6 +18,9 @@
 package org.spotube.spotube.core.audioplayer
 
 import org.spotube.spotube.core.server.proxyTrackUrl
+import org.spotube.spotube.core.server.proxiedTrackId
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.withTimeoutOrNull
 import org.spotube.plugin_interfaces.plugin_apis.audio.StreamProtocol
 import org.spotube.spotube.core.diagnostics.Breadcrumbs
 import org.spotube.spotube.core.di.injectLogger
@@ -65,7 +68,8 @@ class DeviceAudioPlayerQueue(
     private val settingsProvider: SettingsProvider,
     private val repository: QueueStateRepository,
     private val pluginProvider: PluginProvider,
-    private val blacklistRepository: BlacklistRepository) : AudioPlayerQueue, KoinComponent {
+    private val blacklistRepository: BlacklistRepository,
+    private val boundProxyPort: StateFlow<Int?>? = null) : AudioPlayerQueue, KoinComponent {
 
     private val logger by injectLogger<DeviceAudioPlayerQueue>()
 
@@ -756,13 +760,12 @@ class DeviceAudioPlayerQueue(
      * settings for every single track.
      */
     private suspend fun resolveMediaItems(entries: List<QueueEntry>): List<Pair<MediaItem, QueueEntry>> {
-        val needsPort = entries.any { it is QueueEntry.StreamingTrack && it.url.isBlank() }
-        val port = if (needsPort) {
-            settingsProvider.settingsState.mapNotNull { it?.playbackProxyServerPort }.first()
-        } else {
-            null
+        val needsPort = entries.any { it is QueueEntry.StreamingTrack && it.usesPlaybackProxy() }
+        val port = if (needsPort) playbackPort() else null
+        return entries.mapNotNull { entry ->
+            if (port == null && entry is QueueEntry.StreamingTrack && entry.usesPlaybackProxy()) return@mapNotNull null
+            entry.toMediaItem(port)?.let { it to entry }
         }
-        return entries.mapNotNull { entry -> entry.toMediaItem(port)?.let { it to entry } }
     }
 
     /** First entry wins for a repeated url, as before. */
@@ -868,7 +871,10 @@ class DeviceAudioPlayerQueue(
     private suspend fun QueueEntry.toMediaItem(cachedPort: Int? = null): MediaItem? {
         return when (this) {
             is QueueEntry.StreamingTrack -> {
-                val resolvedUrl = url.ifBlank { buildStreamingUrl(track.id, protocol, cachedPort) }
+                val resolvedUrl = if (usesPlaybackProxy()) {
+                    val port = cachedPort ?: playbackPort() ?: return null
+                    proxyTrackUrl(port, track.id, manifest = protocol != StreamProtocol.PROGRESSIVE)
+                } else url
                 if (resolvedUrl.isBlank()) return null
                 MediaItem(
                     title = track.title,
@@ -904,10 +910,16 @@ class DeviceAudioPlayerQueue(
             url = url)
     }
 
-    private suspend fun buildStreamingUrl(trackId: String, protocol: StreamProtocol, cachedPort: Int? = null): String {
-        val port: Int = cachedPort
-            ?: settingsProvider.settingsState.mapNotNull { it?.playbackProxyServerPort }.first()
-        return proxyTrackUrl(port, trackId, manifest = protocol != StreamProtocol.PROGRESSIVE)
+    // A restored queue may still contain a link to a previous app launch's loopback port.
+    private fun QueueEntry.StreamingTrack.usesPlaybackProxy(): Boolean =
+        url.isBlank() || (boundProxyPort != null && proxiedTrackId(url) == track.id)
+
+    private suspend fun playbackPort(): Int? {
+        val bound = boundProxyPort
+            ?: return settingsProvider.settingsState.mapNotNull { it?.playbackProxyServerPort }.first()
+        val port = withTimeoutOrNull(12_000) { bound.filterNotNull().first() }
+        if (port == null) logger.w { "Playback server not ready, ignoring unavailable proxy links" }
+        return port
     }
 
     companion object {

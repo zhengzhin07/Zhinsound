@@ -55,6 +55,8 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
     private var reachedEnd = false
     private var explicitStop = false
     private var lastPositionMs: Int64 = 0
+    private var awaitingProxyAudio = false
+    private var mediaGeneration: UInt = 0
     private var scopedFolder: URL?
     /// The curve last sent from Kotlin, or nil while the equalizer is off.
     private var equalizerCurve: (preamp: Float, gains: [Float])?
@@ -125,6 +127,9 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
                 media.addOption(":start-time=\(Double(startPositionMs) / 1000.0)")
             }
             self.lastReportedDurationMs = 0
+            self.mediaGeneration &+= 1
+            self.awaitingProxyAudio = mediaUrl.host == "127.0.0.1" && startPositionMs == 0 &&
+                (mediaUrl.path.hasPrefix("/stream/") || mediaUrl.path.hasPrefix("/manifest/"))
             self.player.media = media
             self.lastPositionMs = startPositionMs
             self.reachedEnd = false
@@ -233,9 +238,12 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             case .paused:
                 self.report(.paused)
             case .ended:
-                self.finishOnce()
+                if self.awaitingProxyAudio { self.checkFailedStart() }
+                else { self.finishOnce() }
             case .stopped:
-                if self.lastReportedDurationMs > 1_500,
+                if self.awaitingProxyAudio {
+                    self.checkFailedStart()
+                } else if self.lastReportedDurationMs > 1_500,
                    self.lastPositionMs >= self.lastReportedDurationMs - 1_000,
                    self.lastReportedState == .playing || self.lastReportedState == .buffering {
                     self.finishOnce()
@@ -243,12 +251,28 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
                     self.report(.idle)
                 }
             case .error:
+                self.awaitingProxyAudio = false
                 self.releaseFolderAccess()
                 self.listener?.onError(message: "VLC could not play this media")
                 self.report(.idle)
             default:
                 break
             }
+        }
+    }
+
+    // VLC can report stopped/ended without an error for an empty HTTP response. Give a new
+    // load time to supersede a stale stop notification before asking Kotlin to retry.
+    private func checkFailedStart() {
+        let generation = mediaGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(350)) { [weak self] in
+            guard let self, generation == self.mediaGeneration, self.awaitingProxyAudio,
+                  !self.released, !self.explicitStop, !self.reachedEnd,
+                  self.player.state == .stopped || self.player.state == .ended else { return }
+            self.awaitingProxyAudio = false
+            self.reachedEnd = true
+            self.listener?.onError(message: "Audio stream ended before playback started")
+            self.report(.idle)
         }
     }
 
@@ -275,6 +299,7 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             if self.player.isPlaying { self.report(.playing) }
             self.reportDuration()
             if let ms = self.player.time.value?.int64Value, ms >= 0 {
+                if ms > 0 { self.awaitingProxyAudio = false }
                 self.lastPositionMs = ms
                 self.listener?.onTime(positionMs: ms)
             }

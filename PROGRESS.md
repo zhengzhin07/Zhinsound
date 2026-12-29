@@ -1,5 +1,11 @@
 # Tiến độ Zhinsound iOS
 
+### 48. Sửa đường phát của Zhinsound 1.0.1 · Build 24
+
+- Tái hiện trên mã bản 23 khi cổng mặc định bận. Máy chủ thực sự nghe ở 45505 nhưng hàng chờ trỏ tới 37645. Hàng chờ nay đợi cổng thực, sửa liên kết cũ khi khôi phục và lấy bài hiện hành trực tiếp nếu yêu cầu HTTP đến trước cập nhật danh sách. Chưa có log trên máy người dùng để khẳng định đây là nguyên nhân duy nhất.
+- Khi nhận HTML, JSON, tệp rỗng hoặc lỗi HTTP, luồng GET có thể đổi nguồn và chuyển giữa tệp thường và HLS/DASH. Kết quả lỗi cũ không loại nhầm nguồn vừa đổi. Ghép tên Việt có hoặc không dấu, giữ kiểm tra phiên bản và ưu tiên ID video trùng khớp. Không thay cài đặt nguồn toàn app. Xử lý trường hợp VLC kết thúc khi chưa tiến được giây nào. Giữ 15 gói cùng hai nguồn tích hợp và tiếp tục ẩn mục thêm plugin.
+- Lượt đầu qua 289 kiểm thử trong 34 lớp JVM gồm hồi quy cổng, khôi phục hàng chờ, trả dữ liệu sai và thay đổi giao thức. Dùng máy chủ loopback và dữ liệu thử tự tạo. Đã bổ sung phép thử chờ cổng khi máy chủ chưa sẵn sàng. Bộ kiểm tra toàn dự án tại Linux dừng khi Gobley tìm thư viện Android NDK. Chạy lại trên bản sao JVM ngoại tuyến, tách khỏi cấu hình Android. Mô phỏng iOS sẽ dùng VLC đọc WAV im lặng qua máy chủ thực của app và chuyển sang tệp 02. Chưa xác minh nguồn phát trực tuyến trên iPhone.
+
 ### 47. Đã xuất Zhinsound 1.0.1 · Build 23
 
 - [Mã ứng dụng 9d58a90](https://github.com/zhengzhin07/Zhinsound/tree/9d58a90bac20579ec74f318786c38b2a1aa4be39) trên nhánh `build/night`. [Tác vụ đóng gói iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52346108671/job/161901849339) thành công. Mở [Artifacts](https://github.com/zhengzhin07/Zhinsound/actions/runs/52346108671) rồi tải `Zhinsound-unsigned-1.0.1-base` và giải nén một lần. Mã nguồn đi kèm là `Zhinsound-source`. Gói nền công khai không chứa video riêng.

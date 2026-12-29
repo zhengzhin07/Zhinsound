@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.spotube.plugin_interfaces.plugin_apis.audio.*
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
+import org.spotube.spotube.modules.home.foldTitle
 import org.spotube.spotube.modules.plugin.*
 import kotlin.time.TimeSource
 
@@ -35,6 +36,7 @@ internal class ZhinAudioRotation {
     private val lock = Mutex()
     private val failed = mutableSetOf<String>()
     private var active: String? = null
+    private var activeUrl: String? = null
     private var exhausted = false
     private var updated = TimeSource.Monotonic.markNow()
     private var usedCatalog = false
@@ -43,12 +45,15 @@ internal class ZhinAudioRotation {
         providers: List<PluginEntry>,
         rejectCurrent: Boolean,
         stillValid: () -> Boolean,
+        rejectedUrl: String? = null,
         lookup: suspend (PluginEntry) -> T?
     ): T? = lock.withLock {
         if (!stillValid()) return@withLock null
-        if (rejectCurrent) {
+        // A late failure for the previous URL (parallel HEAD/GET) must not reject its replacement.
+        if (rejectCurrent && (rejectedUrl == null || activeUrl == rejectedUrl)) {
             active?.let { failed += it }
             active = null
+            activeUrl = null
         } else if (exhausted && updated.elapsedNow().inWholeMilliseconds >= 4000 ||
             updated.elapsedNow().inWholeSeconds >= 1200) {
             failed.clear()
@@ -61,19 +66,22 @@ internal class ZhinAudioRotation {
             if (entry.id in failed) continue
             currentCoroutineContext().ensureActive()
             if (!stillValid()) return@withLock null
-            val result = boundedLookup(if (entry == providers.first()) 4000L else 3200L) {
+            // Starting the temporary service, matching and resolving the stream share this budget.
+            val result = boundedLookup(5500L) {
                 lookup(entry)
             }
             currentCoroutineContext().ensureActive()
             if (!stillValid()) return@withLock null
             if (result != null) {
                 active = entry.id
+                activeUrl = (result as? StreamInfo)?.url
                 updated = TimeSource.Monotonic.markNow()
                 return@withLock result
             }
             failed += entry.id
         }
         active = null
+        activeUrl = null
         exhausted = true
         updated = TimeSource.Monotonic.markNow()
         null
@@ -99,15 +107,22 @@ internal data class ZhinMatch(
 
 private val decorations = Regex("""(?i)[(\[]\s*(official\s+)?(music video|audio|mv|visualizer|lyrics?|lyric video|video)\s*[)\]]""")
 private val versionTokens = Regex("""(?i)\b(remix|karaoke|cover|live|nightcore|slowed|instrumental|sped up)\b""")
-private fun String.songKey() = lowercase().replace(decorations, "").filter { it.isLetterOrDigit() }
+private fun String.songKey() = foldTitle(replace(decorations, ""))
 
 internal fun AudioSource.matchesSong(track: MetadataTrack): Boolean {
+    // A direct video lookup can return a localized title and the label's uploader name.
+    if (id == track.id && id.isNotBlank() && confidence == 1f &&
+        externalUri == "https://www.youtube.com/watch?v=$id" &&
+        (track.externalUri == externalUri || track.externalUri == "https://music.youtube.com/watch?v=$id")) return true
     val expected = track.title.songKey()
     val actual = title.songKey()
     if (expected.isEmpty() || actual.isEmpty()) return false
     if (id == track.id && id.isNotBlank() && actual == expected) return true
-    val credits = actual + artist.orEmpty().songKey()
-    val artistMatches = track.artists.any { it.name.songKey().let { name -> name.isNotBlank() && name in credits } }
+    val uploader = artist.orEmpty().songKey()
+    val artistMatches = track.artists.any {
+        val name = it.name.removeSuffix(" - Topic").songKey()
+        name.isNotBlank() && (name in uploader || actual != expected && name in actual)
+    }
     val version = versionTokens.findAll(title).map { it.value.lowercase() }.toSet()
     if (version.any { it !in track.title.lowercase() }) return false
     if (actual == expected) return artistMatches || artist.isNullOrBlank() || confidence >= 0.8f
@@ -130,7 +145,7 @@ internal suspend fun AudioAPI.zhinMatch(
         if (source.id == excludeId) return null
         val records = when (source) {
             is AudioSource.Streamed -> listOf(source)
-            is AudioSource.Basic -> boundedLookup(2400) { getStreamsOfAudioSource(source) }.orEmpty()
+            is AudioSource.Basic -> boundedLookup(4000) { getStreamsOfAudioSource(source) }.orEmpty()
         }
         for (record in records) {
             if (record.id == excludeId) continue

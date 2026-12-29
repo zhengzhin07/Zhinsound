@@ -151,11 +151,7 @@ internal class StreamProxy(
         }
 
         if (streamInfo.protocol != StreamProtocol.PROGRESSIVE) {
-            val port = activePort() ?: 8080
-            val manifestUrl = "http://$HOST:$port/manifest/${encodeTrackId(trackId)}"
-            logger.d { "Redirecting $trackId to manifest URL: $manifestUrl" }
-            call.response.headers.append(HttpHeaders.Location, manifestUrl)
-            call.respond(HttpStatusCode.Found)
+            redirectToManifest(call, trackId)
             return
         }
 
@@ -306,10 +302,8 @@ internal class StreamProxy(
     private suspend fun loadManifest(call: ApplicationCall, streamInfo: StreamInfo, trackId: String): LoadedManifest? {
         var info = streamInfo
         var response = fetchManifest(call, info, trackId)
-        if (response == null || response.status.value >= 400) {
-            // Same as for plain streams: a signed URL may have expired, so resolve it once more.
-            streamingUrlRepository.invalidateCachedStreamUrl(trackId, info.url)
-            val refreshed = streamingUrlRepository.resolveStreamInfo(trackId, forceRefresh = true)
+        if (response == null || response.invalidMedia()) {
+            val refreshed = streamingUrlRepository.retryAfterRejection(trackId, info.url)
             if (refreshed?.protocol == StreamProtocol.PROGRESSIVE) {
                 redirectToStream(call, trackId)
                 return null
@@ -319,7 +313,7 @@ internal class StreamProxy(
                 response = fetchManifest(call, info, trackId)
             }
         }
-        if (response == null || response.status.value >= 400) {
+        if (response == null || response.invalidMedia()) {
             logger.w { "Manifest request failed for track $trackId with status ${response?.status?.value}" }
             call.respond(HttpStatusCode.BadGateway, "Failed to fetch manifest")
             return null
@@ -343,6 +337,20 @@ internal class StreamProxy(
             else -> {}
         }
         return LoadedManifest(protocol, manifestUrl, manifestText, rewrittenManifest)
+    }
+
+    private fun HttpResponse.invalidMedia(): Boolean {
+        if (status.value >= 400 || status.value == 204 || headers[HttpHeaders.ContentLength] == "0") return true
+        return when (headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()?.lowercase()) {
+            "text/html", "application/json", "application/problem+json", "application/xhtml+xml" -> true
+            else -> false
+        }
+    }
+
+    private suspend fun redirectToManifest(call: ApplicationCall, trackId: String) {
+        val url = "http://$HOST:${activePort() ?: 8080}/manifest/${encodeTrackId(trackId)}"
+        call.response.headers.append(HttpHeaders.Location, url)
+        call.respond(HttpStatusCode.Found)
     }
 
     private suspend fun redirectToStream(call: ApplicationCall, trackId: String) {
@@ -619,7 +627,7 @@ internal class StreamProxy(
         // the full track is downloaded. `execute {}` hands over the response as soon as headers
         // arrive so the body can be streamed.
         while (true) {
-            var retryUrl: String? = null
+            var rejected = false
             val failure = runCatching {
                 httpClient.prepareRequest(currentUrl) {
                     method = requestMethod
@@ -634,33 +642,33 @@ internal class StreamProxy(
                             "type=${response.headers[HttpHeaders.ContentType]} length=${response.headers[HttpHeaders.ContentLength]} " +
                             "range=${response.headers[HttpHeaders.ContentRange]}"
                     }
-                    if (response.status.value < 400) {
+                    // HEAD may be unsupported. A range past EOF does not invalidate a recording.
+                    if (requestMethod == HttpMethod.Head || response.status.value == 416 || !response.invalidMedia()) {
                         respondWithUpstream(call, response, trackId, requestMethod)
                         return@execute
                     }
-
                     logger.w { "Upstream stream request failed for track $trackId with status ${response.status.value}" }
-                    streamingUrlRepository.invalidateCachedStreamUrl(trackId, currentUrl)
-
-                    if (!attemptedRefresh) {
-                        val refreshedUrl =
-                            streamingUrlRepository.resolveStreamInfo(trackId, forceRefresh = true)?.url
-                        if (!refreshedUrl.isNullOrBlank() && refreshedUrl != currentUrl) {
-                            retryUrl = refreshedUrl
-                            return@execute
-                        }
-                    }
-                    respondWithUpstream(call, response, trackId, requestMethod)
+                    rejected = true
                 }
             }.exceptionOrNull()
 
-            if (failure != null) {
-                if (failure is CancellationException) throw failure
-                if (failure.isClientDisconnect()) {
-                    // Expected (skips, seeks, crossfade tails): no stack trace.
-                    logger.d { "[Req] player closed the connection while streaming track $trackId" }
+            if (failure is CancellationException) throw failure
+            if (failure?.isClientDisconnect() == true || call.response.isCommitted) return
+            if (failure == null && !rejected) return
+            // Release the failed upstream connection before starting another provider.
+            if (!attemptedRefresh && requestMethod == HttpMethod.Get) {
+                val replacement = streamingUrlRepository.retryAfterRejection(trackId, currentUrl)
+                if (replacement != null && replacement.protocol != StreamProtocol.PROGRESSIVE) {
+                    redirectToManifest(call, trackId)
                     return
                 }
+                if (replacement != null && replacement.url.isNotBlank() && replacement.url != currentUrl) {
+                    currentUrl = replacement.url
+                    attemptedRefresh = true
+                    continue
+                }
+            }
+            if (failure != null) {
                 logger.w(failure) { "Failed to fetch upstream stream for track $trackId" }
                 if (isCachingEnabled() && !call.response.isCommitted) {
                     val cachedEntry = cacheManager.findCachedEntry(trackId)
@@ -682,10 +690,9 @@ internal class StreamProxy(
                 return
             }
 
-            val next = retryUrl ?: return
-            logger.d { "Retrying stream for track $trackId using refreshed URL" }
-            currentUrl = next
-            attemptedRefresh = true
+            streamingUrlRepository.invalidateCachedStreamUrl(trackId, currentUrl)
+            call.respond(HttpStatusCode.BadGateway, "Audio unavailable")
+            return
         }
     }
 

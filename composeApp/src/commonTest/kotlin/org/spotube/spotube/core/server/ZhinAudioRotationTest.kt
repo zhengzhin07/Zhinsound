@@ -78,6 +78,29 @@ class ZhinAudioRotationTest {
         assertFalse(basic.copy(title = "Mưa cover").matchesSong(song))
         assertFalse(basic.copy(title = "Khác").matchesSong(song))
         assertFalse(basic.copy(artist = "Bình").matchesSong(song))
+        assertTrue(basic.copy(title = "Mua (Official Audio)").matchesSong(song))
+        assertFalse(basic.copy(title = "Mua (Karaoke)").matchesSong(song))
+        val video = song.copy(id = "fixture0001", externalUri = "https://music.youtube.com/watch?v=fixture0001")
+        val localized = basic.copy(id = video.id, title = "Rain", artist = "Studio", confidence = 1f,
+            externalUri = "https://www.youtube.com/watch?v=fixture0001")
+        assertTrue(localized.matchesSong(video))
+        assertFalse(localized.copy(id = "other").matchesSong(video))
+    }
+
+    @Test fun lateRejectionOfOldUrlDoesNotSkipSlowWorkingBackup() = runTest {
+        val rotation = ZhinAudioRotation()
+        val initial = StreamInfo("https://example.invalid/one", StreamProtocol.PROGRESSIVE, "aac", "mp4")
+        val next = initial.copy(url = "https://example.invalid/two", protocol = StreamProtocol.HLS)
+        assertEquals(initial, rotation.resolve(providers, false, { true }) { initial })
+        val calls = mutableListOf<PluginEntry>()
+        repeat(2) {
+            assertEquals(next, rotation.resolve(providers, true, { true }, initial.url) {
+                calls += it
+                delay(3800)
+                next
+            })
+        }
+        assertEquals(listOf(providers[1], providers[1]), calls)
     }
 
     @Test fun invalidFirstCandidateDoesNotLoseNextRecording() = runTest {

@@ -29,7 +29,7 @@ def verify(ipa, base_only=False):
         for key in ("CFBundleDisplayName", "CFBundleExecutable"):
             require(info[key] == "Zhinsound", f"Wrong product for {key}")
         require(info["CFBundleShortVersionString"] == "1.0.1", "Signing version must be 1.0.1")
-        require(int(info["CFBundleVersion"]) >= 23, "Outdated build number")
+        require(int(info["CFBundleVersion"]) >= 24, "Outdated build number")
         require("audio" in info["UIBackgroundModes"], "Background audio missing")
         require("iPhoneOS" in info["CFBundleSupportedPlatforms"], "A device build is required")
         require(info["CFBundleIdentifier"] == "app.zhinsound.player", "Wrong bundle identifier")

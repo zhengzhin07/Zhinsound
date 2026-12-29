@@ -163,6 +163,48 @@ class ManifestPlaybackTest {
     }
 
     @Test
+    fun `non audio and empty success responses never reach the player or its cache`() {
+        val audio = wav()
+        val streams = java.util.concurrent.ConcurrentHashMap<String, Pair<String, StreamProtocol>>()
+        val upstream = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            val base = "http://127.0.0.1:${address.port}"
+            for (id in listOf("empty", "html", "error", "manifest")) {
+                streams[id] = "$base/$id" to StreamProtocol.PROGRESSIVE
+                createContext("/$id") { exchange ->
+                    streams[id] = if (id == "manifest") "$base/list.m3u8" to StreamProtocol.HLS
+                        else "$base/audio.wav" to StreamProtocol.PROGRESSIVE
+                    exchange.responseHeaders.add("Content-Type", if (id == "empty") "audio/wav" else "text/html")
+                    exchange.sendResponseHeaders(if (id == "error") 503 else 200, if (id == "empty") -1 else 4)
+                    if (id != "empty") exchange.responseBody.write("oops".toByteArray())
+                    exchange.close()
+                }
+            }
+            createContext("/audio.wav") { exchange ->
+                exchange.sendResponseHeaders(200, audio.size.toLong())
+                exchange.responseBody.use { it.write(audio) }
+            }
+            createContext("/list.m3u8") { exchange ->
+                val text = "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\naudio.wav\n#EXT-X-ENDLIST\n".toByteArray()
+                exchange.sendResponseHeaders(200, text.size.toLong())
+                exchange.responseBody.use { it.write(text) }
+            }
+            start()
+        }
+        try {
+            ProxyHarness(streams).use { proxy ->
+                for (id in listOf("empty", "html", "error")) {
+                    kotlin.test.assertContentEquals(audio, URI("${proxy.baseUrl}/stream/$id").toURL().readBytes())
+                }
+                val manifest = URI("${proxy.baseUrl}/stream/manifest").toURL().readText()
+                assertTrue(manifest.startsWith("#EXTM3U"))
+                assertTrue(manifest.contains("${proxy.baseUrl}/"), "Manifest was not rewritten")
+            }
+        } finally {
+            upstream.stop(0)
+        }
+    }
+
+    @Test
     fun `a failed manifest whose track now resolves to a plain file redirects there`() {
         val id = "a b?c#d/e"
         val path = "a%20b%3Fc%23d%2Fe"
