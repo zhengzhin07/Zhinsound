@@ -1,5 +1,13 @@
 # Tiến độ Zhinsound iOS
 
+### 59. Đã xuất Zhinsound 1.0.1 · Build 27
+
+- [GitHub Actions](https://github.com/zhengzhin07/Zhinsound/actions/runs/52465806858) thành công cả gói arm64 và kiểm thử giả lập từ [mã nguồn f0b4bc7](https://github.com/zhengzhin07/Zhinsound/tree/f0b4bc781b6ea5a0f61d111273b51fb315fabb5f). Xem 26 ảnh trong [Zhinsound-screens](https://github.com/zhengzhin07/Zhinsound/actions/runs/52465806858/artifacts/18124260904), nhất là `compact-home.png` và `large-home.png`.
+- iPhone SE thế hệ 3 và iPhone 17 Pro Max giả lập chạy iOS 26.5 đều vào mục Zing MP3 và hiển thị 94 mục. Cả hai dùng bản lưu. Chưa xác nhận làm mới trực tuyến trên iPhone. Chỉ dùng dữ liệu danh mục Zing, không có dịch vụ phát trực tiếp của Zing. Những bản thu không khớp nguồn phát hoặc nguồn lời vẫn có thể thiếu.
+- Kiểm tra nút Phát trên Pro Max bằng WAV im lặng trong bộ nhớ đệm đo được 261 ms đến trạng thái PLAYING. Tua đến 12.000 ms rồi lùi về 2.000 ms đều khớp. Kiểm tra chuyển bài tự động, xem hết intro và chạm bỏ qua video mẫu đã đạt. Chưa đo thời gian phát nhạc mạng hay đồng bộ từng bài trên thiết bị thật.
+- [Gói gốc trên GitHub](https://github.com/zhengzhin07/Zhinsound/actions/runs/52465806858/artifacts/18124758810) không chứa video riêng. Tải `Zhinsound-unsigned-1.0.1.ipa` từ liên kết Cloud chủ dự án đã nhận để có intro. Tệp chưa ký, bundle `app.zhinsound.player`, iOS 15 trở lên. Đã kiểm tra 90 tệp gốc không thay đổi và chỉ bổ sung video. Đã thử tải trọn tệp và tải theo khoảng byte, các liên kết 24 và 26 vẫn hoạt động.
+- Dung lượng 66.986.869 byte. SHA-256 `53543d594f95f990bd96fb8ba4403834b5c471fcd6af17d8714cfc8eebf47e59`.
+
 ### 58. Zhinsound 1.0.1 · Build 27, hiển thị Zing khi mạng lỗi
 
 - Trong [lượt chạy bản 26](https://github.com/zhengzhin07/Zhinsound/actions/runs/52453357053), bài mẫu vào trạng thái phát sau 363 ms và hai mốc tua đều đúng. Kiểm thử iOS đạt nhưng ảnh Pro Max không có bộ lọc Zing.
