@@ -29,19 +29,19 @@ def verify(ipa, base_only=False):
         for key in ("CFBundleDisplayName", "CFBundleExecutable"):
             require(info[key] == "Zhinsound", f"Wrong product for {key}")
         require(info["CFBundleShortVersionString"] == "1.0.1", "Signing version must be 1.0.1")
-        require(int(info["CFBundleVersion"]) >= 26, "Outdated build number")
+        require(int(info["CFBundleVersion"]) >= 27, "Outdated build number")
         require("audio" in info["UIBackgroundModes"], "Background audio missing")
         require("iPhoneOS" in info["CFBundleSupportedPlatforms"], "A device build is required")
         require(info["CFBundleIdentifier"] == "app.zhinsound.player", "Wrong bundle identifier")
         require(not any(base + f"s{n}.m4a" in files for n in range(6)), "Demo audio found")
         require(not any(name.startswith("Payload/ZhinGlass.app/") for name in files), "Unexpected demo app")
         resources = base + "compose-resources/composeResources/spotube.composeapp.generated.resources/"
-        for resource in ("drawable/zhin_mark.png", "values-vi/strings.commonMain.cvr", "files/public_suffix_list.dat"):
+        for resource in ("drawable/zhin_mark.png", "values-vi/strings.commonMain.cvr", "files/public_suffix_list.dat", "files/zing-chart.json"):
             require(archive.getinfo(resources + resource).file_size > 0, f"Empty {resource}")
         for locale in ("values", "values-vi"):
             catalog = archive.read(resources + locale + "/strings.commonMain.cvr")
             require(b"|zhin_catalog_unavailable|" in catalog, f"Missing source fallback in {locale}")
-            for key in ("zhin_zing_source", "lyrics_song_offset", "lyrics_switch_provider"):
+            for key in ("zhin_zing_source", "zhin_zing_saved", "lyrics_song_offset", "lyrics_switch_provider"):
                 require(f"|{key}|".encode() in catalog, f"Missing {key} in {locale}")
             for key in ("zhin_add_plugin", "zhin_file_plugin", "zhin_github_url", "zhin_github_load", "zhin_github_help"):
                 require(f"|{key}|".encode() not in catalog, f"Obsolete installer label {key} in {locale}")

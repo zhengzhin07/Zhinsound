@@ -1620,4 +1620,5 @@
     <string name="lyrics_song_explain">If lyrics appear early, tap + to delay them. Each step is 0.1 seconds.</string>
     <string name="lyrics_switch_provider">Try another lyrics source</string>
     <string name="zhin_zing_source">Vietnamese tracks · Original positions in #zingchart by Zing MP3</string>
+    <string name="zhin_zing_saved">Zing MP3 · Saved chart. Pull down to refresh.</string>
 </resources>

@@ -9,7 +9,7 @@ import okio.GzipSource
 import okio.use
 
 internal const val ZING_CHART = "https://zingmp3.vn/zing-chart"
-private val linkedData = Regex("""(?is)<script\b[^>]*\btype\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script\s*>""")
+private val linkedData = Regex("""<script\b[^>]*\btype\s*=\s*["']application/ld\+json["'][^>]*>""", RegexOption.IGNORE_CASE)
 private val songPage = Regex("""https://zingmp3\.vn/bai-hat/[A-Za-z0-9%_~-]+/([A-Za-z0-9]{5,20})\.html""")
 private val artwork = Regex("""https://(?:photo-resize-zmp3|photo-zmp3|photo-mp3)\.zadn\.vn/[A-Za-z0-9_.%/-]+""")
 private val isoDuration = Regex("""PT(?:(\d{1,2})H)?(?:(\d{1,3})M)?(?:(\d{1,2})S)?""")
@@ -40,26 +40,41 @@ internal fun decodeZingPage(bytes: ByteArray): String {
 /** Only the public MusicPlaylist JSON-LD is read. No scripts, tokens or media endpoints. */
 internal fun readZingChart(html: String): List<ChartSong> {
     val entries = linkedData.findAll(html).take(20).mapNotNull { match ->
-        val data = runCatching { HttpJson.parseToJsonElement(match.groupValues[1]) as? JsonObject }
+        val start = match.range.last + 1
+        val end = html.indexOf("</script", start, ignoreCase = true)
+        if (end <= start) return@mapNotNull null
+        val data = runCatching { HttpJson.parseToJsonElement(html.substring(start, end)) as? JsonObject }
             .getOrNull() ?: return@mapNotNull null
         if (data.text("@type") != "MusicPlaylist" || data.text("url").trimEnd('/') != ZING_CHART)
             return@mapNotNull null
         (data["track"] as? JsonObject)?.get("itemListElement") as? JsonArray
     }.firstOrNull() ?: return emptyList()
+    return chartRows(entries, false)
+}
+
+// Stored facts only. The offline label is independent of the in-memory live chart cache.
+internal fun readBundledZing(json: String): List<ChartSong> =
+    chartRows(HttpJson.parseToJsonElement(json).jsonArray, true)
+
+internal suspend fun bundledZingSongs(): List<ChartSong> =
+    readBundledZing(spotube.composeapp.generated.resources.Res.readBytes("files/zing-chart.json").decodeToString())
+
+private fun chartRows(entries: JsonArray, bundled: Boolean): List<ChartSong> {
     val seen = mutableSetOf<String>()
     val ranks = mutableSetOf<Int>()
     val songs = mutableListOf<ChartSong>()
     for (element in entries.take(100)) {
         val row = element as? JsonObject ?: continue
-        val item = row["item"] as? JsonObject ?: continue
-        if (row.text("@type") != "ListItem" || item.text("@type") != "MusicRecording") continue
+        val item = if (bundled) row else row["item"] as? JsonObject ?: continue
+        if (!bundled && (row.text("@type") != "ListItem" || item.text("@type") != "MusicRecording")) continue
         val url = row.text("url")
         val code = songPage.matchEntire(url)?.groupValues?.get(1) ?: continue
         val title = item.text("name")
         if (title.length !in 1..200 || !isVietnameseTitle(title)) continue
         val rank = row.text("position").toIntOrNull()?.takeIf { it in 1..100 } ?: continue
-        val artists = (item["byArtist"] as? JsonArray)?.filterIsInstance<JsonObject>()
-            ?.map { it.text("name") }?.filter { it.length in 1..140 }?.distinct()?.take(12).orEmpty()
+        val credits = if (bundled) (row["artists"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            else (item["byArtist"] as? JsonArray)?.filterIsInstance<JsonObject>()?.map { it.text("name") }
+        val artists = credits?.filter { it.length in 1..140 }?.distinct()?.take(12).orEmpty()
         if (artists.isEmpty() || code in seen || rank in ranks) continue
         seen += code
         ranks += rank
@@ -67,7 +82,7 @@ internal fun readZingChart(html: String): List<ChartSong> {
         songs += ChartSong(
             id = "zing-$code", title = title, artist = artists.joinToString(", "), cover = image,
             date = "", genre = "", rank = rank, sourceRank = rank, sourceUri = url,
-            durationMs = item.text("duration").durationMillis()
+            durationMs = item.text("duration").durationMillis(), bundledChart = bundled
         )
     }
     return songs.sortedBy { it.sourceRank }

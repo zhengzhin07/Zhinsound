@@ -7,6 +7,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -28,7 +29,8 @@ internal data class ChartSong(
     val date: String, val genre: String, val rank: Int,
     val sourceRank: Int = rank,
     val sourceUri: String? = null,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val bundledChart: Boolean = false
 ) {
     val query get() = "$title $artist"
     fun matches(candidate: String, artists: List<String>): Boolean {
@@ -148,21 +150,26 @@ internal class VietChartRepository(private val client: HttpClientFactory) {
     suspend fun readZing(force: Boolean): List<ChartSong> = zingLock.withLock {
         if (!force && zingSongs.isNotEmpty() && (lastZing?.elapsedNow() ?: 1.hours) < 10.minutes)
             return@withLock zingSongs
-        val result = withContext(Dispatchers.IO) {
-            withTimeout(6500L) {
-                val response = client.default.get(ZING_CHART) {
-                    header("Accept", "text/html")
-                    header("Cache-Control", "no-cache")
-                }
-                check(response.status.isSuccess())
-                readZingChart(decodeZingPage(response.bodyAsBytes()))
-            }
+        val result = try {
+            withContext(Dispatchers.IO) { liveZing() }
+        } catch (e: Exception) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            return@withLock zingSongs.ifEmpty { withContext(Dispatchers.IO) { bundledZingSongs() } }
         }
-        check(result.isNotEmpty())
         zingSongs = result
         lastZing = TimeSource.Monotonic.markNow()
         result
     }
+
+    private suspend fun liveZing(): List<ChartSong> =
+        withTimeout(6500L) {
+            val response = client.default.get(ZING_CHART) {
+                header("Accept", "text/html")
+                header("Cache-Control", "no-cache")
+            }
+            check(response.status.isSuccess())
+            readZingChart(decodeZingPage(response.bodyAsBytes())).also { check(it.isNotEmpty()) }
+        }
 
     private val lock = Mutex()
     private var fetched: TimeSource.Monotonic.ValueTimeMark? = null

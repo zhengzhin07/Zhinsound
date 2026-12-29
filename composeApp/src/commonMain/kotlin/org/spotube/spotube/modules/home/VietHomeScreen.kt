@@ -43,6 +43,8 @@ import spotube.composeapp.generated.resources.*
 import kotlin.math.absoluteValue
 
 internal val LocalReviewSong = staticCompositionLocalOf<ChartSong?> { null }
+internal val LocalReviewZing =
+    staticCompositionLocalOf<kotlinx.coroutines.flow.MutableStateFlow<List<ChartSong>>?> { null }
 
 @Composable
 internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
@@ -164,7 +166,17 @@ internal fun VietChartContent(
     val ink = AppTheme.colors.onSurface
     val design = LocalZhin.current
     val highlight = glassAccent()
-    LaunchedEffect(state.selection) { list.scrollToItem(0) }
+    val probe = LocalReviewZing.current
+    LaunchedEffect(state.selection, probe, state.shelves) {
+        if (probe != null && VietShelf.Zing in state.shelves) {
+            if (state.selection != VietShelf.Zing) {
+                choose(VietShelf.Zing)
+            } else if (state.songs.isNotEmpty()) {
+                list.scrollToItem(if (state.discoveries.isEmpty()) 1 else 2)
+                probe.value = state.songs
+            }
+        } else list.scrollToItem(0)
+    }
     LazyColumn(Modifier.fillMaxSize(), state = list,
         contentPadding = PaddingValues(bottom = LocalAppShellBottomInset.current + 32.dp)) {
         if (state.loading && state.songs.isEmpty()) {
@@ -234,7 +246,12 @@ internal fun VietChartContent(
                 }
             }
             item("source") {
-                Text(stringResource(if (state.selection == VietShelf.Zing) Res.string.zhin_zing_source else Res.string.zhin_chart_source), fontSize = 12.sp, lineHeight = 17.sp,
+                val source = when {
+                    state.selection != VietShelf.Zing -> Res.string.zhin_chart_source
+                    state.songs.firstOrNull()?.bundledChart == true -> Res.string.zhin_zing_saved
+                    else -> Res.string.zhin_zing_source
+                }
+                Text(stringResource(source), fontSize = 12.sp, lineHeight = 17.sp,
                     color = ink.copy(.72f), modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
             }
             items(state.songs, key = { it.id }) { song ->

@@ -1,5 +1,12 @@
 # Tiến độ Zhinsound iOS
 
+### 58. Zhinsound 1.0.1 · Build 27, hiển thị Zing khi mạng lỗi
+
+- Trong [lượt chạy bản 26](https://github.com/zhengzhin07/Zhinsound/actions/runs/52453357053), bài mẫu vào trạng thái phát sau 363 ms và hai mốc tua đều đúng. Kiểm thử iOS đạt nhưng ảnh Pro Max không có bộ lọc Zing.
+- Thêm danh sách dự phòng chỉ gồm tên, mã, hạng, nghệ sĩ, thời lượng và địa chỉ ảnh, trang nguồn. Khi bảng xếp hạng trực tuyến không tải được, app ghi rõ “Bảng xếp hạng lưu sẵn” và có thể kéo xuống để thử lại. Không đóng gói nhạc, ảnh, lời hoặc tài khoản trong danh sách.
+- Giả lập phải chọn được bộ lọc Zing, xác nhận danh sách có dữ liệu, ghi chế độ trực tuyến hoặc lưu sẵn và chụp lại màn hình. Xác minh IPA phải tìm thấy tệp dự phòng và bản dịch.
+- 307/307 ca JVM đạt, bao gồm đối chiếu 94 mục sau lọc với dữ liệu công khai vừa thu thập. Cả 7 kịch bản plugin ngoại tuyến đạt.
+
 ### 57. Kiểm tra biên dịch Kotlin/Native
 
 - Lượt đầu bản 26 phát hiện lệnh đóng luồng gzip dùng hàm mở rộng JVM. Đã nhập rõ `okio.use` như các luồng âm thanh hiện có để hỗ trợ cả iOS. Giữ nguyên bộ kiểm thử và số phiên bản.

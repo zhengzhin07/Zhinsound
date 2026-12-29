@@ -56,6 +56,7 @@ import org.spotube.spotube.core.server.PlaybackProxyEndpoint
 import org.spotube.spotube.core.server.proxyTrackUrl
 import org.spotube.spotube.modules.home.ChartSong
 import org.spotube.spotube.modules.home.LocalReviewSong
+import org.spotube.spotube.modules.home.LocalReviewZing
 import org.spotube.spotube.modules.home.asChartTrack
 import kotlinx.coroutines.flow.combine
 
@@ -65,8 +66,12 @@ fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(con
     initKoin()
     SafariUserAgent.prime()
 }) {
+    val zing = androidx.compose.runtime.remember(appearance.review) {
+        if (appearance.review == "home") kotlinx.coroutines.flow.MutableStateFlow<List<ChartSong>>(emptyList()) else null
+    }
     androidx.compose.runtime.CompositionLocalProvider(
         org.spotube.spotube.core.ui.component.LocalZhin provides appearance.design,
+        LocalReviewZing provides zing,
         LocalReviewSong provides if (appearance.review == "tap")
             ChartSong("tap-fixture", "Kiểm tra phát", "Zhinsound", null, "", "", 1) else null
     ) {
@@ -115,6 +120,7 @@ fun InitNewPipe(
 @Composable
 private fun VerifyCatalogServices(scene: String) {
     val sample = LocalReviewSong.current
+    val zing = LocalReviewZing.current
     val queue = koinInject<AudioPlayerQueue>()
     val audio = koinInject<AudioPlayerInterface>()
     val cacheManager = koinInject<CacheManager>()
@@ -153,6 +159,13 @@ private fun VerifyCatalogServices(scene: String) {
                         metadataBrowseAPI
                         check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                     }
+                }
+                if (zing != null) {
+                    val rows = withTimeout(25_000) { zing.first { it.isNotEmpty() } }
+                    check(rows.all { it.id.startsWith("zing-") && it.sourceRank in 1..100 })
+                    val mode = if (rows.first().bundledChart) "saved" else "live"
+                    val path = manager.paths.getApplicationCacheDirPath().toPath() / "zhin-zing.txt"
+                    FileSystem.SYSTEM.write(path) { writeUtf8("zing=$mode rows=" + rows.size) }
                 }
                 if (scene == "player" || scene == "mini" || scene == "lyrics" || sample != null) {
                     val cache = manager.paths.getApplicationCacheDirPath().toPath()

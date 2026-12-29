@@ -84,6 +84,11 @@ PY
                 cp "$path" "$screens/$family-intro-$phase.txt"
             done
         fi
+        if [[ "$scene" == home ]]; then
+            marker="$container/Library/Caches/zhin-zing.txt"
+            grep -Ex 'zing=(live|saved) rows=[1-9][0-9]*' "$marker"
+            cp "$marker" "$screens/$family-zing.txt"
+        fi
         if [[ "$scene" == glass ]]; then
             grep -qx expanded "$container/Library/Caches/zhin-glass-state.txt"
         fi

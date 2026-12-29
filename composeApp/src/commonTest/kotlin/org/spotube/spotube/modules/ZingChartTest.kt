@@ -31,6 +31,17 @@ class ZingChartTest {
         assertEquals(listOf(other), all.shelf(VietShelf.Recent))
     }
 
+    @Test fun fallbackIsExplicitAndKeepsOriginalRanks() {
+        val backup = readBundledZing("""[{"position":17,"url":"https://zingmp3.vn/bai-hat/Thu/ZTEST012.html",
+            "name":"Ngày Mới","duration":"PT4M7S","artists":["Nhóm A"]}]""")
+        val row = backup.single()
+        assertTrue(row.bundledChart)
+        assertEquals(17, row.sourceRank)
+        assertEquals(247000L, row.durationMs)
+        assertEquals(backup, backup.shelf(VietShelf.Zing))
+        assertFalse(readZingChart(page(first)).single().bundledChart)
+    }
+
     @Test fun skipsForeignBrokenAndMisdirectedEntries() {
         assertTrue(readZingChart(page(first.replace("Ngày Mới", "Foreign title"))).isEmpty())
         assertTrue(readZingChart(page(first.replace("zingmp3.vn/", "zingmp3.vn.example/"))).isEmpty())
