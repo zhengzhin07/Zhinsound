@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -72,7 +73,9 @@ internal fun ZhinPlayer(
     var showVideo by remember(entry, visual) { mutableStateOf(false) }
     val canShow = host != null && !failed && visual != null
     val framed = showVideo || !fullBleed || covers.isEmpty()
-    Box(Modifier.fillMaxSize().background(ZhinSky)) {
+    val playerTag = if (LocalZhinPlayerSettled.current && LocalZhinPlayerActive.current)
+        Modifier.testTag("zhin-player-expanded") else Modifier
+    Box(Modifier.fillMaxSize().then(playerTag).background(ZhinSky)) {
         if (!framed) {
             DetailedCover(covers, Modifier.matchParentSize(), crop = true)
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
@@ -96,7 +99,7 @@ internal fun ZhinPlayer(
                     }
                     Text(stringResource(Res.string.player_now_playing).uppercase(), fontSize = 11.sp, letterSpacing = 1.5.sp,
                         fontWeight = FontWeight.Bold, color = white, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 52.dp))
+                        modifier = Modifier.testTag("zhin-now-playing-title").padding(horizontal = 52.dp))
                     Box(Modifier.align(Alignment.CenterEnd)) { PlayerHeartButton(glass = true) }
                 }
                 PlayerSleeve(covers, artSpace, framed, playing, stringResource(Res.string.zhin_tap_cover),

@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
@@ -41,9 +42,13 @@ import org.spotube.spotube.resources.iconsax.*
 import spotube.composeapp.generated.resources.*
 import kotlin.math.absoluteValue
 
+internal val LocalReviewSong = staticCompositionLocalOf<ChartSong?> { null }
+
 @Composable
 internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
+    val fixture = LocalReviewSong.current
+    val expand = LocalZhinExpand.current
     val commands = koinInject<NavigationCommands>()
     var tools by rememberSaveable { mutableStateOf(false) }
     LifecycleResumeEffect(model) {
@@ -101,6 +106,15 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
         }
         ConnectStatusBanner(onOpenRemote = { commands.navigateTo(Routes.RemoteControl) },
             onOpenJam = { commands.navigateTo(Routes.Jam) })
+        state.songs.firstOrNull { it.id == state.pending }?.let { pending ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ZhinBars(glassAccent(), Modifier.size(17.dp))
+                Text(stringResource(Res.string.common_loading) + " " + pending.title, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, color = AppTheme.colors.onSurface,
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+            }
+        }
         state.notice?.let { reason ->
             val message = when (reason) {
                 ChartNotice.Offline -> Res.string.zhin_offline
@@ -124,7 +138,10 @@ internal fun VietHomeScreen(model: VietHomeViewModel = koinViewModel()) {
         }
         ZhinRefresh(refreshing = state.loading && state.songs.isNotEmpty(),
             onRefresh = { model.refresh() }) {
-            VietChartContent(state, model::choose, model::pick)
+            val visible = if (fixture == null) state else state.copy(loading = false, songs = listOf(fixture))
+            VietChartContent(visible, model::choose) { song, enqueue ->
+                model.pick(song, enqueue, lookupCatalog = fixture == null, onResume = expand)
+            }
         }
     }
 }
@@ -277,6 +294,7 @@ private fun ChartSpotlight(songs: List<ChartSong>, pending: String?, playingId: 
                 scaleY = 1f - distance * .07f
             }
         }.clip(shape).border(.85.dp, Color.White.copy(.22f), shape)
+            .testTag("zhin-featured-play")
             .clickable(role = Role.Button, onClickLabel = playLabel) { design?.feedback(); onPlay(song) }) {
             val height = ((maxWidth + 32.dp) * .75f).coerceIn(204.dp, 335.dp)
             val narrow = maxWidth < 325.dp
@@ -298,7 +316,11 @@ private fun ChartSpotlight(songs: List<ChartSong>, pending: String?, playingId: 
                     Text(song.artist, fontSize = 15.sp, lineHeight = 19.sp, color = Color.White.copy(.88f),
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                ZhinGlass(Modifier.size(56.dp), darkSurface = true) {
+                ZhinGlass(Modifier.size(56.dp).testTag("zhin-play-button")
+                    .clickable(role = Role.Button, onClickLabel = playLabel) {
+                        design?.feedback()
+                        onPlay(song)
+                    }, darkSurface = true) {
                     Box(Modifier.fillMaxSize().background(if (design?.tintedGlass != false)
                         ZhinAccent.copy(.56f) else Color.Black.copy(.30f)), contentAlignment = Alignment.Center) {
                         if (pending == song.id) ZhinBars(Color.White, Modifier.size(21.dp))

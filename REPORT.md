@@ -1,5 +1,11 @@
 # Báo cáo Zhinsound iOS
 
+### 49. Nhấn Phát nhưng trình phát không hiện · Build 24
+
+- Trước đây trang chủ bỏ thao tác nếu hai danh mục không trả bản khớp. Chế độ tự mở trình phát toàn màn hình chỉ có trong bài thử. Đã gắn nút Phát riêng, báo trạng thái tải và kết nối thao tác chọn bài với màn Đang phát. Khôi phục hàng chờ tạm dừng, thêm cuối hàng hoặc tự chuyển bài không yêu cầu mở toàn màn hình.
+- Giữ kết quả danh mục khi khớp. Nếu thiếu hoặc chậm hơn 3,5 giây, chuyển thông tin thật từ bảng xếp hạng Việt Nam vào bộ tìm âm thanh. Mã bài có tiền tố riêng để tránh nhầm với ID video. Địa chỉ trang thông tin không được phát như âm thanh. Nếu nguồn thiếu bản ghi, bài có thể không phát được.
+- Đã qua 291 kiểm thử JVM trong 34 lớp và bảy lượt kiểm tra Zipline. Bỏ mã tự mở màn hình dành riêng cho phép thử. Thêm kịch bản XCUITest chạm Phát trên thẻ đầu Trang chủ với tệp WAV im lặng, kiểm tra giao diện mở và vị trí phát vượt 200 ms. Đang chờ kết quả trên iOS.
+
 ### 48. Sửa đường phát của Zhinsound 1.0.1 · Build 24
 
 - Tái hiện trên mã bản 23 khi cổng mặc định bận. Máy chủ thực sự nghe ở 45505 nhưng hàng chờ trỏ tới 37645. Hàng chờ nay đợi cổng thực, sửa liên kết cũ khi khôi phục và lấy bài hiện hành trực tiếp nếu yêu cầu HTTP đến trước cập nhật danh sách. Chưa có log trên máy người dùng để khẳng định đây là nguyên nhân duy nhất.

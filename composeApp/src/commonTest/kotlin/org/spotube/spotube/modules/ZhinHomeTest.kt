@@ -2,6 +2,8 @@
 package org.spotube.spotube.modules
 
 import kotlin.test.*
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.runTest
 import org.spotube.spotube.modules.home.*
 
 class ZhinHomeTest {
@@ -47,6 +49,19 @@ class ZhinHomeTest {
         assertFalse(track.matches("Ngày Mới", listOf("Another artist")))
         assertFalse(track.matches("Ngày Mới (Remix)", listOf("An")))
         assertFalse(track.matches("Ngày Mới", emptyList()))
+    }
+
+    @Test fun chartCanReachThePlayerWhenMetadataIsMissingOrSlow() = runTest {
+        val song = readVietChart(body).first()
+        val expected = song.asChartTrack()
+        assertEquals("vn-chart:1", expected.id)
+        assertEquals(listOf("An", "Đông"), expected.artists.map { it.name })
+        assertEquals("Ngày Mới", expected.title)
+        assertEquals(expected, song.forPlayback { null })
+        assertEquals(expected, song.forPlayback { error("source offline") })
+        assertEquals(expected, song.forPlayback { awaitCancellation() })
+        val found = expected.copy(id = "catalog-id")
+        assertEquals(found, song.forPlayback { found })
     }
 
     @Test fun accentsInCreditsNeverQualify() {

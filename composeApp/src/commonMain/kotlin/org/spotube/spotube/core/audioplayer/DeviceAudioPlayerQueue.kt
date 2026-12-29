@@ -76,6 +76,8 @@ class DeviceAudioPlayerQueue(
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private val entryByMediaUrl = MutableStateFlow<Map<String, QueueEntry>>(emptyMap())
+    override val playbackSelections = MutableSharedFlow<Unit>(extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val currentCollectionEntryState = MutableStateFlow<QueueCollectionEntry?>(null)
     private val collectionHistoryState = MutableStateFlow<List<QueueCollectionEntry>>(emptyList())
     private val lazyQueueProgressState = MutableStateFlow<LazyQueueProgress?>(null)
@@ -242,6 +244,7 @@ class DeviceAudioPlayerQueue(
         entryByMediaUrl.value = entriesByUrl(resolved)
         updateCollectionContext(collectionEntry)
         audioPlayer.load(mediaItems, autoPlay, normalizedStartPosition)
+        if (autoPlay && mediaItems.isNotEmpty()) playbackSelections.tryEmit(Unit)
         pagerMutex.withLock { attachPager(pager, mediaItems.size) }
         persistQueueStateIfReady()
         if (pager != null && pager.hasMore && (mediaItems.size - normalizedStartPosition - 1) <= LAZY_LOOKAHEAD_THRESHOLD) {
@@ -543,6 +546,7 @@ class DeviceAudioPlayerQueue(
         logger.d { "Jumping to queue index $index (normalized: $normalizedIndex), autoPlay=$autoPlay" }
         Breadcrumbs.playback("Jump to track", "index" to normalizedIndex)
         audioPlayer.jumpTo(normalizedIndex, autoPlay)
+        if (autoPlay) playbackSelections.tryEmit(Unit)
         persistQueueStateIfReady()
     }
 

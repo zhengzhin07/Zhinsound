@@ -53,6 +53,9 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.core.server.CacheManager
 import org.spotube.spotube.core.server.PlaybackProxyEndpoint
 import org.spotube.spotube.core.server.proxyTrackUrl
+import org.spotube.spotube.modules.home.ChartSong
+import org.spotube.spotube.modules.home.LocalReviewSong
+import org.spotube.spotube.modules.home.asChartTrack
 import kotlinx.coroutines.flow.combine
 
 fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(configure = {
@@ -62,7 +65,9 @@ fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(con
     SafariUserAgent.prime()
 }) {
     androidx.compose.runtime.CompositionLocalProvider(
-        org.spotube.spotube.core.ui.component.LocalZhin provides appearance.design
+        org.spotube.spotube.core.ui.component.LocalZhin provides appearance.design,
+        LocalReviewSong provides if (appearance.review == "tap")
+            ChartSong("tap-fixture", "Kiểm tra phát", "Zhinsound", null, "", "", 1) else null
     ) {
         InitNewPipe {
             App(reviewScene = appearance.review)
@@ -108,6 +113,7 @@ fun InitNewPipe(
 /** Simulator review only. The first silent recording must reach VLC through the app's HTTP server. */
 @Composable
 private fun VerifyCatalogServices(scene: String) {
+    val sample = LocalReviewSong.current
     val queue = koinInject<AudioPlayerQueue>()
     val audio = koinInject<AudioPlayerInterface>()
     val cacheManager = koinInject<CacheManager>()
@@ -147,7 +153,7 @@ private fun VerifyCatalogServices(scene: String) {
                         check(metadataSearchAPI.supportedSearchTypes.isNotEmpty())
                     }
                 }
-                if (scene == "player" || scene == "mini" || scene == "lyrics") {
+                if (scene == "player" || scene == "mini" || scene == "lyrics" || sample != null) {
                     val cache = manager.paths.getApplicationCacheDirPath().toPath()
                     val second = (cache / "review-b.wav").toString()
                     val art = FileSystem.SYSTEM.read(cache / "review-cover.png") { readByteArray() }
@@ -157,22 +163,26 @@ private fun VerifyCatalogServices(scene: String) {
                         withTimeout(10_000) { audio.currentMediaItemFlow.first { it?.url == second } }
                         return@withTimeout "ready generation=" + data.generation
                     }
-                    val track = MetadataTrack(id = "zhin-review-01", title = "01", durationMs = 4_000,
+                    val track = sample?.asChartTrack() ?: MetadataTrack(id = "zhin-review-01", title = "01", durationMs = 4_000,
                         trackNumber = 1, discNumber = 1, artists = emptyList(), album = null, thumbnails = null,
                         explicit = false, popularity = 0, isrcCode = null, externalUri = null)
-                    val target = cacheManager.resolveCacheDir() / "review-a.wav"
+                    val filename = if (sample != null) "review-b.wav" else "review-a.wav"
+                    val target = cacheManager.resolveCacheDir() / filename
                     FileSystem.SYSTEM.createDirectories(cacheManager.resolveCacheDir())
-                    FileSystem.SYSTEM.copy(cache / "review-a.wav", target)
+                    FileSystem.SYSTEM.copy(cache / filename, target)
                     cacheManager.commitCacheEntry(track.id, target.name,
                         checkNotNull(FileSystem.SYSTEM.metadata(target).size), "audio/wav")
                     checkNotNull(cacheManager.findCachedEntry(track.id))
-                    queue.load(listOf(QueueEntry.StreamingTrack(track, url = ""), local), autoPlay = true)
+                    // In the tap scenario only the actual UI can start playback.
+                    if (sample == null) queue.load(listOf(QueueEntry.StreamingTrack(track, url = ""), local), autoPlay = true)
+                    endpoint.port.first { it != null }
                     val port = checkNotNull(endpoint.port.value)
                     val first = proxyTrackUrl(port, track.id)
                     val timeline = combine(audio.currentMediaItemFlow, audio.playerStateFlow, audio.positionFlow) { item, status, time ->
                         Triple(item?.url, status, time.inWholeMilliseconds)
                     }
                     timeline.first { it.first == first && it.second == PlayerState.PLAYING && it.third > 200 }
+                    if (sample != null) return@withTimeout "tap=played proxyPort=$port"
                     timeline.first { it.first == second && it.second == PlayerState.PLAYING && it.third in 200L..3_999L }
                     val intervals = mutableListOf<Long>()
                     var prev = androidx.compose.runtime.withFrameNanos { it }

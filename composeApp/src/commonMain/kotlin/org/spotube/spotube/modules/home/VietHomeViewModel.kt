@@ -95,7 +95,7 @@ internal class VietHomeViewModel(
 
     fun dismiss() = mutable.update { it.copy(notice = null) }
 
-    fun pick(song: ChartSong, enqueue: Boolean = false) {
+    fun pick(song: ChartSong, enqueue: Boolean = false, lookupCatalog: Boolean = true, onResume: () -> Unit = {}) {
         if (action?.isActive == true && mutable.value.pending == song.id) return
         action?.cancel()
         action = viewModelScope.launch {
@@ -103,16 +103,25 @@ internal class VietHomeViewModel(
             try {
                 if (!enqueue && jam.role.value != JamRole.Guest &&
                     currentSong(listOf(song), queue.currentQueueEntryFlow.value) == song.id) {
-                    if (audio.playerStateFlow.value.active()) audio.pause() else audio.play()
+                    if (audio.playerStateFlow.value.active()) audio.pause() else {
+                        audio.play()
+                        onResume()
+                    }
                     return@launch
                 }
-                val (service, track) = withTimeout(18_000) {
-                    val service = plugins.selectedMetadataPlugin.filterNotNull().first()
-                    val found = resolve(plugins, service, song)
-                    check(plugins.selectedMetadataPlugin.value === service)
-                    service to found
+                val service = plugins.selectedMetadataPlugin.value
+                val localPlayback = jam.role.value != JamRole.Guest && !enqueue
+                val track = if (zhinIOS && localPlayback) {
+                    song.forPlayback {
+                        if (service == null || !lookupCatalog) null else resolve(plugins, service, song)
+                    }
+                } else {
+                    withTimeout(18_000) {
+                        resolve(plugins, service ?: plugins.selectedMetadataPlugin.filterNotNull().first(), song)
+                    }
                 }
                 currentCoroutineContext().ensureActive()
+                if (service != null) check(plugins.selectedMetadataPlugin.value === service)
                 if (track == null) {
                     mutable.update { it.copy(notice = ChartNotice.NoMatch) }
                     return@launch
@@ -125,10 +134,12 @@ internal class VietHomeViewModel(
                 when {
                     jam.role.value == JamRole.Guest -> remote.addTrackToJam(track)
                     enqueue -> remote.requestTrackAddToQueue(track)
-                    else -> queue.loadLazy(
-                        listOf(QueueEntry.StreamingTrack(track, url = "")), autoPlay = true,
-                        pager = chartContinuation(mutable.value.songs, song, track, service, plugins, blocked, jam)
-                    )
+                    else -> {
+                        val next = if (service == null || !lookupCatalog) null
+                            else chartContinuation(mutable.value.songs, song, track, service, plugins, blocked, jam)
+                        queue.loadLazy(listOf(QueueEntry.StreamingTrack(track, url = "")), autoPlay = true, pager = next)
+                        check((queue.getCurrentQueueEntry() as? QueueEntry.StreamingTrack)?.track?.id == track.id)
+                    }
                 }
                 if (enqueue) mutable.update { it.copy(acknowledged = song.id) }
             } catch (e: Exception) {
@@ -163,7 +174,8 @@ private fun chartContinuation(
 ): LazyQueuePager = VietChartPager(songs, selected.id, current.id,
     eligible = { plugins.selectedMetadataPlugin.value === service && jam.role.value != JamRole.Guest }
 ) { candidate ->
-    val match = withTimeoutOrNull(12_000) { resolve(plugins, service, candidate) }
+    val match = if (zhinIOS) candidate.forPlayback { resolve(plugins, service, candidate) }
+        else withTimeoutOrNull(12_000) { resolve(plugins, service, candidate) }
     match?.takeUnless { track ->
         blocked.blacklistedTracks.first().any { it.id == track.id } ||
             blocked.blacklistedArtists.first().any { artist -> track.artists.any { it.id == artist.id } }

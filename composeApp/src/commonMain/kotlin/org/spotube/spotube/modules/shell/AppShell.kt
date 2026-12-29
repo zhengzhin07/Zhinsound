@@ -483,8 +483,25 @@ internal fun CompactPlayerOverlay(
     val design = LocalZhin.current
     val dockEnabled = design != null && !chromeUiState.hideFloatingPlayer
     val route = navigationState.backStacks[navigationState.topLevelRoute]?.lastOrNull()
-    if (design?.reviewPlayer == true && dockEnabled) {
-        LaunchedEffect(sheetState) { sheetState.animateTo(SheetDetent.FullyExpanded) }
+    if (design != null) {
+        val queue = koinInject<org.spotube.spotube.core.audioplayer.AudioPlayerQueue>()
+        var openPending by remember { mutableStateOf(false) }
+        LaunchedEffect(queue) {
+            queue.playbackSelections.collect { openPending = true }
+        }
+        if (openPending && dockEnabled) {
+            // The first track makes the dock measurable and may replace the sheet's peek anchor.
+            LaunchedEffect(sheetState) {
+                androidx.compose.runtime.withFrameNanos { }
+                sheetState.animateTo(SheetDetent.FullyExpanded)
+                openPending = false
+            }
+        } else if (openPending) {
+            LaunchedEffect(Unit) {
+                delay(2500)
+                openPending = false
+            }
+        }
     }
     androidx.compose.runtime.LaunchedEffect(route, dockEnabled) { viewModel.setCollapsed(false) }
     val compact by animateFloatAsState(

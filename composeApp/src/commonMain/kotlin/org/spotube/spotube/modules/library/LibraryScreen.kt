@@ -145,8 +145,9 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
         state.currentTab == LibraryTab.LocalTracks &&
         localTracksState?.breadcrumb?.isNotEmpty() == true
     val appShellViewModel = LocalAppShellViewModel.current ?: koinViewModel<AppShellViewModel>()
-    DisposableEffect(inCompactLocalFolder) {
-        appShellViewModel.setCompactPlayerHidden(inCompactLocalFolder)
+    val hidePlayer = inCompactLocalFolder && LocalZhin.current == null
+    DisposableEffect(hidePlayer) {
+        appShellViewModel.setCompactPlayerHidden(hidePlayer)
         onDispose { appShellViewModel.setCompactPlayerHidden(false) }
     }
 

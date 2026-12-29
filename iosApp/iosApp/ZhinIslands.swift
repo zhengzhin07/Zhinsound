@@ -160,6 +160,7 @@ struct ZhinIslandView: View {
         case .shortcuts:
             HStack(spacing: 0) {
                 shortcut(0, symbol: "music.note")
+                    .accessibilityIdentifier("zhin-player-lyrics")
                 ZhinRoutePicker(label: model.labels[1]).frame(width: 44, height: 44)
                 shortcut(2, symbol: "list.bullet")
             }

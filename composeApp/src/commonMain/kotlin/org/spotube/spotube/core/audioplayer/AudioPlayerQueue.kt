@@ -23,6 +23,9 @@ import org.spotube.spotube.core.playback.LazyQueuePager
 import org.spotube.spotube.core.playback.LazyQueueProgress
 
 interface AudioPlayerQueue {
+	/** New autoplay selections only. Restoring, prefetching and advancing on end never open UI. */
+	val playbackSelections: kotlinx.coroutines.flow.Flow<Unit>
+		get() = kotlinx.coroutines.flow.emptyFlow()
 	val queueFlow: StateFlow<List<QueueEntry>>
 	val currentQueueEntryFlow: StateFlow<QueueEntry?>
 	val currentCollectionEntryFlow: StateFlow<QueueCollectionEntry?>

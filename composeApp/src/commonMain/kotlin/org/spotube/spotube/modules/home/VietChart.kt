@@ -13,6 +13,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
 import org.spotube.spotube.core.network.HttpClientFactory
+import org.spotube.plugin_interfaces.plugin_apis.metadata.artist.MetadataArtist
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.Thumbnail
+import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.hours
@@ -22,7 +25,8 @@ internal enum class VietShelf { Popular, Recent, Pop, Rap, Soul }
 internal data class ChartSong(
     val id: String, val title: String, val artist: String, val cover: String?,
     val date: String, val genre: String, val rank: Int,
-    val sourceRank: Int = rank
+    val sourceRank: Int = rank,
+    val sourceUri: String? = null
 ) {
     val query get() = "$title $artist"
     fun matches(candidate: String, artists: List<String>): Boolean {
@@ -36,6 +40,20 @@ internal data class ChartSong(
         return actual == expected || performers.any { actual == it + expected || actual == expected + it }
     }
 }
+
+/** The chart already supplies the recording name and credits. Its link is never an audio URL. */
+internal fun ChartSong.asChartTrack(): MetadataTrack {
+    val credits = artist.split(separator).map { it.trim() }.filter(String::isNotBlank)
+    return MetadataTrack(
+        id = "vn-chart:$id", title = title, durationMs = 0L, trackNumber = null, discNumber = null,
+        artists = credits.map { MetadataArtist.Basic("vn-artist:${foldTitle(it)}", it, emptyList(), null) },
+        album = null, thumbnails = cover?.let { listOf(Thumbnail(it, 600, 600)) },
+        explicit = null, popularity = null, isrcCode = null, externalUri = sourceUri
+    )
+}
+
+internal suspend fun ChartSong.forPlayback(lookup: suspend () -> MetadataTrack?): MetadataTrack =
+    org.spotube.spotube.modules.plugin.boundedLookup(3500) { lookup() } ?: asChartTrack()
 
 private val variant = Regex("""\b(cover|karaoke|lofi|sped up|slowed|remix|instrumental|live|nightcore|piano|acoustic)\b""", RegexOption.IGNORE_CASE)
 private val credits = Regex("""\s*[\[(](?:feat(?:uring)?\.?|ft\.?|official|lyrics?|visualizer|music video|from\s|.*soundtrack).*""", RegexOption.IGNORE_CASE)
@@ -104,7 +122,8 @@ internal fun readVietChart(body: String): List<ChartSong> {
             it.startsWith("https://") && it.substringAfter("https://").substringBefore('/').endsWith(".mzstatic.com")
         }?.replace("/100x100bb.", "/600x600bb.")
         val genre = genres.map { it.field("genreId") }.firstOrNull { it != "34" }.orEmpty()
-        result += ChartSong(id, title, artist, art, entry.field("releaseDate"), genre, result.size + 1, sourceRank = index + 1)
+        result += ChartSong(id, title, artist, art, entry.field("releaseDate"), genre, result.size + 1,
+            sourceRank = index + 1, sourceUri = entry.field("url").takeIf { it.startsWith("https://music.apple.com/") })
     }
     return result
 }

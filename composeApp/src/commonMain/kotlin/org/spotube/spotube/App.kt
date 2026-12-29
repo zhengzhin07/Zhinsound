@@ -203,7 +203,7 @@ fun App(
     // When it is completed the destination flips to Home and the navigation state is rebuilt.
     val startRoute = when (reviewScene) {
         "welcome" -> Routes.Welcome
-        "home" -> Routes.Home
+        "home", "tap" -> Routes.Home
         "library" -> Routes.Library
         "search" -> Routes.Search
         "settings", "playback", "mini" -> Routes.Settings

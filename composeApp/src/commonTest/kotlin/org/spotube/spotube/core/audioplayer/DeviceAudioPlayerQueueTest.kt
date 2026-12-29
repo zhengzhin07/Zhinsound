@@ -8,6 +8,10 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.artist.MetadataArtist
 import org.spotube.plugin_interfaces.plugin_apis.metadata.common.Thumbnail
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
@@ -133,6 +137,30 @@ class DeviceAudioPlayerQueueTest {
         assertEquals(2, fakePlayer.lastLoadPlaylist?.size)
         assertEquals("Track t1", fakePlayer.lastLoadPlaylist?.get(0)?.title)
         assertEquals("Track t2", fakePlayer.lastLoadPlaylist?.get(1)?.title)
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun onlyIntentionalPlaybackOpensThePlayer() = runTest {
+        val queue = createQueue()
+        var opened = 0
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            queue.playbackSelections.collect { opened++ }
+        }
+        val songs = listOf(streamingEntry("a"), streamingEntry("b"))
+        queue.load(songs, autoPlay = false)
+        runCurrent()
+        assertEquals(0, opened)
+        queue.load(songs, autoPlay = true)
+        runCurrent()
+        assertEquals(1, opened)
+        queue.addToQueue(streamingEntry("c"))
+        queue.jumpTo(1, autoPlay = false)
+        runCurrent()
+        assertEquals(1, opened)
+        queue.jumpTo(2, autoPlay = true)
+        runCurrent()
+        assertEquals(2, opened)
     }
 
     @Test

@@ -109,6 +109,9 @@ PY
         grep -qx 'ready generation=15' "$screens/$family-$state.txt"
     done
     cmp "$screens/$family-first.txt" "$screens/$family-home.txt"
+    if [[ "$family" == large ]]; then
+        bash zhinsound-build/qa/tap.sh "$device" "$container" "$output" "$family"
+    fi
     xcrun simctl shutdown "$device"
     trap - EXIT
 done

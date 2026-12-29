@@ -81,7 +81,7 @@ internal var mediaContext: coil3.PlatformContext? = null
 
 class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
     init { mediaKit = kit }
-    internal val design = IosDesign(kit, review == "player", review == "lyrics")
+    internal val design = IosDesign(kit, review == "lyrics")
 
     fun updateAccessibility(motion: Boolean, transparency: Boolean) {
         design.reduceMotion = motion
@@ -89,8 +89,8 @@ class ZhinAppearance(kit: ZhinUIKit, internal val review: String?) {
     }
 }
 
-internal class IosDesign(private val kit: ZhinUIKit, override val reviewPlayer: Boolean = false,
-    override val reviewLyrics: Boolean = false) : ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost, ZhinVideoHost, ZhinLyricsHost {
+internal class IosDesign(private val kit: ZhinUIKit, override val reviewLyrics: Boolean = false) :
+    ZhinDesign, ZhinIslandHost, ZhinSettingsHost, ZhinMiniHost, ZhinVideoHost, ZhinLyricsHost {
     @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
     @Composable
     override fun LyricsControls(modifier: Modifier, labels: List<String>, playing: Boolean, guest: Boolean,
