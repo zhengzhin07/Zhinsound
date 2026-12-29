@@ -1,5 +1,17 @@
 # Tiến độ Zhinsound iOS
 
+### 62. Phát hành riêng Zhinsound 1.0.1 · Build 28
+
+- [GitHub Actions](https://github.com/zhengzhin07/Zhinsound/actions/runs/52486936115) đã hoàn thành cả hai tác vụ. [Gói arm64 cơ sở](https://github.com/zhengzhin07/Zhinsound/actions/runs/52486936115/artifacts/18135306527) không chứa video riêng. [Mã nguồn build](https://github.com/zhengzhin07/Zhinsound/actions/runs/52486936115/artifacts/18134692481) và [kết quả trên giả lập](https://github.com/zhengzhin07/Zhinsound/actions/runs/52486936115/artifacts/18133770685) được lưu kèm.
+- Chủ dự án tải `Zhinsound-unsigned-1.0.1.ipa` qua liên kết Cloud riêng của bản 28 đã gửi. Phiên bản ký là 1.0.1, số bản dựng 28, bundle `app.zhinsound.player`, iOS 15.0 trở lên. Đã kiểm tra 90 tệp gốc và bản sao video riêng chính xác từng byte. Máy chủ trả đúng tệp qua HTTP 200 và 206. Liên kết 27 vẫn hoạt động.
+- Dung lượng 67.030.218 byte. SHA-256 `95a5b9909d861b4978f4a87b1f6d02a2b5b8c32dec12b75c62f46a47d991b1d0`. Kết quả và giới hạn kiểm thử ở mục 61.
+
+### 61. Kiểm tra Build 28 trên giả lập
+
+- Mã [436d1cb](https://github.com/zhengzhin07/Zhinsound/tree/436d1cb72421a7e80369b2db370cad47485c9dae) đạt 317 kiểm thử JVM, không có lỗi hoặc bỏ qua, cùng 7 kịch bản kiểm tra nguồn ngoại tuyến. Qua proxy thật với máy chủ thử nghiệm, hai lần đã chuẩn bị nhận byte đầu sau 122 và 113 ms. Hai lần chưa chuẩn bị mất 574 và 542 ms. Kết quả này không đo tốc độ dịch vụ nhạc bên ngoài.
+- [Kiểm tra iOS](https://github.com/zhengzhin07/Zhinsound/actions/runs/52486936115/job/162375183400) thành công. Trên iPhone 17 Pro Max giả lập, từ chạm nút ở Trang chủ đến trạng thái PLAYING với WAV đã lưu mất 191 ms trong lượt này. Tua đến 12.000 ms rồi lùi về 2.000 ms đúng vị trí. Ở phép đo khác, từ khi nạp URL WAV chưa lưu trên máy chủ nội bộ có độ trễ 150 ms tới thông báo vị trí phát dương đầu tiên mất 1.041 ms. Không bao gồm tìm nguồn, không đo âm thanh ra loa. Hai phép đo có mốc bắt đầu và kết thúc khác nhau.
+- [26 ảnh và tệp kết quả](https://github.com/zhengzhin07/Zhinsound/actions/runs/52486936115/artifacts/18133770685) của iPhone SE và 17 Pro Max. Cả hai tự chuyển bài 01 sang 02, tải 94 mục Zing từ bản lưu. Kiểm tra xem hết và chạm bỏ qua intro bằng video mẫu thành công. Chưa chạy trên iPhone thật.
+
 ### 60. Zhinsound 1.0.1 · Build 28, giảm thời gian chờ khi chọn nhạc
 
 - Trên iOS, dùng những trang đã tải của album, playlist, bài đã thích và danh sách nghệ sĩ. Giữ vị trí, thứ tự và con trỏ phân trang. Trang chủ dùng thông tin đã có, không cần đợi tìm lại tên bài. Hủy lựa chọn cũ khi chạm liên tiếp trong danh sách.
