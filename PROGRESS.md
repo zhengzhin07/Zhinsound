@@ -1,5 +1,16 @@
 # Tiến độ Zhinsound iOS
 
+### 51. Đã xuất Zhinsound 1.0.1 · Build 24
+
+- [GitHub Actions](https://github.com/zhengzhin07/Zhinsound/actions/runs/52416271665) đã hoàn tất cả [đóng gói iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52416271665/job/162140704385) và [mô phỏng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52416271665/job/162140704715). Trong Artifacts có `Zhinsound-source`, `Zhinsound-screens` với 26 ảnh, và `Zhinsound-unsigned-1.0.1-base`. Giải nén gói base một lần để lấy IPA công khai không có video riêng.
+- Bản Cloud riêng giữ nguyên nội dung 89 mục của bản nền và thêm duy nhất video intro của chủ ứng dụng. Đã tải thử đầy đủ và theo đoạn, đối chiếu với bản đóng gói. Tệp `Zhinsound-unsigned-1.0.1.ipa` có 66.965.920 byte, SHA-256 `828829b90188d0f99c85693710da7ecb04d1b8badb0d689c26b67bca9bc20f95`. iOS 15+, arm64, phiên bản 1.0.1, số build 24, Bundle ID `app.zhinsound.player`, có chế độ âm thanh nền. Khi cập nhật bằng LCSign cần dùng cùng định danh và chữ ký phù hợp với bản đang cài. [Hướng dẫn](zhinsound-build/README.md).
+- Đã chạy lại trên mã phát hành 291 kiểm thử JVM, 7 kịch bản Zipline, kiểm thử iOS và thao tác chạm nút Phát trên mô phỏng. Bộ kiểm tra toàn dự án trên Linux bị chặn do thiếu Android NDK. Chưa thử ký LCSign và phát bài thương mại từ các dịch vụ bên ngoài trên thiết bị thật. Phạm vi và kết quả chi tiết ở mục 48–50.
+
+### 50. Kết quả kiểm tra nút Phát trên iOS 26.5
+
+- [XCUITest và kiểm thử Kotlin iOS](https://github.com/zhengzhin07/Zhinsound/actions/runs/52416271665/job/162140704715) đã qua trên mã [511595c](https://github.com/zhengzhin07/Zhinsound/commit/511595cbaaea5646b03a6d19375925870c682c30). XCUITest trên iPhone 17 Pro Max mô phỏng đã chạm trực tiếp `zhin-play-button`, tìm thấy điều khiển lời của trình phát mở rộng và ghi nhận `tap=played` khi VLC phát qua cổng 14769 vượt 200 ms. Mẫu tắt tra cứu danh mục để thử đúng nhánh thiếu kết quả, dùng tệp im lặng từ bộ nhớ đệm.
+- Với kịch bản tự chuyển bài riêng, iPhone SE 3 dùng cổng 14769. Máy 17 Pro Max bị giữ cổng 14769 nên dùng 57476. Cả hai đều phát 01 qua máy chủ HTTP của ứng dụng rồi chuyển sang 02. Ảnh `compact-player.png` và `large-player.png` trong gói `Zhinsound-screens` đều hiện bài 02 ở giây 12. Phân vị 95 của 150 khoảng khung hình là 16,67 ms trên cả hai máy, số khoảng trên 33 ms là 0 và 1. Không thể suy ra độ phủ nhạc hay kết quả ký LCSign từ các bài thử này.
+
 ### 49. Nhấn Phát nhưng trình phát không hiện · Build 24
 
 - Trước đây trang chủ bỏ thao tác nếu hai danh mục không trả bản khớp. Chế độ tự mở trình phát toàn màn hình chỉ có trong bài thử. Đã gắn nút Phát riêng, báo trạng thái tải và kết nối thao tác chọn bài với màn Đang phát. Khôi phục hàng chờ tạm dừng, thêm cuối hàng hoặc tự chuyển bài không yêu cầu mở toàn màn hình.
