@@ -6,6 +6,7 @@ on:
     branches: [build/night]
     paths:
       - '.github/workflows/build-ios.yml'
+      - '.github/actions/upload-build/action.yml'
       - 'iosApp/**'
       - 'native/Plugins/*.smplug'
       - 'zhinsound-build/*.sh'
@@ -62,32 +63,29 @@ jobs:
           unzip -tq build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
           python3 zhinsound-build/verify_ipa.py --base-only build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
           shasum -a 256 build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
-      - uses: actions/upload-artifact@v7
+      - uses: ./.github/actions/upload-build
         if: matrix.variant == 'device'
         with:
           name: Zhinsound-unsigned-1.0.1-base
           path: build/zhinsound-ios/Zhinsound-unsigned-1.0.1.ipa
-          if-no-files-found: error
-          compression-level: 0
+          compression: '0'
       - name: Package corresponding source
         if: matrix.variant == 'device'
         run: git archive --format=zip --prefix=Zhinsound/ --output=Zhinsound-source.zip HEAD
-      - uses: actions/upload-artifact@v7
+      - uses: ./.github/actions/upload-build
         if: matrix.variant == 'device'
         with:
           name: Zhinsound-source
           path: Zhinsound-source.zip
-          if-no-files-found: error
-          compression-level: 0
+          compression: '0'
       - name: Launch on iPhone SE and Pro Max
         if: matrix.variant == 'simulator'
         run: bash zhinsound-build/review_ios.sh
-      - uses: actions/upload-artifact@v7
+      - uses: ./.github/actions/upload-build
         if: always() && matrix.variant == 'simulator'
         with:
           name: Zhinsound-screens
           path: build/zhin-review/screens
-          if-no-files-found: warn
       - name: Check Kotlin and iOS regression tests
         if: matrix.variant == 'simulator'
         run: ./gradlew :composeApp:iosSimulatorArm64Test -Pnightly=false

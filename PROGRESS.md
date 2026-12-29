@@ -1,5 +1,10 @@
 # Tiến độ Zhinsound iOS
 
+### 56. Kiểm tra iOS bản 25 và chuyển sang bản 26
+
+- [GitHub Actions bản 25](https://github.com/zhengzhin07/Zhinsound/actions/runs/52440859839) đạt các kiểm thử giả lập và iosSimulatorArm64Test. Trong lần chạy với WAV im lặng đã lưu cục bộ, từ lúc chạm đến trạng thái PLAYING là 316 ms, tua tới 12.000 ms rồi lùi 2.000 ms được xác nhận. Cả hai kích thước đều chuyển bài tự động. Cả bỏ qua và xem hết intro đều đạt với video mẫu.
+- Đã kiểm tra gói arm64 bản 25 trên macOS. Bước tạo artifact báo ENOTFOUND, không có bản tải IPA 25. Bản 26 bao gồm toàn bộ thay đổi và thử lại tối đa hai lần khi tải đầu ra lên GitHub. Lỗi ở lần cuối vẫn làm tác vụ thất bại.
+
 ### 55. Zhinsound 1.0.1 · Build 26, kiểm tra nguồn Zing
 
 - 306/306 ca JVM đạt trên Linux gồm 305 ca kiểm thử trong kho và một lần đọc dữ liệu công khai vừa lưu cục bộ. Bảy kịch bản plugin ngoại tuyến đều đạt.
