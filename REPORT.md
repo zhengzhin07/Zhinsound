@@ -1,5 +1,9 @@
 # Báo cáo Zhinsound iOS
 
+### 57. Kiểm tra biên dịch Kotlin/Native
+
+- Lượt đầu bản 26 phát hiện lệnh đóng luồng gzip dùng hàm mở rộng JVM. Đã nhập rõ `okio.use` như các luồng âm thanh hiện có để hỗ trợ cả iOS. Giữ nguyên bộ kiểm thử và số phiên bản.
+
 ### 56. Kiểm tra iOS bản 25 và chuyển sang bản 26
 
 - [GitHub Actions bản 25](https://github.com/zhengzhin07/Zhinsound/actions/runs/52440859839) đạt các kiểm thử giả lập và iosSimulatorArm64Test. Trong lần chạy với WAV im lặng đã lưu cục bộ, từ lúc chạm đến trạng thái PLAYING là 316 ms, tua tới 12.000 ms rồi lùi 2.000 ms được xác nhận. Cả hai kích thước đều chuyển bài tự động. Cả bỏ qua và xem hết intro đều đạt với video mẫu.

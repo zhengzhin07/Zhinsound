@@ -6,6 +6,7 @@ import org.spotube.spotube.core.network.HttpJson
 import okio.Buffer
 import okio.buffer
 import okio.GzipSource
+import okio.use
 
 internal const val ZING_CHART = "https://zingmp3.vn/zing-chart"
 private val linkedData = Regex("""(?is)<script\b[^>]*\btype\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script\s*>""")
