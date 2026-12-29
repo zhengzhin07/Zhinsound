@@ -7,6 +7,12 @@ import kotlinx.coroutines.test.runTest
 import org.spotube.spotube.modules.home.*
 
 class ZhinHomeTest {
+    @Test fun foregroundTapDoesNotWaitForSlowMetadata() = runTest {
+        val song = readVietChart(body).first()
+        assertEquals(song.asChartTrack(), song.forPlayback(180L) { awaitCancellation() })
+        assertEquals(180L, testScheduler.currentTime)
+    }
+
     private val body = """
         {"feed":{"country":"vn","results":[
          {"kind":"songs","name":"Foreign title (feat. Nhạc Việt)","artistName":"Nghệ sĩ Việt","id":"0"},

@@ -45,7 +45,7 @@ internal fun directVisual(url: String?): String? {
 @Composable
 internal fun ZhinPlayer(
     state: PlayerUiState, guest: Boolean, position: Float, controlsCovered: Boolean,
-    onSeek: (Float) -> Unit, onSeekEnd: () -> Unit, onVolume: (Float) -> Unit,
+    onSeek: (Float) -> Unit, onSeekEnd: () -> Unit, onSeekCancel: () -> Unit, onVolume: (Float) -> Unit,
     close: () -> Unit, menu: () -> Unit, artist: (String) -> Unit, shuffle: () -> Unit,
     previous: () -> Unit, play: () -> Unit, next: () -> Unit, repeat: () -> Unit,
     lyrics: () -> Unit, queue: () -> Unit
@@ -132,7 +132,7 @@ internal fun ZhinPlayer(
                     }
                     Spacer(Modifier.height(if (short) 4.dp else 10.dp))
                     ZhinSlider(position, onSeek, stringResource(Res.string.player_seek_label), Modifier.fillMaxWidth(),
-                        onValueChangeFinished = onSeekEnd,
+                        onValueChangeFinished = onSeekEnd, onValueChangeCancelled = onSeekCancel,
                         enabled = state.seekDuration.inWholeMilliseconds > 0,
                         buffered = state.bufferedProgress, height = 6.dp,
                         leading = formatPlayerTime(state.seekDuration * position.toDouble()),

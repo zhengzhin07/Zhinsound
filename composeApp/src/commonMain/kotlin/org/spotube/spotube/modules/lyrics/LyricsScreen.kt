@@ -105,7 +105,10 @@ fun LyricsScreen(
             onBlurChange = viewModel::setBlurInactiveLines,
             onRomanizationChange = viewModel::setShowRomanization,
             onOffsetChange = viewModel::setOffsetMs,
-            onOptionsChange = viewModel::updateLyricsOptions
+            onOptionsChange = viewModel::updateLyricsOptions,
+            recordingId = if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) uiState.recordingId else null,
+            onRecordingOffsetChange = viewModel::setRecordingOffset,
+            onChangeSource = viewModel::tryOtherSource
         )
     }
 

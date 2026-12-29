@@ -1,5 +1,19 @@
 # Tiến độ Zhinsound iOS
 
+### 53. Zhinsound 1.0.1 · Build 25, kết quả cục bộ
+
+- 303/303 kiểm thử JVM trong 38 lớp đạt trên bản sao Linux ngoại tuyến, không bỏ qua ca nào. Lần đầu phát hiện lỗi sao chép đoạn dữ liệu qua ranh giới khối khi nguồn bỏ qua Range. Đã sửa và chạy lại cả nhóm, thêm kiểm tra thanh tua.
+- Kiểm tra cú pháp Swift, tập lệnh và khóa tài nguyên tiếng Việt đạt. Lệnh Gradle toàn dự án trên Linux bị chặn khi Gobley tìm Android NDK. Tiếp tục build iOS và kiểm tra riêng trên macOS.
+- Dữ liệu thử là dữ liệu tổng hợp. Không dùng các số đo này để khẳng định tốc độ của nguồn nhạc trực tuyến.
+
+### 52. Zhinsound 1.0.1 · Build 25, thay đổi đang kiểm tra
+
+- Chạm bất kỳ đâu trên intro để vào app, kể cả khi bật VoiceOver qua thao tác kích hoạt. Nếu không chạm, giữ chuyển cảnh cuối video. Video riêng vẫn nằm ngoài Git.
+- Trang chủ dùng dữ liệu bảng xếp hạng nếu chưa khớp danh mục sau 180 ms. Trang chủ và Tìm kiếm bắt đầu tìm URL khi chọn bài. Sau 250 ms có thể chạy thêm một nguồn âm thanh dự phòng. Mỗi bài có tối đa hai lượt tra đồng thời, chỉ ghi kết quả thắng.
+- Thanh tua giữ vị trí người dùng chọn trong lúc chờ VLC. Hủy thao tác kéo không gửi lệnh tua. Sửa đọc đoạn cuối tệp và nguồn trả cả tệp dù đã yêu cầu một đoạn. Nguồn trực tiếp hoặc không hỗ trợ tua vẫn có giới hạn.
+- Lời bám mốc VLC và dừng khi âm thanh chưa tiến. LRCLIB tra thêm bản khớp tên, nghệ sĩ và thời lượng. Thêm Lyrics.ovh cho lời văn bản khi các nguồn trước không có kết quả. Trong bánh răng của màn Lời bài hát, nhấn + để hiện lời muộn hơn 100 ms riêng từng bài hoặc thử nguồn khác.
+- Đã bổ sung kiểm thử mẫu cho tua, đổi nguồn và thời gian hiển thị lời. Chưa xác nhận trên iPhone thật.
+
 ### 51. Đã xuất Zhinsound 1.0.1 · Build 24
 
 - [GitHub Actions](https://github.com/zhengzhin07/Zhinsound/actions/runs/52416271665) đã hoàn tất cả [đóng gói iPhone](https://github.com/zhengzhin07/Zhinsound/actions/runs/52416271665/job/162140704385) và [mô phỏng](https://github.com/zhengzhin07/Zhinsound/actions/runs/52416271665/job/162140704715). Trong Artifacts có `Zhinsound-source`, `Zhinsound-screens` với 26 ảnh, và `Zhinsound-unsigned-1.0.1-base`. Giải nén gói base một lần để lấy IPA công khai không có video riêng.

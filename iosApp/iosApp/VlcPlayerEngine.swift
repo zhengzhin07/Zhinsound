@@ -57,6 +57,9 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
     private var lastPositionMs: Int64 = 0
     private var awaitingProxyAudio = false
     private var mediaGeneration: UInt = 0
+    private var seekGeneration: UInt = 0
+    private var pendingSeekMs: Int64?
+    private var sentSeek = false
     private var scopedFolder: URL?
     /// The curve last sent from Kotlin, or nil while the equalizer is off.
     private var equalizerCurve: (preamp: Float, gains: [Float])?
@@ -128,6 +131,8 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             }
             self.lastReportedDurationMs = 0
             self.mediaGeneration &+= 1
+            self.seekGeneration &+= 1
+            self.pendingSeekMs = nil
             self.awaitingProxyAudio = mediaUrl.host == "127.0.0.1" && startPositionMs == 0 &&
                 (mediaUrl.path.hasPrefix("/stream/") || mediaUrl.path.hasPrefix("/manifest/"))
             self.player.media = media
@@ -166,9 +171,31 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
 
     func seekTo(positionMs: Int64) {
         onMain {
-            guard !self.released, self.player.isSeekable else { return }
-            self.lastPositionMs = positionMs
-            self.player.time = VLCTime(number: NSNumber(value: positionMs))
+            guard !self.released, !self.explicitStop, !self.reachedEnd else { return }
+            self.seekGeneration &+= 1
+            let generation = self.seekGeneration
+            self.pendingSeekMs = max(0, positionMs)
+            self.sentSeek = false
+            self.applyPendingSeek()
+            // VLC may be playing before the demuxer exposes seekability. Keep only the
+            // newest request during opening. Also sample a paused seek without a callback.
+            for delay in [100, 300, 650, 1100, 1800, 2900] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delay)) { [weak self] in
+                    guard let self, self.seekGeneration == generation, let target = self.pendingSeekMs,
+                          !self.explicitStop, !self.released, !self.reachedEnd else { return }
+                    if delay == 2900 {
+                        self.pendingSeekMs = nil
+                    } else if !self.sentSeek {
+                        self.applyPendingSeek()
+                    } else if delay == 1100, self.player.isSeekable, target > 3000,
+                              let actual = self.player.time.value?.int64Value, actual < 1200,
+                              self.lastReportedDurationMs > target {
+                        // Some demuxers ignore an absolute time seek. Retry by fraction once.
+                        self.player.position = Float(target) / Float(self.lastReportedDurationMs)
+                    }
+                    self.publishMediaTime()
+                }
+            }
         }
     }
 
@@ -298,12 +325,27 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             // Time only advances while playing, whatever the last state notification said.
             if self.player.isPlaying { self.report(.playing) }
             self.reportDuration()
-            if let ms = self.player.time.value?.int64Value, ms >= 0 {
-                if ms > 0 { self.awaitingProxyAudio = false }
-                self.lastPositionMs = ms
-                self.listener?.onTime(positionMs: ms)
-            }
+            self.publishMediaTime()
         }
+    }
+
+    private func applyPendingSeek() {
+        guard let target = pendingSeekMs, !sentSeek, player.isSeekable else { return }
+        sentSeek = true
+        player.time = VLCTime(number: NSNumber(value: target))
+    }
+
+    private func publishMediaTime() {
+        guard !released, !explicitStop, !reachedEnd,
+              let ms = player.time.value?.int64Value, ms >= 0 else { return }
+        if let target = pendingSeekMs {
+            // A queued pre-seek callback can arrive after a second drag in the opposite direction.
+            guard sentSeek, abs(ms - target) <= 800 else { return }
+            pendingSeekMs = nil
+        }
+        if ms > 0 { awaitingProxyAudio = false }
+        lastPositionMs = ms
+        listener?.onTime(positionMs: ms)
     }
 
     // MARK: Internals

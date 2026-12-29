@@ -17,6 +17,7 @@
 
 package org.spotube.spotube
 
+import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -181,8 +182,20 @@ private fun VerifyCatalogServices(scene: String) {
                     val timeline = combine(audio.currentMediaItemFlow, audio.playerStateFlow, audio.positionFlow) { item, status, time ->
                         Triple(item?.url, status, time.inWholeMilliseconds)
                     }
+                    if (sample != null) {
+                        timeline.first { it.first == first && it.second == PlayerState.PLAYING }
+                        val startup = checkNotNull(org.spotube.spotube.modules.home.reviewTap).elapsedNow().inWholeMilliseconds
+                        timeline.first { it.first == first && it.second == PlayerState.PLAYING && it.third > 200 }
+                        suspend fun confirmSeek(ms: Long): Long = withTimeout(4500L) {
+                            audio.seekTo(ms.milliseconds)
+                            timeline.first { it.first == first && it.second == PlayerState.PLAYING &&
+                                it.third in (ms - 600)..(ms + 1500) }.third
+                        }
+                        val forward = confirmSeek(12000L)
+                        val backward = confirmSeek(2000L)
+                        return@withTimeout "tap=played proxyPort=$port startupMs=$startup forwardMs=$forward backMs=$backward"
+                    }
                     timeline.first { it.first == first && it.second == PlayerState.PLAYING && it.third > 200 }
-                    if (sample != null) return@withTimeout "tap=played proxyPort=$port"
                     timeline.first { it.first == second && it.second == PlayerState.PLAYING && it.third in 200L..3_999L }
                     val intervals = mutableListOf<Long>()
                     var prev = androidx.compose.runtime.withFrameNanos { it }

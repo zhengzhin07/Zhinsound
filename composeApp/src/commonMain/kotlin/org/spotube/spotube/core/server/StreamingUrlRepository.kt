@@ -268,8 +268,27 @@ class StreamingUrlRepository(
         val id = track.id
         fun current() = manager.selectedAudioPlugin.value?.pluginId == selected &&
             (!rejectCurrent || (audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack)?.track == track)
-        return rotation(id, selected).resolve(providers, rejectCurrent, ::current, rejectedUrl) { plugin ->
-            if (!force) getCachedStreamUrl(id, format, quality, plugin.id)?.let { return@resolve it }
+        suspend fun commit(plugin: PluginEntry, result: ZhinResolved) {
+            val resolved = result.match ?: return
+            val stream = resolved.stream
+            val info = result.info
+            if (resolved.candidates.isNotEmpty()) cacheAlternatives(id, resolved.candidates, plugin.id)
+            // Do not overwrite a user's preferred match with a temporary backup.
+            if (plugin.id == selected && result.savedId != resolved.recording.id) {
+                try {
+                    matchedTracksRepository.saveTrackSource(track, resolved.recording.toBasic(), plugin.id)
+                } catch (failure: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    logger.w(failure) { "Failed to persist match for $id" }
+                }
+            }
+            cacheStreamInfo(id, info, format, quality, resolved.recording, stream, plugin.id)
+            noteResolved(id, plugin.id, info)
+        }
+        return rotation(id, selected).resolve<ZhinResolved>(
+            providers, rejectCurrent, ::current, rejectedUrl, overlap = true, chosen = ::commit
+        ) { plugin ->
+            if (!force) getCachedStreamUrl(id, format, quality, plugin.id)?.let { return@resolve ZhinResolved(it) }
             if (!manager.hasProviderSetup(plugin)) return@resolve null
             val saved = try {
                 matchedTracksRepository.getTrackSource(track, plugin.id)
@@ -283,22 +302,8 @@ class StreamingUrlRepository(
             } ?: return@resolve null
             currentCoroutineContext().ensureActive()
             if (!current()) return@resolve null
-            val stream = resolved.stream
-            val info = stream.toStreamInfo()
-            if (resolved.candidates.isNotEmpty()) cacheAlternatives(id, resolved.candidates, plugin.id)
-            // Do not overwrite a user's preferred match with a temporary backup.
-            if (plugin.id == selected && saved?.id != resolved.recording.id) {
-                try {
-                    matchedTracksRepository.saveTrackSource(track, resolved.recording.toBasic(), plugin.id)
-                } catch (failure: Exception) {
-                    currentCoroutineContext().ensureActive()
-                    logger.w(failure) { "Failed to persist match for $id" }
-                }
-            }
-            cacheStreamInfo(id, info, format, quality, resolved.recording, stream, plugin.id)
-            noteResolved(id, plugin.id, info)
-            info
-        }.also { if (it == null) noteResolved(id, selected, null) }
+            ZhinResolved(resolved.stream.toStreamInfo(), resolved, saved?.id)
+        }?.info.also { if (it == null && current()) noteResolved(id, selected, null) }
     }
 
     /** Reject only the failed URL. Do not evict a newer match found by another VLC request. */

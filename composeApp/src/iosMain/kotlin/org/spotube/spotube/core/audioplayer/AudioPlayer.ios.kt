@@ -301,9 +301,10 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
                 position.inWholeMilliseconds.coerceAtLeast(0)
             }
             if (engineHasMedia) {
+                // A stream may not be seekable yet. Only VLC's confirmed time may move lyrics,
+                // the media session and crossfade, never the requested scrubber position.
                 engine.seekTo(targetMs)
-                // Crossfade reads the extrapolated clock: don't let it run on from before the seek.
-                positionClock.report(targetMs)
+                return
             } else {
                 pendingStartMs = targetMs
             }

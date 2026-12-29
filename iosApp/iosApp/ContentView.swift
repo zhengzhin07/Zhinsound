@@ -334,7 +334,7 @@ struct ContentView: View {
     // Once per launch; returning from the background does not replay it.
     @State private var intro: Bool = {
         #if DEBUG && targetEnvironment(simulator)
-        if let scene = UserDefaults.standard.string(forKey: "ZhinReview") { return scene == "first" }
+        if let scene = UserDefaults.standard.string(forKey: "ZhinReview") { return scene == "first" || scene == "tap" }
         #endif
         return true
     }()

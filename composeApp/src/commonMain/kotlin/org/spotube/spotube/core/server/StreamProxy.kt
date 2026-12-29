@@ -726,10 +726,52 @@ internal class StreamProxy(
                     "acceptRanges=${downstreamHeaders[HttpHeaders.AcceptRanges]}"
         }
 
+        // Some progressive sources answer a nonzero Range with a full 200. Sending
+        // that body unchanged makes VLC restart at byte zero. Only slice known-size,
+        // unencoded responses, never a changed If-Range entity or a live stream.
+        val canSlice = upstream.status == HttpStatusCode.OK && downstreamContentLength != null &&
+            downstreamContentLength > 0 && downstreamHeaders[HttpHeaders.ContentRange] == null &&
+            (downstreamHeaders[HttpHeaders.ContentEncoding] ?: "identity").equals("identity", true) &&
+            call.request.headers[HttpHeaders.IfRange] == null
+        val requested = call.request.headers[HttpHeaders.Range]
+        val total = downstreamContentLength ?: 0L
+        if (canSlice && requested != null && requestMethod == HttpMethod.Get && requested != "bytes=0-") {
+            val range = parseRange(requested, total)
+            if (range == null) {
+                call.respond(object : OutgoingContent.NoContent() {
+                    override val status = HttpStatusCode.RequestedRangeNotSatisfiable
+                    override val headers = HeadersBuilder().apply {
+                        append(HttpHeaders.ContentRange, "bytes */$total")
+                    }.build()
+                })
+                return
+            }
+            val (start, end) = range
+            call.respond(object : OutgoingContent.WriteChannelContent() {
+                override val status = HttpStatusCode.PartialContent
+                override val contentLength = end - start + 1
+                override val contentType = downstreamHeaders[HttpHeaders.ContentType]?.let(ContentType.Companion::parse)
+                override val headers = HeadersBuilder().apply {
+                    append(HttpHeaders.AcceptRanges, "bytes")
+                    append(HttpHeaders.ContentRange, "bytes $start-$end/$total")
+                }.build()
+                override suspend fun writeTo(channel: io.ktor.utils.io.ByteWriteChannel) {
+                    upstream.bodyAsChannel().copyRequestedBytes(channel, start, end)
+                }
+            })
+            return
+        }
+        val playerHeaders = downstreamHeaders.passthroughForPlayer().let { headers ->
+            if (!canSlice) headers else HeadersBuilder().apply {
+                appendAll(headers)
+                set(HttpHeaders.AcceptRanges, "bytes")
+            }.build()
+        }
+
         if (requestMethod == HttpMethod.Head) {
             call.respond(object : OutgoingContent.NoContent() {
                 override val status: HttpStatusCode = upstream.status
-                override val headers: Headers = downstreamHeaders.passthroughForPlayer()
+                override val headers: Headers = playerHeaders
                 override val contentLength: Long? = downstreamContentLength
             })
             return
@@ -772,7 +814,7 @@ internal class StreamProxy(
         try {
             call.respond(object : OutgoingContent.WriteChannelContent() {
                 override val status: HttpStatusCode = upstream.status
-                override val headers: Headers = downstreamHeaders.passthroughForPlayer()
+                override val headers: Headers = playerHeaders
                 override val contentLength: Long? = downstreamContentLength
                 override val contentType: ContentType? =
                     downstreamHeaders[HttpHeaders.ContentType]?.let(ContentType.Companion::parse)
@@ -1031,3 +1073,21 @@ internal fun wholeFileRangeTotal(contentRange: String?): Long? {
 /** Whether a `Range` request header asks for the file from its first byte (`bytes=0-...`). */
 internal fun wholeFileRangeRequest(range: String): Boolean =
     range.trim().removePrefix("bytes=").trim().startsWith("0-")
+
+/** Bound memory even when an origin ignores Range near the end of a long recording. */
+internal suspend fun io.ktor.utils.io.ByteReadChannel.copyRequestedBytes(
+    destination: io.ktor.utils.io.ByteWriteChannel, start: Long, end: Long
+) {
+    require(start >= 0L && end >= start && end < Long.MAX_VALUE)
+    var at = 0L
+    val buffer = ByteArray(32 * 1024)
+    while (at <= end) {
+        val count = readAvailable(buffer, 0, minOf(buffer.size.toLong(), end - at + 1).toInt())
+        check(count >= 0) { "Incomplete upstream byte range" }
+        val offset = (start - at).coerceIn(0L, count.toLong()).toInt()
+        // This Ktor version uses an exclusive end index. Keep the inexpensive full-block path.
+        if (offset == 0) destination.writeFully(buffer, 0, count)
+        else if (offset < count) destination.writeFully(buffer.copyOfRange(offset, count))
+        at += count
+    }
+}

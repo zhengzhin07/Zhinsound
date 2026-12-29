@@ -424,7 +424,8 @@ val sharedModules = module {
         org.spotube.spotube.core.audioplayer.TrackPreloader(
             audioPlayer = get(),
             queue = get(),
-            streamingUrlRepository = get())
+            streamingUrlRepository = get(),
+            cacheManager = get())
     } withOptions { createdAtStart() }
     single { TrackAnalysisRepository(get<Database>().trackAnalysisDataStore) }
     single { TrackAnalysisService(get(), get(), get(), get(), get(), get()) } withOptions { createdAtStart() }

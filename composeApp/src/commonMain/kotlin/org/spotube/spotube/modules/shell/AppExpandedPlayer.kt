@@ -446,14 +446,16 @@ fun AppExpandedPlayer(
         val info = AppComponents.slot(PlayersSlots.ExpandedPlayerInfo)[AppState.Default]
         val transport = AppComponents.slot(PlayersSlots.ExpandedPlayerTransport)[AppState.Default]
         if (org.spotube.spotube.core.ui.component.LocalZhin.current != null) {
+            val scrub = rememberZhinScrub(playerUiState, audioPlayer)
             ZhinPlayer(
-                state = playerUiState, guest = isJamGuest, position = visiblePosition,
+                state = playerUiState, guest = isJamGuest, position = scrub.display(playerUiState.progress),
                 controlsCovered = playerOptionsUiState.run {
                     isMoreOptionsSheetOpen || isMoreOptionsMenuOpen || isSleepTimerDialogOpen ||
                         isEqualizerOpen || trackDetails != null
                 },
-                onSeek = { seekProgress = it; isSeeking = true },
-                onSeekEnd = { isSeeking = false; onSeekFinished() },
+                onSeek = { scrub.drag = it },
+                onSeekEnd = { scrub.drag?.let(scrub::commit) },
+                onSeekCancel = { scrub.drag = null },
                 onVolume = { volume -> scope.launch { audioPlayer.setVolume(volume) } },
                 close = onCollapse, menu = playerOptionsViewModel::showMoreOptionsSheet,
                 artist = { id -> navigationCommands.navigateTo(Routes.Artist(id)); onCollapse() },

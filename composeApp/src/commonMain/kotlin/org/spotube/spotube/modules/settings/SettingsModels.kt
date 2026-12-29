@@ -159,7 +159,8 @@ data class LyricsSettings(
     val springAnimations: Boolean = true,
     val showBackgroundVocals: Boolean = true,
     val interludeDots: Boolean = true,
-    val centerAligned: Boolean = false)
+    val centerAligned: Boolean = false,
+    val recordingOffsetsMs: Map<String, Int> = emptyMap())
 
 val LYRICS_SIZE_RANGE = 60..200
 val LYRICS_OFFSET_RANGE = -3_000..3_000

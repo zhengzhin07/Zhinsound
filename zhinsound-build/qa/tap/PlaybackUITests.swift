@@ -9,6 +9,11 @@ final class PlaybackUITests: XCTestCase {
         app.launchArguments = ["-ZhinReview", "tap", "-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN"]
         app.launch()
         let elements = app.descendants(matching: .any)
+        let intro = elements.matching(identifier: "zhin-skip-intro").firstMatch
+        XCTAssertTrue(intro.waitForExistence(timeout: 5))
+        intro.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.3)).tap()
+        let removed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: intro)
+        wait(for: [removed], timeout: 3)
         let button = elements.matching(identifier: "zhin-play-button").firstMatch
         let song = elements.matching(NSPredicate(format: "label CONTAINS %@", "Kiểm tra phát")).firstMatch
         // Compose accessibility sometimes merges the title and the play button into the card.
@@ -21,6 +26,8 @@ final class PlaybackUITests: XCTestCase {
         let expanded = elements.matching(identifier: "zhin-player-lyrics").firstMatch
         let title = elements.matching(identifier: "zhin-now-playing-title").firstMatch
         XCTAssertTrue(expanded.waitForExistence(timeout: 12) || title.exists)
+        // Keep the tested process foregrounded while its VLC probe confirms both seeks.
+        Thread.sleep(forTimeInterval: 3)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.lifetime = .keepAlways
         add(shot)

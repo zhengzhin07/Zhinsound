@@ -62,10 +62,13 @@ class TrackPreloader(
         audioPlayer: AudioPlayerInterface,
         queue: AudioPlayerQueue,
         streamingUrlRepository: StreamingUrlRepository,
+        cacheManager: org.spotube.spotube.core.server.CacheManager? = null,
     ) : this(
         audioPlayer = audioPlayer,
         queue = queue,
-        resolveTrack = { track -> streamingUrlRepository.resolveStreamInfo(track) }
+        resolveTrack = { track ->
+            if (cacheManager?.canPlayFromCache(track.id) != true) streamingUrlRepository.resolveStreamInfo(track)
+        }
     )
 
     private val logger by injectLogger<TrackPreloader>()

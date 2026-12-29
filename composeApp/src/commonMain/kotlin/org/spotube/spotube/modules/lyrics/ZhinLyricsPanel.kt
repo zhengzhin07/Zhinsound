@@ -81,6 +81,8 @@ private fun LyricsControls() {
     val scope = rememberCoroutineScope()
     val playing = state.isPlaying || state.isBuffering
     val guest = role == JamRole.Guest
+    val scrub = org.spotube.spotube.modules.shell.rememberZhinScrub(state, audio)
+    val position = scrub.display(state.progress)
     val host = LocalZhin.current as? ZhinLyricsHost
     if (host != null) {
         val labels = listOf(stringResource(Res.string.player_previous_content_description),
@@ -89,7 +91,7 @@ private fun LyricsControls() {
         key(state.currentQueueEntry) {
             host.LyricsControls(
                 Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = 18.dp).height(110.dp),
-                labels, playing, guest, state.progress, state.bufferedProgress, state.seekDuration.inWholeMilliseconds,
+                labels, playing, guest, position, state.bufferedProgress, state.seekDuration.inWholeMilliseconds,
                 onAction = { code ->
                     scope.launch {
                         when (code) {
@@ -101,21 +103,17 @@ private fun LyricsControls() {
                 },
                 onSeek = { value ->
                     if (!guest && state.seekDuration.inWholeMilliseconds > 0)
-                        scope.launch { audio.seekTo(state.seekDuration * value.coerceIn(0f, 1f).toDouble()) }
+                        scrub.commit(value)
                 })
         }
         Spacer(Modifier.height(8.dp))
         return
     }
-    var drag by remember(state.currentQueueEntry) { mutableStateOf<Float?>(null) }
-    val position = drag ?: state.progress
     Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        ZhinSlider(position, { drag = it }, stringResource(Res.string.player_seek_label), Modifier.fillMaxWidth(),
-            onValueChangeFinished = {
-                drag?.let { value -> scope.launch { audio.seekTo(state.seekDuration * value.toDouble()) } }
-                drag = null
-            },
+        ZhinSlider(position, { scrub.drag = it }, stringResource(Res.string.player_seek_label), Modifier.fillMaxWidth(),
+            onValueChangeFinished = { scrub.drag?.let(scrub::commit) },
+            onValueChangeCancelled = { scrub.drag = null },
             enabled = state.seekDuration.inWholeMilliseconds > 0 && !guest,
             buffered = state.bufferedProgress, height = 34.dp,
             leading = formatPlayerTime(state.seekDuration * position.toDouble()),

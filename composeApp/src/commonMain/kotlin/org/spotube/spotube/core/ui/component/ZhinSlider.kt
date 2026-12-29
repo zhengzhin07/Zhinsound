@@ -34,6 +34,7 @@ internal fun ZhinSlider(
     label: String,
     modifier: Modifier = Modifier,
     onValueChangeFinished: () -> Unit = {},
+    onValueChangeCancelled: () -> Unit = {},
     enabled: Boolean = true,
     buffered: Float = 0f,
     height: Dp = 44.dp,
@@ -47,6 +48,7 @@ internal fun ZhinSlider(
     var width by remember { mutableFloatStateOf(0f) }
     val change by rememberUpdatedState(onValueChange)
     val finish by rememberUpdatedState(onValueChangeFinished)
+    val cancel by rememberUpdatedState(onValueChangeCancelled)
     val grow by animateDpAsState(if (dragging) 6.dp else 0.dp,
         if (LocalZhin.current?.reduceMotion == true) snap() else spring(dampingRatio = .7f, stiffness = 500f))
     fun fraction(x: Float) = if (width > 0f) (x / width).coerceIn(0f, 1f) else 0f
@@ -69,7 +71,7 @@ internal fun ZhinSlider(
             if (enabled) detectHorizontalDragGestures(
                 onDragStart = { dragging = true; change(fraction(it.x)) },
                 onDragEnd = { dragging = false; finish() },
-                onDragCancel = { dragging = false; finish() }
+                onDragCancel = { dragging = false; cancel() }
             ) { event, _ ->
                 event.consume()
                 change(fraction(event.position.x))

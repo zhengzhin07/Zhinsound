@@ -24,6 +24,9 @@ import org.spotube.spotube.modules.plugin.PluginManager
 
 internal enum class ChartNotice { Unavailable, Offline, Blocked, NoMatch, PlaybackError }
 
+internal var reviewTap: kotlin.time.TimeSource.Monotonic.ValueTimeMark? = null
+    private set
+
 internal data class VietHomeState(
     val loading: Boolean = true,
     val songs: List<ChartSong> = emptyList(),
@@ -46,6 +49,7 @@ internal class VietHomeViewModel(
     private val audio: AudioPlayerInterface,
     private val remote: RemotePlaybackController,
     private val jam: JamRoomService,
+    private val preloader: org.spotube.spotube.core.audioplayer.TrackPreloader,
     private val blocked: BlacklistRepository
 ) : ViewModel() {
     private val mutable = MutableStateFlow(VietHomeState())
@@ -97,6 +101,7 @@ internal class VietHomeViewModel(
 
     fun pick(song: ChartSong, enqueue: Boolean = false, lookupCatalog: Boolean = true, onResume: () -> Unit = {}) {
         if (action?.isActive == true && mutable.value.pending == song.id) return
+        if (!lookupCatalog) reviewTap = kotlin.time.TimeSource.Monotonic.markNow()
         action?.cancel()
         action = viewModelScope.launch {
             mutable.update { it.copy(pending = song.id, notice = null, acknowledged = null) }
@@ -112,7 +117,9 @@ internal class VietHomeViewModel(
                 val service = plugins.selectedMetadataPlugin.value
                 val localPlayback = jam.role.value != JamRole.Guest && !enqueue
                 val track = if (zhinIOS && localPlayback) {
-                    song.forPlayback {
+                    val queued = queue.queueFlow.value.filterIsInstance<QueueEntry.StreamingTrack>()
+                        .firstOrNull { currentSong(listOf(song), it) == song.id }
+                    queued?.track ?: song.forPlayback(180L) {
                         if (service == null || !lookupCatalog) null else resolve(plugins, service, song)
                     }
                 } else {
@@ -135,6 +142,7 @@ internal class VietHomeViewModel(
                     jam.role.value == JamRole.Guest -> remote.addTrackToJam(track)
                     enqueue -> remote.requestTrackAddToQueue(track)
                     else -> {
+                        if (zhinIOS && lookupCatalog) preloader.warmTrack(track)
                         val next = if (service == null || !lookupCatalog) null
                             else chartContinuation(mutable.value.songs, song, track, service, plugins, blocked, jam)
                         queue.loadLazy(listOf(QueueEntry.StreamingTrack(track, url = "")), autoPlay = true, pager = next)

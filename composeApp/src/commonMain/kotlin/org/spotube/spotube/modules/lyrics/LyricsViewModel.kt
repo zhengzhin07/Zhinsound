@@ -33,6 +33,10 @@ import org.spotube.spotube.modules.settings.LyricsSettings
 import org.spotube.spotube.modules.settings.UserSettingsStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import org.spotube.spotube.core.network.HttpClientFactory
+import org.spotube.spotube.modules.plugin.zhinIOS
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -70,6 +74,7 @@ data class LyricsUiState(
     val isSynced: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
+    val recordingId: String? = null,
     val trackTitle: String = "",
     val trackArtists: String = "",
     val coverUrl: String = "",
@@ -93,12 +98,13 @@ private data class LoadedLyrics(
     val error: String? = null,
 )
 
-private data class TrackHeader(val title: String = "", val artists: String = "", val coverUrl: String = "")
+private data class TrackHeader(val title: String = "", val artists: String = "", val coverUrl: String = "", val id: String? = null)
 
 class LyricsViewModel(
     private val pluginManager: PluginManager,
     private val audioPlayer: AudioPlayerInterface,
     private val audioPlayerQueue: AudioPlayerQueue,
+    private val clients: HttpClientFactory,
     private val settingsStore: UserSettingsStore) : ViewModel() {
 
     private val loaded = MutableStateFlow(LoadedLyrics())
@@ -109,8 +115,8 @@ class LyricsViewModel(
         .distinctUntilChanged()
 
     /** Lyrics time from the player's last report, offset by the user's setting. */
-    private val lyricsPosition = combine(audioPlayer.positionFlow, lyricsSettings) { position, settings ->
-        position.inWholeMilliseconds - settings.offsetMs
+    private val lyricsPosition = combine(audioPlayer.positionFlow, lyricsSettings, header) { position, settings, head ->
+        position.inWholeMilliseconds - settings.timingOffset(head.id)
     }
 
     /** Clock anchor for frame-accurate highlighting; changes on each position report. */
@@ -147,6 +153,7 @@ class LyricsViewModel(
             isSynced = lyrics.isSynced,
             isLoading = lyrics.isLoading,
             error = lyrics.error,
+            recordingId = head.id,
             trackTitle = head.title,
             trackArtists = head.artists,
             coverUrl = head.coverUrl,
@@ -160,6 +167,17 @@ class LyricsViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LyricsUiState())
 
     private var currentTrackId: String? = null
+    private var libraryFirst = false
+    private var lookupDuration = 0L
+
+    fun tryOtherSource() {
+        libraryFirst = !libraryFirst
+        loadLyrics(forceReload = true)
+    }
+
+    fun setRecordingOffset(id: String, ms: Int) {
+        if (id == header.value.id) updateLyricsSettings { withRecordingOffset(id, ms) }
+    }
     private var lyricRequest: Job? = null
 
     /** Applies a change to the lyrics preferences (the toggles of the options sheet). */
@@ -187,22 +205,22 @@ class LyricsViewModel(
 
     fun loadLyrics(forceReload: Boolean = false) {
         val entry = audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack ?: return
-        val track = entry.track
+        val duration = audioPlayer.durationFlow.value.inWholeMilliseconds
+        val track = if (zhinIOS && duration > 0 && currentTrackId == entry.track.id)
+            entry.track.copy(durationMs = duration) else entry.track
         if (!forceReload && currentTrackId == track.id &&
             (loaded.value.isLoading || loaded.value.lines.isNotEmpty())) return
         lyricRequest?.cancel()
+        if (currentTrackId != track.id) libraryFirst = false
         currentTrackId = track.id
+        lookupDuration = track.durationMs
         loaded.value = LoadedLyrics(isLoading = true)
         lyricRequest = viewModelScope.launch {
             val plugin = pluginManager.selectedLyricsPlugin.value
             fun current() = pluginManager.selectedLyricsPlugin.value === plugin &&
                 (audioPlayerQueue.currentQueueEntryFlow.value as? QueueEntry.StreamingTrack)?.track?.id == track.id
             try {
-                if (plugin == null) {
-                    loaded.value = LoadedLyrics()
-                    return@launch
-                }
-                val lyrics = pluginManager.loadTrackLyrics(plugin, track, ::current)
+                val lyrics = pluginManager.loadTrackLyrics(plugin, track, clients, libraryFirst, ::current)
                 ensureActive()
                 if (!current()) return@launch
                 val synced = lyrics?.syncedLyrics?.sortedBy { it.time }
@@ -237,6 +255,7 @@ class LyricsViewModel(
                 if (entry is QueueEntry.StreamingTrack) {
                     val track = entry.track
                     header.value = TrackHeader(
+                        id = track.id,
                         title = track.title,
                         artists = track.artists.joinToString(", ") { artist -> artist.name },
                         coverUrl = (track.thumbnails.orEmpty() + track.album?.thumbnails.orEmpty())
@@ -254,6 +273,16 @@ class LyricsViewModel(
                 }
             }
         }
+        // Chart entries may have no duration until VLC opens the actual recording.
+        if (zhinIOS) viewModelScope.launch {
+            combine(header, audioPlayer.durationFlow) { h, duration -> h.id to duration.inWholeMilliseconds }
+                .collectLatest { (id, ms) ->
+                    if (id == null || ms <= 0) return@collectLatest
+                    delay(550)
+                    if (id == currentTrackId && kotlin.math.abs(lookupDuration - ms) > 2000L)
+                        loadLyrics(forceReload = true)
+                }
+        }
         // Switching the lyrics source reloads the current track's lyrics.
         viewModelScope.launch {
             var first = true
@@ -266,7 +295,7 @@ class LyricsViewModel(
     /** Seeks to lyrics time [timeMs] (the user's offset is added back). */
     fun seekToMs(timeMs: Long) {
         viewModelScope.launch {
-            val offset = settingsStore.userSettings.value.lyrics.offsetMs
+            val offset = settingsStore.userSettings.value.lyrics.timingOffset(header.value.id)
             audioPlayer.seekTo((timeMs + offset).coerceAtLeast(0).milliseconds)
         }
     }

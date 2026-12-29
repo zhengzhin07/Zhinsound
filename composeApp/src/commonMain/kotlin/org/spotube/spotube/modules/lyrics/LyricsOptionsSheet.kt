@@ -68,6 +68,9 @@ import spotube.composeapp.generated.resources.lyrics_option_size_value
 import spotube.composeapp.generated.resources.lyrics_option_springs
 import spotube.composeapp.generated.resources.lyrics_option_springs_desc
 import spotube.composeapp.generated.resources.lyrics_options_title
+import spotube.composeapp.generated.resources.lyrics_song_offset
+import spotube.composeapp.generated.resources.lyrics_song_explain
+import spotube.composeapp.generated.resources.lyrics_switch_provider
 
 private const val SIZE_STEP = 10
 private const val OFFSET_STEP = 100
@@ -82,6 +85,9 @@ fun LyricsOptionsSheet(
     onRomanizationChange: (Boolean) -> Unit,
     onOffsetChange: (Int) -> Unit,
     onOptionsChange: (LyricsSettings.() -> LyricsSettings) -> Unit,
+    recordingId: String? = null,
+    onRecordingOffsetChange: (String, Int) -> Unit = { _, _ -> },
+    onChangeSource: (() -> Unit)? = null,
 ) {
     val title = stringResource(Res.string.lyrics_options_title)
     AdaptiveDialogBottomSheet(
@@ -97,6 +103,20 @@ fun LyricsOptionsSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (recordingId != null) {
+                val offset = settings.recordingOffsetsMs[recordingId] ?: 0
+                Stepper(
+                    label = stringResource(Res.string.lyrics_song_offset),
+                    value = stringResource(Res.string.lyrics_option_offset_value, offset),
+                    onMinus = { onRecordingOffsetChange(recordingId, offset - OFFSET_STEP) },
+                    onPlus = { onRecordingOffsetChange(recordingId, offset + OFFSET_STEP) },
+                    onReset = { onRecordingOffsetChange(recordingId, 0) }
+                )
+                Text(stringResource(Res.string.lyrics_song_explain), style = AppTheme.typography.bodyMedium)
+                if (onChangeSource != null) MillenniumButton(
+                    onClick = { onDismiss(); onChangeSource() }, style = MillenniumButtonStyle.Secondary
+                ) { Text(stringResource(Res.string.lyrics_switch_provider)) }
+            }
             Stepper(
                 label = stringResource(Res.string.lyrics_option_size),
                 value = stringResource(Res.string.lyrics_option_size_value, settings.sizePercent),

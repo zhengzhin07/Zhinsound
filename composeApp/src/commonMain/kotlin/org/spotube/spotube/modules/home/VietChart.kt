@@ -52,8 +52,8 @@ internal fun ChartSong.asChartTrack(): MetadataTrack {
     )
 }
 
-internal suspend fun ChartSong.forPlayback(lookup: suspend () -> MetadataTrack?): MetadataTrack =
-    org.spotube.spotube.modules.plugin.boundedLookup(3500) { lookup() } ?: asChartTrack()
+internal suspend fun ChartSong.forPlayback(budgetMs: Long = 3500, lookup: suspend () -> MetadataTrack?): MetadataTrack =
+    org.spotube.spotube.modules.plugin.boundedLookup(budgetMs) { lookup() } ?: asChartTrack()
 
 private val variant = Regex("""\b(cover|karaoke|lofi|sped up|slowed|remix|instrumental|live|nightcore|piano|acoustic)\b""", RegexOption.IGNORE_CASE)
 private val credits = Regex("""\s*[\[(](?:feat(?:uring)?\.?|ft\.?|official|lyrics?|visualizer|music video|from\s|.*soundtrack).*""", RegexOption.IGNORE_CASE)

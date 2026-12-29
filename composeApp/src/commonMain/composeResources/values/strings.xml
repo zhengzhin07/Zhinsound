@@ -1616,4 +1616,7 @@
     <string name="zhin_already_installed">Already included.</string>
     <string name="zhin_video">Video</string>
     <string name="zhin_cover">Artwork</string>
+    <string name="lyrics_song_offset">Delay for this track</string>
+    <string name="lyrics_song_explain">If lyrics appear early, tap + to delay them. Each step is 0.1 seconds.</string>
+    <string name="lyrics_switch_provider">Try another lyrics source</string>
 </resources>

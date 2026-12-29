@@ -10,6 +10,37 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.modules.plugin.*
 
 class ZhinAudioRotationTest {
+    @Test fun overlappingResolversOnlyPublishWinner() = runTest {
+        var cancelled = false
+        val stored = mutableListOf<String>()
+        val result = ZhinAudioRotation().resolve<String>(providers, false, { true }, overlap = true,
+            chosen = { entry, _ -> stored += entry.id }) {
+            if (it == cloud) try { awaitCancellation() } finally { cancelled = true }
+            delay(40)
+            "ready"
+        }
+        assertEquals("ready", result)
+        assertEquals(listOf(providers[1].id), stored)
+        assertTrue(cancelled)
+        assertEquals(290L, testScheduler.currentTime)
+    }
+
+    @Test fun overlapDoesNotDuplicateFastHitsOrExceedTwoLookups() = runTest {
+        var calls = 0
+        ZhinAudioRotation().resolve(providers, false, { true }, overlap = true) { calls++; "hit" }
+        assertEquals(1, calls)
+        var running = 0
+        var max = 0
+        ZhinAudioRotation().resolve<String>(providers, false, { true }, overlap = true) {
+            running++
+            max = maxOf(max, running)
+            delay(900)
+            running--
+            null
+        }
+        assertEquals(2, max)
+    }
+
     private val cloud = NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN.copy(name = "SoundCloud Audio", author = "artemkaVG")
     private val another = cloud.copy(author = "custom")
     private val providers = listOf(cloud, cloud.copy(name = "YouTube Audio", author = "mklamaral"),

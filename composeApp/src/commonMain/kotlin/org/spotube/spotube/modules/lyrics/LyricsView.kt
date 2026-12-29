@@ -16,6 +16,7 @@
  */
 
 package org.spotube.spotube.modules.lyrics
+import org.spotube.spotube.core.ui.component.LocalZhin
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
@@ -104,6 +105,7 @@ import com.composeunstyled.Text
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.millennium.composables.MillenniumButton
@@ -364,9 +366,22 @@ private fun lyricsTextStyles(fontSize: TextUnit, color: Color, emPx: Float, base
  */
 @Composable
 private fun rememberLyricsTime(clock: StateFlow<LyricsClockAnchor>, enabled: Boolean): State<Long> {
-    val time = remember { mutableLongStateOf(clock.value.nowMs()) }
-    LaunchedEffect(clock, enabled) {
+    val confirmed = LocalZhin.current != null
+    val time = remember(clock) { mutableLongStateOf(if (confirmed) clock.value.positionMs else clock.value.nowMs()) }
+    LaunchedEffect(clock, enabled, confirmed) {
         if (!enabled) return@LaunchedEffect
+        if (confirmed) {
+            clock.collectLatest { anchor ->
+                val from = time.longValue
+                val to = anchor.positionMs
+                do {
+                    val elapsed = anchor.mark.elapsedNow().inWholeMilliseconds
+                    time.longValue = confirmedLyricMs(from, to, elapsed, anchor.playing)
+                    if (time.longValue != to) withFrameNanos { }
+                } while (time.longValue != to)
+            }
+            return@LaunchedEffect
+        }
         var latest = clock.value
         val changed = Channel<Unit>(Channel.CONFLATED)
         launch {

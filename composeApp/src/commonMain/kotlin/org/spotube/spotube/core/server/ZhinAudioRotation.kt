@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.spotube.spotube.core.server
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.onTimeout
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
@@ -41,11 +47,14 @@ internal class ZhinAudioRotation {
     private var updated = TimeSource.Monotonic.markNow()
     private var usedCatalog = false
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     suspend fun <T : Any> resolve(
         providers: List<PluginEntry>,
         rejectCurrent: Boolean,
         stillValid: () -> Boolean,
         rejectedUrl: String? = null,
+        overlap: Boolean = false,
+        chosen: suspend (PluginEntry, T) -> Unit = { _, _ -> },
         lookup: suspend (PluginEntry) -> T?
     ): T? = lock.withLock {
         if (!stillValid()) return@withLock null
@@ -62,23 +71,57 @@ internal class ZhinAudioRotation {
             active = null
         }
         if (exhausted) return@withLock null
-        for (entry in providers.sortedBy { if (it.id == active) 0 else 1 }) {
-            if (entry.id in failed) continue
-            currentCoroutineContext().ensureActive()
-            if (!stillValid()) return@withLock null
-            // Starting the temporary service, matching and resolving the stream share this budget.
-            val result = boundedLookup(5500L) {
-                lookup(entry)
+        val candidates = providers.filterNot { it.id in failed }.sortedBy { if (it.id == active) 0 else 1 }
+        val winner = coroutineScope {
+            val results = Channel<Pair<PluginEntry, T?>>(Channel.UNLIMITED)
+            val running = mutableMapOf<String, Job>()
+            var next = 0
+            fun start() {
+                val entry = candidates[next++]
+                running[entry.id] = launch {
+                    val result = boundedLookup(5500L) { lookup(entry) }
+                    results.send(entry to result)
+                }
             }
-            currentCoroutineContext().ensureActive()
-            if (!stillValid()) return@withLock null
-            if (result != null) {
-                active = entry.id
-                activeUrl = (result as? StreamInfo)?.url
-                updated = TimeSource.Monotonic.markNow()
-                return@withLock result
+            try {
+                if (candidates.isNotEmpty()) start()
+                while (running.isNotEmpty() && stillValid()) {
+                    // Fast hits cost a single request. Give a slow provider a head start, then
+                    // allow one backup. Never save candidates until the winner is known.
+                    val event = if (overlap && running.size == 1 && next < candidates.size)
+                        select<Pair<PluginEntry, T?>?> {
+                            results.onReceive { it }
+                            onTimeout(250L) { null }
+                        } else results.receive()
+                    if (event == null) {
+                        start()
+                        continue
+                    }
+                    val (entry, result) = event
+                    running.remove(entry.id)
+                    if (!stillValid()) break
+                    if (result != null) return@coroutineScope entry to result
+                    failed += entry.id
+                    if (next < candidates.size) start()
+                }
+                null
+            } finally {
+                running.values.forEach { it.cancel() }
             }
-            failed += entry.id
+        }
+        currentCoroutineContext().ensureActive()
+        if (!stillValid()) return@withLock null
+        if (winner != null) {
+            val (entry, result) = winner
+            chosen(entry, result)
+            active = entry.id
+            activeUrl = when (result) {
+                is StreamInfo -> result.url
+                is ZhinResolved -> result.info.url
+                else -> null
+            }
+            updated = TimeSource.Monotonic.markNow()
+            return@withLock result
         }
         active = null
         activeUrl = null
@@ -98,6 +141,8 @@ internal class ZhinAudioRotation {
         true
     }
 }
+
+internal data class ZhinResolved(val info: StreamInfo, val match: ZhinMatch? = null, val savedId: String? = null)
 
 internal data class ZhinMatch(
     val recording: AudioSource.Streamed,

@@ -38,7 +38,7 @@ final class SnowVideoView: UIView {
     #if DEBUG && targetEnvironment(simulator)
     private var titleObserver: Any?
     private func proof(_ state: String) {
-        guard UserDefaults.standard.string(forKey: "ZhinReview") == "first",
+        guard ["first", "tap"].contains(UserDefaults.standard.string(forKey: "ZhinReview") ?? ""),
               let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
         try? Data(state.utf8).write(to: cache.appendingPathComponent("zhin-intro-\(state).txt"), options: .atomic)
     }
@@ -51,11 +51,27 @@ final class SnowVideoView: UIView {
         backgroundColor = .black
         videoLayer.videoGravity = .resizeAspect
         isAccessibilityElement = true
-        accessibilityTraits = .image
-        accessibilityLabel = "Zhinsound"
-        // No recognizer, controls or accessibility actions can skip the intro.
+        accessibilityTraits = .button
+        accessibilityIdentifier = "zhin-skip-intro"
+        accessibilityLabel = Locale.preferredLanguages.first?.hasPrefix("vi") == true
+            ? "Bỏ qua giới thiệu, mở Zhinsound" : "Skip intro and open Zhinsound"
         isUserInteractionEnabled = true
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(skipIntro)))
         DispatchQueue.main.async { [weak self] in self?.start() }
+    }
+
+    @objc private func skipIntro() {
+        guard onFinish != nil else { return }
+        #if DEBUG && targetEnvironment(simulator)
+        proof("skipped")
+        #endif
+        finish()
+    }
+
+    override func accessibilityActivate() -> Bool {
+        guard onFinish != nil else { return false }
+        skipIntro()
+        return true
     }
 
     private func start() {

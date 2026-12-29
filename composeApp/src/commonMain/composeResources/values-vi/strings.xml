@@ -972,4 +972,12 @@
     <string name="zhin_video">Video</string>
     <string name="zhin_cover">Ảnh bìa</string>
     <string name="plugin_install_or">hoặc</string>
+    <string name="lyrics_song_offset">Độ trễ riêng bài này</string>
+    <string name="lyrics_song_explain">Lời hiện sớm hơn nhạc? Nhấn + để lời hiện muộn hơn. Mỗi lần nhấn điều chỉnh 0,1 giây.</string>
+    <string name="lyrics_switch_provider">Thử nguồn lời khác</string>
+    <string name="lyrics_options_title">Tùy chỉnh lời bài hát</string>
+    <string name="lyrics_option_size">Cỡ chữ</string>
+    <string name="lyrics_option_offset">Độ trễ chung</string>
+    <string name="lyrics_option_offset_value">%1$d ms</string>
+    <string name="lyrics_option_reset">Đặt lại</string>
 </resources>

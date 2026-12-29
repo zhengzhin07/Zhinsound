@@ -122,6 +122,9 @@ class CacheManager(
         cachedIndexMap = index.entries.associateBy { it.trackId }
     }
 
+    internal fun canPlayFromCache(trackId: String) =
+        settingsRepository.userSettings.value.enableMusicCaching && findCachedEntry(trackId) != null
+
     fun findCachedEntry(trackId: String): Pair<Path, CacheEntry>? {
         return runCatching {
             val dir = resolveCacheDir()
@@ -296,13 +299,15 @@ internal suspend fun streamFileRange(
 }
 
 internal fun parseRange(rangeHeader: String, fileSize: Long): Pair<Long, Long>? {
-    val match = Regex("""bytes=(\d*)-(\d*)""").find(rangeHeader) ?: return null
-    val startStr = match.groupValues[1]
-    val endStr = match.groupValues[2]
-    if (startStr.isEmpty() && endStr.isEmpty()) return null
-
-    val start = startStr.toLongOrNull() ?: 0L
-    val end = if (endStr.isNotEmpty()) endStr.toLongOrNull() ?: (fileSize - 1) else (fileSize - 1)
+    if (fileSize <= 0) return null
+    val match = Regex("""bytes=([0-9]*)-([0-9]*)""").matchEntire(rangeHeader.trim()) ?: return null
+    val (startStr, endStr) = match.destructured
+    if (startStr.isEmpty()) {
+        val count = endStr.toLongOrNull()?.takeIf { it > 0 } ?: return null
+        return (fileSize - count).coerceAtLeast(0L) to fileSize - 1
+    }
+    val start = startStr.toLongOrNull() ?: return null
+    val end = if (endStr.isEmpty()) fileSize - 1 else endStr.toLongOrNull() ?: return null
 
     if (start >= fileSize || start > end) return null
     return start to end.coerceAtMost(fileSize - 1)

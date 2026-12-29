@@ -171,6 +171,7 @@ private val GridMinCellSize = 180.dp
 @Composable
 fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
     val audioPlayerQueue: AudioPlayerQueue = koinInject()
+    val preloader: org.spotube.spotube.core.audioplayer.TrackPreloader = koinInject()
     val shareService: ShareService = koinInject()
     val remotePlaybackController: RemotePlaybackController = koinInject()
     val searchResultsTitle = stringResource(Res.string.search_results_title)
@@ -217,6 +218,7 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
 
     fun playSingleTrack(track: MetadataTrack) {
         focusManager.clearFocus()
+        if (org.spotube.spotube.modules.plugin.zhinIOS) preloader.warmTrack(track)
         scope.launch {
             audioPlayerQueue.load(
                 entries = listOf(QueueEntry.StreamingTrack(track = track, url = "")),
