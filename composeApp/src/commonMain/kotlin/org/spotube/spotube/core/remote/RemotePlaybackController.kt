@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.core.remote
 
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResult
 import co.touchlab.kermit.Logger
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
@@ -25,7 +26,11 @@ import org.spotube.spotube.core.jam.JamRole
 import org.spotube.spotube.core.jam.JamRoomService
 import org.spotube.spotube.core.playback.CollectionPlaybackHelper
 import org.spotube.spotube.modules.blacklist.BlacklistRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
@@ -73,7 +78,8 @@ sealed interface PlaybackDestinationRequest {
         val type: RemoteCollectionType,
         val id: String,
         val startTrack: MetadataTrack? = null,
-        val shuffle: Boolean = false) : PlaybackDestinationRequest
+        val shuffle: Boolean = false,
+        val loaded: PaginationResult<MetadataTrack>? = null) : PlaybackDestinationRequest
 
     data class Track(
         override val title: String,
@@ -146,8 +152,9 @@ class RemotePlaybackController(
         id: String,
         title: String,
         startTrack: MetadataTrack? = null,
-        shuffle: Boolean = false) {
-        request(PlaybackDestinationRequest.Collection(title, PlaybackDestinationAction.Play, type, id, startTrack, shuffle))
+        shuffle: Boolean = false,
+        loaded: PaginationResult<MetadataTrack>? = null) {
+        request(PlaybackDestinationRequest.Collection(title, PlaybackDestinationAction.Play, type, id, startTrack, shuffle, loaded))
     }
 
     fun requestCollectionAddToQueue(type: RemoteCollectionType, id: String, title: String) {
@@ -261,6 +268,8 @@ class RemotePlaybackController(
         }
     }
 
+    private val latestTrackTap = MutableStateFlow<Job?>(null)
+
     private fun executeLocally(request: PlaybackDestinationRequest) {
         // Starting from a specific track (a tap in a track list) isn't tied to a collection button.
         val busyKey = (request as? PlaybackDestinationRequest.Collection)
@@ -268,15 +277,25 @@ class RemotePlaybackController(
             ?.let { CollectionPlaybackKey(it.type, it.id, it.action, it.shuffle) }
         if (busyKey != null && busyKey in _busyCollections.value) return
         busyKey?.let { key -> _busyCollections.update { it + key } }
-        scope.launch {
+        val directTap = request is PlaybackDestinationRequest.Collection &&
+            request.startTrack != null && request.action == PlaybackDestinationAction.Play &&
+            org.spotube.spotube.modules.plugin.zhinIOS
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 executeLocallyNow(request)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 logger.e(e) { "Failed to play ${request.title} locally" }
             } finally {
                 busyKey?.let { key -> _busyCollections.update { it - key } }
             }
         }
+        if (directTap) {
+            latestTrackTap.getAndUpdate { job }?.cancel()
+            job.invokeOnCompletion { latestTrackTap.compareAndSet(job, null) }
+        }
+        job.start()
     }
 
     private suspend fun executeLocallyNow(request: PlaybackDestinationRequest) {
@@ -287,7 +306,7 @@ class RemotePlaybackController(
                     RemoteCollectionType.Playlist -> when (request.action) {
                         PlaybackDestinationAction.Play -> {
                             if (startTrack != null) {
-                                collectionPlaybackHelper.playPlaylistFromTrack(request.id, startTrack)
+                                collectionPlaybackHelper.playPlaylistFromTrack(request.id, startTrack, request.loaded)
                             } else {
                                 collectionPlaybackHelper.playPlaylist(request.id, request.shuffle)
                             }
@@ -300,7 +319,7 @@ class RemotePlaybackController(
                     RemoteCollectionType.Album -> when (request.action) {
                         PlaybackDestinationAction.Play -> {
                             if (startTrack != null) {
-                                collectionPlaybackHelper.playAlbumFromTrack(request.id, startTrack)
+                                collectionPlaybackHelper.playAlbumFromTrack(request.id, startTrack, request.loaded)
                             } else {
                                 collectionPlaybackHelper.playAlbum(request.id, request.shuffle)
                             }
@@ -313,7 +332,7 @@ class RemotePlaybackController(
                     RemoteCollectionType.ArtistTopTracks -> when (request.action) {
                         PlaybackDestinationAction.Play -> {
                             if (startTrack != null) {
-                                collectionPlaybackHelper.playArtistTopTracksFromTrack(request.id, startTrack)
+                                collectionPlaybackHelper.playArtistTopTracksFromTrack(request.id, startTrack, request.loaded)
                             } else {
                                 collectionPlaybackHelper.playArtistTopTracks(request.id)
                             }
@@ -325,7 +344,7 @@ class RemotePlaybackController(
                     RemoteCollectionType.SavedTracks -> when (request.action) {
                         PlaybackDestinationAction.Play -> {
                             if (startTrack != null) {
-                                collectionPlaybackHelper.playSavedTracksFromTrack(startTrack)
+                                collectionPlaybackHelper.playSavedTracksFromTrack(startTrack, request.loaded)
                             } else {
                                 collectionPlaybackHelper.playSavedTracks(request.shuffle)
                             }

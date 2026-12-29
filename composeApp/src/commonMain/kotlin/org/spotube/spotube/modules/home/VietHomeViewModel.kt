@@ -133,9 +133,9 @@ internal class VietHomeViewModel(
                 val track = if (zhinIOS && localPlayback) {
                     val queued = queue.queueFlow.value.filterIsInstance<QueueEntry.StreamingTrack>()
                         .firstOrNull { currentSong(listOf(song), it) == song.id }
-                    queued?.track ?: song.forPlayback(180L) {
-                        if (service == null || !lookupCatalog) null else resolve(plugins, service, song)
-                    }
+                    // Use the same identity as visible pre-resolution; the catalog fallback still
+                    // runs on a miss. Never wait for a second metadata search before starting VLC.
+                    queued?.track ?: song.asChartTrack()
                 } else {
                     withTimeout(18_000) {
                         resolve(plugins, service ?: plugins.selectedMetadataPlugin.filterNotNull().first(), song)
@@ -147,8 +147,14 @@ internal class VietHomeViewModel(
                     mutable.update { it.copy(notice = ChartNotice.NoMatch) }
                     return@launch
                 }
-                if (blocked.blacklistedTracks.first().any { it.id == track.id } ||
-                    blocked.blacklistedArtists.first().any { artist -> track.artists.any { it.id == artist.id } }) {
+                val chartTrack = track.id.startsWith("vn-chart:")
+                if (blocked.blacklistedTracks.first().any {
+                        it.id == track.id || (chartTrack && song.matches(it.title, it.artists.map { a -> a.name }))
+                    } || blocked.blacklistedArtists.first().any { artist ->
+                        track.artists.any {
+                            it.id == artist.id || (chartTrack && foldTitle(it.name) == foldTitle(artist.name))
+                        }
+                    }) {
                     mutable.update { it.copy(notice = ChartNotice.Blocked) }
                     return@launch
                 }

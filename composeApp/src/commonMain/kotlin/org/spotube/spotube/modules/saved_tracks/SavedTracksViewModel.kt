@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.modules.saved_tracks
 
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResult
+import org.spotube.spotube.modules.plugin.zhinIOS
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -239,6 +241,9 @@ class SavedTracksViewModel(
                 id = SAVED_TRACKS_COLLECTION_ID,
                 title = getString(Res.string.saved_tracks_title),
                 startTrack = track,
+                loaded = if (zhinIOS) (_state.value as? SavedTracksScreenState.Data)?.let {
+                    PaginationResult(it.tracks, it.totalCount, it.nextPagination)
+                } else null,
             )
         }
     }

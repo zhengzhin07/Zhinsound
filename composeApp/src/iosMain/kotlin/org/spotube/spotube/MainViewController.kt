@@ -71,6 +71,7 @@ fun MainViewController(appearance: ZhinAppearance) = ComposeUIViewController(con
     }
     androidx.compose.runtime.CompositionLocalProvider(
         org.spotube.spotube.core.ui.component.LocalZhin provides appearance.design,
+        org.spotube.spotube.core.ui.component.LocalPrepareVisibleSongs provides (appearance.review == null),
         LocalReviewZing provides zing,
         LocalReviewSong provides if (appearance.review == "tap")
             ChartSong("tap-fixture", "Kiểm tra phát", "Zhinsound", null, "", "", 1) else null
@@ -206,6 +207,24 @@ private fun VerifyCatalogServices(scene: String) {
                         }
                         val forward = confirmSeek(12000L)
                         val backward = confirmSeek(2000L)
+                        // Exercise the native HTTP path without any music service, saved audio or
+                        // playback URL cache. The simulator test provides a loopback-only WAV server.
+                        val portFile = cache / "zhin-test-port.txt"
+                        if (FileSystem.SYSTEM.exists(portFile)) {
+                            val testPort = FileSystem.SYSTEM.read(portFile) { readUtf8().trim().toInt() }
+                            check(testPort in 1024..65535)
+                            val url = "http://127.0.0.1:$testPort/stream/silence.wav"
+                            val remote = QueueEntry.LocalTrack("03", listOf("Zhinsound"), 60000L, null, art, url)
+                            val started = kotlin.time.TimeSource.Monotonic.markNow()
+                            queue.load(listOf(remote), autoPlay = true)
+                            withTimeout(8000L) {
+                                timeline.first { it.first == url && it.second == PlayerState.PLAYING && it.third in 1L..1900L }
+                            }
+                            val elapsed = started.elapsedNow().inWholeMilliseconds
+                            FileSystem.SYSTEM.write(cache / "zhin-http-start.txt") {
+                                writeUtf8("http=playing firstPositionMs=$elapsed")
+                            }
+                        }
                         return@withTimeout "tap=played proxyPort=$port startupMs=$startup forwardMs=$forward backMs=$backward"
                     }
                     timeline.first { it.first == first && it.second == PlayerState.PLAYING && it.third > 200 }

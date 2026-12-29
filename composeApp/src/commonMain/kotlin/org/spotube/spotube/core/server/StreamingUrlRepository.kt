@@ -93,7 +93,8 @@ class StreamingUrlRepository(
         val trackId: String,
         val preferredFormat: AudioFormat,
         val preferredQuality: AudioQuality,
-        val pluginId: String
+        val pluginId: String,
+        val generation: Long = 0L
     )
 
     private val logger by injectLogger<StreamingUrlRepository>()
@@ -257,6 +258,57 @@ class StreamingUrlRepository(
         rotations.get(key) ?: ZhinAudioRotation().also { rotations.put(key, it) }
     }
 
+    private val prepared = ZhinWarmPool<InFlightKey, ZhinResolved>()
+    private val recent = ZhinRecentProvider()
+
+    internal suspend fun notePlayback(trackId: String) {
+        val entry = getCachedStreamUrlEntry(trackId) ?: return
+        if (entry.expiresAtMs > Clock.System.now().toEpochMilliseconds()) recent.played(entry.pluginId)
+    }
+
+    /** Only the already selected built-in service may be consulted before a tap. */
+    internal suspend fun prepareForTap(track: MetadataTrack) {
+        val manager = pluginManager as? PluginManager ?: return
+        val prefs = settingsRepository.userSettings.value
+        if (!zhinIOS || !prefs.enableMusicCaching || track.id.isBlank()) return
+        val selected = manager.selectedAudioPlugin.value ?: return
+        val data = manager.state.value as? PluginManagerStates.Data ?: return
+        val plugin = data.zhinAudioOrder(selected.pluginId).firstOrNull() ?: return
+        val format = prefs.streamingMusicFormat
+        val quality = prefs.streamingMusicQuality
+        if (getCachedStreamUrl(track.id, format, quality, plugin.id) != null) return
+        prepared.prepare(InFlightKey(track.id, format, quality, plugin.id, data.generation)) {
+            boundedLookup(2600L) {
+                lookupCandidate(track, manager, plugin, format, quality)
+                    ?.takeIf {
+                        manager.selectedAudioPlugin.value === selected &&
+                            (extractStreamUrlExpiryMs(it.info.url) ?: Long.MAX_VALUE) >
+                            Clock.System.now().toEpochMilliseconds() + 60_000L
+                    }
+            }
+        }
+    }
+
+    private suspend fun lookupCandidate(
+        track: MetadataTrack, manager: PluginManager, plugin: PluginEntry,
+        format: AudioFormat, quality: AudioQuality
+    ): ZhinResolved? {
+        val id = track.id
+        if (!manager.hasProviderSetup(plugin)) return null
+        val saved = try {
+            matchedTracksRepository.getTrackSource(track, plugin.id)
+        } catch (failure: Exception) {
+            currentCoroutineContext().ensureActive()
+            logger.w(failure) { "Failed to read match for $id" }
+            null
+        }
+        val resolved = manager.withPluginService(plugin) {
+            audioAPI.zhinMatch(track, saved, format, quality)
+        } ?: return null
+        currentCoroutineContext().ensureActive()
+        return ZhinResolved(resolved.stream.toStreamInfo(), resolved, saved?.id)
+    }
+
     private suspend fun resolveBundled(
         track: MetadataTrack, manager: PluginManager, providers: List<PluginEntry>,
         force: Boolean, rejectCurrent: Boolean, rejectedUrl: String? = null
@@ -285,24 +337,18 @@ class StreamingUrlRepository(
             cacheStreamInfo(id, info, format, quality, resolved.recording, stream, plugin.id)
             noteResolved(id, plugin.id, info)
         }
+        if (force || rejectCurrent) prepared.invalidate { it.trackId == id }
         return rotation(id, selected).resolve<ZhinResolved>(
-            providers, rejectCurrent, ::current, rejectedUrl, overlap = true, chosen = ::commit
+            recent.order(providers), rejectCurrent, ::current, rejectedUrl, overlap = true, hedgeMs = 75L, chosen = ::commit
         ) { plugin ->
             if (!force) getCachedStreamUrl(id, format, quality, plugin.id)?.let { return@resolve ZhinResolved(it) }
-            if (!manager.hasProviderSetup(plugin)) return@resolve null
-            val saved = try {
-                matchedTracksRepository.getTrackSource(track, plugin.id)
-            } catch (failure: Exception) {
-                currentCoroutineContext().ensureActive()
-                logger.w(failure) { "Failed to read match for $id" }
-                null
+            if (!force && plugin.id == selected && prefs.enableMusicCaching) {
+                val generation = (manager.state.value as? PluginManagerStates.Data)?.generation ?: 0L
+                val key = InFlightKey(id, format, quality, selected, generation)
+                prepared.take(key)?.let { return@resolve it }
             }
-            val resolved = manager.withPluginService(plugin) {
-                audioAPI.zhinMatch(track, saved, format, quality)
-            } ?: return@resolve null
-            currentCoroutineContext().ensureActive()
             if (!current()) return@resolve null
-            ZhinResolved(resolved.stream.toStreamInfo(), resolved, saved?.id)
+            lookupCandidate(track, manager, plugin, format, quality)
         }?.info.also { if (it == null && current()) noteResolved(id, selected, null) }
     }
 
@@ -586,6 +632,7 @@ class StreamingUrlRepository(
     }
 
     suspend fun invalidateCachedStreamUrl(trackId: String, url: String? = null) {
+        prepared.invalidate { it.trackId == trackId }
         streamUrlCacheMutex.withLock {
             val cached = streamUrlCache.get(trackId) ?: return@withLock
             if (url == null || cached.url == url) {

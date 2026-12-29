@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package org.spotube.spotube.core.server
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -33,6 +37,24 @@ internal fun PluginManagerStates.Data.zhinAudioOrder(selected: String): List<Plu
     ).distinctBy { it.id }
 }
 
+/** Keep the selected source first. Reuse only a backup proven by playback in this session. */
+internal class ZhinRecentProvider(private val time: TimeSource = TimeSource.Monotonic) {
+    private data class Success(val id: String, val at: kotlin.time.TimeMark)
+    private val recent = kotlinx.coroutines.flow.MutableStateFlow<Success?>(null)
+
+    fun played(id: String) {
+        recent.value = Success(id, time.markNow())
+    }
+
+    fun order(providers: List<PluginEntry>): List<PluginEntry> {
+        val success = recent.value ?: return providers
+        if (success.at.elapsedNow().inWholeSeconds >= 300) return providers
+        val index = providers.indexOfFirst { it.id == success.id }
+        if (index < 2) return providers
+        return providers.toMutableList().apply { add(1, removeAt(index)) }
+    }
+}
+
 /**
  * One small state machine per recording and selected provider. A decoder rejection excludes
  * that provider for this pass, whereas a normal URL refresh tries the working provider first.
@@ -54,6 +76,7 @@ internal class ZhinAudioRotation {
         stillValid: () -> Boolean,
         rejectedUrl: String? = null,
         overlap: Boolean = false,
+        hedgeMs: Long = 250L,
         chosen: suspend (PluginEntry, T) -> Unit = { _, _ -> },
         lookup: suspend (PluginEntry) -> T?
     ): T? = lock.withLock {
@@ -73,14 +96,21 @@ internal class ZhinAudioRotation {
         if (exhausted) return@withLock null
         val candidates = providers.filterNot { it.id in failed }.sortedBy { if (it.id == active) 0 else 1 }
         val winner = coroutineScope {
+            // Keep teardown off the response path. Closing a temporary plugin can suspend in
+            // NonCancellable. This scope is always cancelled in finally, even on caller cancellation.
+            val probes = CoroutineScope(currentCoroutineContext().minusKey(Job) + SupervisorJob())
             val results = Channel<Pair<PluginEntry, T?>>(Channel.UNLIMITED)
             val running = mutableMapOf<String, Job>()
             var next = 0
             fun start() {
                 val entry = candidates[next++]
-                running[entry.id] = launch {
-                    val result = boundedLookup(5500L) { lookup(entry) }
-                    results.send(entry to result)
+                running[entry.id] = probes.launch {
+                    try {
+                        results.trySend(entry to boundedLookup(5500L) { lookup(entry) })
+                    } catch (e: CancellationException) {
+                        results.trySend(entry to null)
+                        throw e
+                    }
                 }
             }
             try {
@@ -91,7 +121,7 @@ internal class ZhinAudioRotation {
                     val event = if (overlap && running.size == 1 && next < candidates.size)
                         select<Pair<PluginEntry, T?>?> {
                             results.onReceive { it }
-                            onTimeout(250L) { null }
+                            onTimeout(hedgeMs) { null }
                         } else results.receive()
                     if (event == null) {
                         start()
@@ -106,7 +136,10 @@ internal class ZhinAudioRotation {
                 }
                 null
             } finally {
-                running.values.forEach { it.cancel() }
+                probes.cancel()
+                results.close()
+                // Deliver cancellation to cooperative losers on the current dispatcher.
+                if (running.isNotEmpty()) kotlinx.coroutines.yield()
             }
         }
         currentCoroutineContext().ensureActive()

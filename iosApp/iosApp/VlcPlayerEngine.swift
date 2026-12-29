@@ -36,7 +36,8 @@ final class VlcPlayerEngineFactory: NSObject, NativePlayerEngineFactory {
 /// Every VLC call is made on the main queue, in the order the Kotlin side issued it.
 final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegate {
     /// Input buffering in ms; also the delay before an equalizer change is heard.
-    private static let cachingMs = 300
+    private static let networkBufferMs = 300
+    private static let progressiveBufferMs = 200
 
     /// Engines not destroyed yet (main queue only). The audio session is shared by the whole app,
     /// and a crossfade runs a second engine next to the main one: only the last engine to go may
@@ -124,8 +125,12 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
             let media = VLCMedia(url: mediaUrl)
             // VLC decodes this far ahead of the speakers and the equalizer runs before that buffer;
             // the default 1000 ms made equalizer changes audibly late.
-            media.addOption(":network-caching=\(Self.cachingMs)")
-            media.addOption(":file-caching=\(Self.cachingMs)")
+            // Keep the existing cushion for HLS/DASH. The local progressive proxy can start
+            // with less data and does not need to read a whole segment before playback.
+            let progressive = mediaUrl.host == "127.0.0.1" && mediaUrl.path.hasPrefix("/stream/")
+            let buffer = progressive ? Self.progressiveBufferMs : Self.networkBufferMs
+            media.addOption(":network-caching=\(buffer)")
+            media.addOption(":file-caching=120")
             if startPositionMs > 0 {
                 media.addOption(":start-time=\(Double(startPositionMs) / 1000.0)")
             }
@@ -352,7 +357,9 @@ final class VlcPlayerEngine: NSObject, NativePlayerEngine, VLCMediaPlayerDelegat
 
     private func startPlayback() {
         do {
-            try audioSession.setCategory(.playback, mode: .default, options: [])
+            if audioSession.category != .playback || audioSession.mode != .default || !audioSession.categoryOptions.isEmpty {
+                try audioSession.setCategory(.playback, mode: .default, options: [])
+            }
         } catch {
             listener?.onError(message: "Could not configure audio session: \(error.localizedDescription)")
             return

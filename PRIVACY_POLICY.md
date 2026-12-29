@@ -1,4 +1,6 @@
-**Zhinsound iOS 1.0.1 (build 27) · Bundled providers**
+**Zhinsound iOS 1.0.1 (build 28) · Bundled providers**
+
+With music caching enabled, the app may look up stream URLs for up to three visible tracks after scrolling settles. This can share the recording information and IP address with the selected bundled audio provider before a tap. The app does not request the audio body for these hints. The speculative results are held in memory, limited to twelve entries and used for at most one minute. Disabling music caching disables visible-track preparation.
 
 During playback the app may send recording information (title, artist, identifier) to another provider if a lookup or playback fails. Each contacted provider can see the connecting IP address. SoundCloud, YouTube, Bilibili and JioSaavn may handle audio lookups. Spotify, YouTube Music, SoundCloud, JioSaavn, QQ Music Metadata and CN Metadata may be queried to match a recording. Up to two audio providers may be contacted concurrently per recording when the first is slow. Lyrics lookups may use Spicy Lyrics and LRCLIB. If neither supplies lyrics, Lyrics.ovh may receive the artist and track title for a plain-text lookup. Per-track lyric timing preferences stay on the device. Piped and Jellyfin are skipped on a fresh installation. The app does not configure public servers or automatically enable listening history submissions to ListenBrainz, LastFM or TwinScrobble.
 

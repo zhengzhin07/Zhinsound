@@ -18,6 +18,7 @@
 package org.spotube.spotube.modules.shell.player_queue
 
 
+import org.spotube.spotube.core.ui.component.prepareSong
 import org.spotube.millennium.composables.MillenniumDropdownMenuItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -537,7 +538,7 @@ private fun QueueItemRow(
         emptyList()
     }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth().prepareSong(item.streamingTrack, enabled && !item.isCurrent && !isReadOnly)) {
     MillenniumListTile(
         onClick = onPlayClick,
         onRightClick = if (hasMenuActions) ({ point ->

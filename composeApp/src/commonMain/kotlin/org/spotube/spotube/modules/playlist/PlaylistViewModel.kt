@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.modules.playlist
 
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResult
+import org.spotube.spotube.modules.plugin.zhinIOS
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationStrategy
@@ -296,7 +298,10 @@ class PlaylistViewModel(
             type = RemoteCollectionType.Playlist,
             id = playlistId,
             title = title,
-            startTrack = track)
+            startTrack = track,
+            loaded = if (zhinIOS) (_state.value as? PlaylistScreenState.Data)?.let {
+                PaginationResult(it.tracks, if (it.nextPagination == null) it.tracks.size else 0, it.nextPagination)
+            } else null)
     }
 
     fun refresh() {

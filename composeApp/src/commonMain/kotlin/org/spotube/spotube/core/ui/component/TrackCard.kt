@@ -132,7 +132,7 @@ fun TrackCard(
                 audioPlayerQueue.addToQueue(queueEntry)
             }
         },
-        modifier = modifier,
+        modifier = modifier.prepareSong(track),
         extraMenuItems = extraMenuItems
     )
 }

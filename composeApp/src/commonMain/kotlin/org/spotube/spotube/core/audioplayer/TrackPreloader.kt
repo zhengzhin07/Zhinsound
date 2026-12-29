@@ -69,7 +69,21 @@ class TrackPreloader(
         resolveTrack = { track ->
             if (cacheManager?.canPlayFromCache(track.id) != true) streamingUrlRepository.resolveStreamInfo(track)
         }
-    )
+    ) {
+        if (org.spotube.spotube.modules.plugin.zhinIOS) scope.launch {
+            combine(audioPlayer.currentMediaItemFlow, audioPlayer.playerStateFlow) { item, state ->
+                if (item != null && state == PlayerState.PLAYING) item.url else null
+            }.distinctUntilChanged().collectLatest { url ->
+                val id = url?.let(::proxiedTrackId) ?: return@collectLatest
+                // A URL alone is not evidence of playback. Ignore initial buffering,
+                // offline hits and taps superseded before the decoder makes progress.
+                delay(1200)
+                if (audioPlayer.positionFlow.value > Duration.ZERO && cacheManager?.canPlayFromCache(id) != true) {
+                    streamingUrlRepository.notePlayback(id)
+                }
+            }
+        }
+    }
 
     private val logger by injectLogger<TrackPreloader>()
     private var warmJob: Job? = null

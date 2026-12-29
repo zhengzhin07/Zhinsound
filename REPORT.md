@@ -1,5 +1,13 @@
 # Báo cáo Zhinsound iOS
 
+### 60. Zhinsound 1.0.1 · Build 28, giảm thời gian chờ khi chọn nhạc
+
+- Trên iOS, dùng những trang đã tải của album, playlist, bài đã thích và danh sách nghệ sĩ. Giữ vị trí, thứ tự và con trỏ phân trang. Trang chủ dùng thông tin đã có, không cần đợi tìm lại tên bài. Hủy lựa chọn cũ khi chạm liên tiếp trong danh sách.
+- Khi bật bộ nhớ đệm và không ở Jam, ứng dụng có thể hỏi nguồn âm thanh tích hợp đang chọn về tối đa ba bài hiện rõ sau 300 ms. Chỉ chuẩn bị đường dẫn, không lấy nội dung âm thanh trong bước này. Giới hạn 12 mục trong bộ nhớ, dùng tối đa một phút. Không ghi lịch sử từ lượt chuẩn bị. Xem [quyền riêng tư](PRIVACY_POLICY.md).
+- Bài chưa chuẩn bị cũng lấy nguồn dự phòng sau 75 ms nếu nguồn chính còn chậm. Giới hạn hai nguồn đồng thời cho một bản thu. Hủy tra cứu thừa khi có kết quả. Trong năm phút, ưu tiên thử lại nguồn dự phòng đã phát có tiến độ, giữ nguyên nguồn chính. Giảm bộ đệm VLC cho phát tuần tự qua proxy và tệp máy, giữ nguyên cho HLS và DASH.
+- Lần đo đầu trên Linux chạy qua proxy thật với dữ liệu mô phỏng. Máy chủ thử đợi 100 ms trước khi gửi, nguồn dự phòng đợi 350 ms sau khi được gọi. Hai lượt đã chuẩn bị mất 116 và 125 ms đến byte đầu, hai lượt tìm lại mất 552 và 541 ms. Đây là đo HTTP nội bộ. Cần đo riêng trên thiết bị và đường truyền thực.
+- Kiểm tra tổng hợp `:composeApp:check` dừng khi Gobley cấu hình Rust cho Android vì không có NDK. Bộ kiểm thử JVM riêng chạy trong bản sao đã cấu hình cho Linux. Hai bài thử iOS dùng WAV im lặng có sẵn và WAV từ máy chủ cục bộ trễ 150 ms.
+
 ### 59. Đã xuất Zhinsound 1.0.1 · Build 27
 
 - [GitHub Actions](https://github.com/zhengzhin07/Zhinsound/actions/runs/52465806858) thành công cả gói arm64 và kiểm thử giả lập từ [mã nguồn f0b4bc7](https://github.com/zhengzhin07/Zhinsound/tree/f0b4bc781b6ea5a0f61d111273b51fb315fabb5f). Xem 26 ảnh trong [Zhinsound-screens](https://github.com/zhengzhin07/Zhinsound/actions/runs/52465806858/artifacts/18124260904), nhất là `compact-home.png` và `large-home.png`.

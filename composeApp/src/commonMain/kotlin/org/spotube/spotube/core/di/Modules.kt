@@ -384,6 +384,7 @@ val sharedModules = module {
             trackPreloader = get())
     }
     singleOf(::MatchedTracksRepository) { bind<TrackSourceRepository>() }
+    single { org.spotube.spotube.core.ui.component.ZhinTapPreparation(get(), get(), get(), get(), get(), get()) }
     single {
         StreamingUrlRepository(
             pluginManager = get(),

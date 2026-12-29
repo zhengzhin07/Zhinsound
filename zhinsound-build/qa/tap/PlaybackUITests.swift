@@ -27,7 +27,7 @@ final class PlaybackUITests: XCTestCase {
         let title = elements.matching(identifier: "zhin-now-playing-title").firstMatch
         XCTAssertTrue(expanded.waitForExistence(timeout: 12) || title.exists)
         // Keep the tested process foregrounded while its VLC probe confirms both seeks.
-        Thread.sleep(forTimeInterval: 3)
+        Thread.sleep(forTimeInterval: 8)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.lifetime = .keepAlways
         add(shot)

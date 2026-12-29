@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.modules.artist
 
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResult
+import org.spotube.spotube.modules.plugin.zhinIOS
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import org.spotube.plugin_interfaces.plugin_apis.metadata.album.MetadataAlbum
@@ -287,7 +289,10 @@ class ArtistViewModel(
             type = RemoteCollectionType.ArtistTopTracks,
             id = artistId,
             title = artistName,
-            startTrack = track)
+            startTrack = track,
+            loaded = if (zhinIOS) (_state.value as? ArtistScreenState.Loaded)?.let {
+                PaginationResult(it.topTracks, it.topTracks.size, null)
+            } else null)
     }
     fun addTracksToJam(tracks: List<MetadataTrack>) {
         remotePlaybackController.addTracksToJam(tracks)

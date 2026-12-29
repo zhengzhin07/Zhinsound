@@ -672,7 +672,7 @@ private fun TrackListRow(
     var contextMenuOpen by remember { mutableStateOf(false) }
     var contextMenuOffset by remember { mutableStateOf<Offset?>(null) }
 
-    Box(modifier = modifier) {
+    Box(modifier = modifier.prepareSong(track, !isCurrentTrack && !isJamGuest && !isSelectionMode)) {
         MillenniumListTile(
             modifier = Modifier.combinedClickable(
                 interactionSource = rowInteractionSource,

@@ -39,7 +39,8 @@ internal class ProxyHarness(
     streams: Map<String, Pair<String, StreamProtocol>>,
     port: Int = 0,
     /** Turns on the music cache, kept in this folder. */
-    cacheFolder: String? = null) : AutoCloseable {
+    cacheFolder: String? = null,
+    beforeLookup: suspend (String) -> Unit = {}) : AutoCloseable {
     private val scope = CoroutineScope(Dispatchers.IO)
     private val client = HttpClient(OkHttp) { install(HttpTimeout) }
     private var boundPort = 0
@@ -56,6 +57,7 @@ internal class ProxyHarness(
             setQueue(streams.keys.map { QueueEntry.StreamingTrack(track(it), url = "") })
         }
         val api = FakeAudioAPI(onGetStreamsByTrack = { track ->
+            beforeLookup(track.id)
             val (url, protocol) = streams.getValue(track.id)
             listOf(AudioSource.Streamed(
                 id = track.id, title = track.title, artist = "", album = null, thumbnails = emptyList(),

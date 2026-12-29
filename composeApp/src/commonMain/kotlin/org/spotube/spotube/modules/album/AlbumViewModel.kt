@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.modules.album
 
+import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResult
+import org.spotube.spotube.modules.plugin.zhinIOS
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import org.spotube.plugin_interfaces.plugin_apis.metadata.album.MetadataAlbum
@@ -268,7 +270,10 @@ class AlbumViewModel(
             type = RemoteCollectionType.Album,
             id = albumId,
             title = title,
-            startTrack = track)
+            startTrack = track,
+            loaded = if (zhinIOS) (_state.value as? AlbumScreenState.Data)?.let {
+                PaginationResult(it.tracks, if (it.nextPagination == null) it.tracks.size else 0, it.nextPagination)
+            } else null)
     }
 
     fun refresh() {

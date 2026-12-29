@@ -59,10 +59,11 @@ class CollectionPlaybackHelper(
             fetchPage = { pagination -> albumRepository.getAlbumTracks(albumId, pagination) })
     }
 
-    suspend fun playAlbumFromTrack(albumId: String, track: MetadataTrack) {
+    suspend fun playAlbumFromTrack(albumId: String, track: MetadataTrack, loaded: PaginationResult<MetadataTrack>? = null) {
         playPaginatedCollectionFromTrack(
             collectionEntry = QueueCollectionEntry.Album(albumId),
             track = track,
+            loaded = loaded,
             fetchPage = { pagination -> albumRepository.getAlbumTracks(albumId, pagination) })
     }
 
@@ -85,10 +86,11 @@ class CollectionPlaybackHelper(
             fetchPage = { pagination -> playlistRepository.getPlaylistTracks(playlistId, pagination) })
     }
 
-    suspend fun playPlaylistFromTrack(playlistId: String, track: MetadataTrack) {
+    suspend fun playPlaylistFromTrack(playlistId: String, track: MetadataTrack, loaded: PaginationResult<MetadataTrack>? = null) {
         playPaginatedCollectionFromTrack(
             collectionEntry = QueueCollectionEntry.Playlist(playlistId),
             track = track,
+            loaded = loaded,
             fetchPage = { pagination -> playlistRepository.getPlaylistTracks(playlistId, pagination) })
     }
 
@@ -112,9 +114,13 @@ class CollectionPlaybackHelper(
         }
     }
 
-    suspend fun playArtistTopTracksFromTrack(artistId: String, track: MetadataTrack) {
+    suspend fun playArtistTopTracksFromTrack(artistId: String, track: MetadataTrack, loaded: PaginationResult<MetadataTrack>? = null) {
+        val blocked = blacklistPredicate()
+        if (blocked(track)) return
         trackPreloader?.warmTrack(track)
-        val entries = fetchArtistTopTracks(artistId)
+        val entries = loaded?.items?.takeIf { tracks -> tracks.any { it.matchesTrack(track) } }
+            ?.filterNot(blocked)?.map { QueueEntry.StreamingTrack(track = it, url = "") }
+            ?: fetchArtistTopTracks(artistId)
         if (entries.isEmpty()) return
 
         when (val start = planStartFromTrack(audioPlayerQueue.getQueue(), entries, track)) {
@@ -147,10 +153,11 @@ class CollectionPlaybackHelper(
             fetchPage = { pagination -> savedTracksRepository.getSavedTracks(pagination) })
     }
 
-    suspend fun playSavedTracksFromTrack(track: MetadataTrack) {
+    suspend fun playSavedTracksFromTrack(track: MetadataTrack, loaded: PaginationResult<MetadataTrack>? = null) {
         playPaginatedCollectionFromTrack(
             collectionEntry = QueueCollectionEntry.SavedTracks,
             track = track,
+            loaded = loaded,
             fetchPage = { pagination -> savedTracksRepository.getSavedTracks(pagination) })
     }
 
@@ -374,6 +381,7 @@ class CollectionPlaybackHelper(
     private suspend fun playPaginatedCollectionFromTrack(
         collectionEntry: QueueCollectionEntry,
         track: MetadataTrack,
+        loaded: PaginationResult<MetadataTrack>?,
         fetchPage: suspend (PaginationStrategy?) -> PaginationResult<MetadataTrack>?
     ) {
         val queue = audioPlayerQueue.getQueue()
@@ -385,13 +393,12 @@ class CollectionPlaybackHelper(
             return
         }
 
-        // Start resolving the tapped track's stream URL immediately in parallel with page lookup.
-        trackPreloader?.warmTrack(track)
-
         val isBlacklisted = blacklistPredicate()
+        if (isBlacklisted(track)) return
+        trackPreloader?.warmTrack(track)
         val seenIds = mutableSetOf<String>()
         val entries = mutableListOf<QueueEntry>()
-        var page = fetchPage(null) ?: return
+        var page = initialTrackPage(track, loaded) { fetchPage(null) } ?: return
         val totalCount = page.totalCount.takeIf { it > 0 }
         var startPosition = -1
 
@@ -554,6 +561,14 @@ internal fun planStartFromTrack(
 
 private val QueueEntry.streamingTrack: MetadataTrack?
     get() = (this as? QueueEntry.StreamingTrack)?.track
+
+/** Use the visible prefix of the collection with its original continuation cursor. */
+internal suspend fun initialTrackPage(
+    track: MetadataTrack,
+    loaded: PaginationResult<MetadataTrack>?,
+    fetch: suspend () -> PaginationResult<MetadataTrack>?
+): PaginationResult<MetadataTrack>? =
+    loaded?.takeIf { page -> page.items.any { it.matchesTrack(track) } } ?: fetch()
 
 private fun MetadataTrack.matchesTrack(other: MetadataTrack): Boolean {
     if (id.isNotBlank() && other.id.isNotBlank()) {

@@ -289,7 +289,9 @@ private val moods = listOf(0xFF7134AC, 0xFF31588F, 0xFF8D3566, 0xFF1A6878, 0xFF9
 
 @Composable
 private fun ChartArtwork(song: ChartSong, modifier: Modifier, radius: Int) {
-    Box(modifier.clip(RoundedCornerShape(radius.dp)).background(moods[song.rank % moods.size]),
+    val track = remember(song) { song.asChartTrack() }
+    Box(modifier.prepareSong(track, priority = if (radius == 29) 0 else 1)
+        .clip(RoundedCornerShape(radius.dp)).background(moods[song.rank % moods.size]),
         contentAlignment = Alignment.Center) {
         AppIcon(Iconsax.IconsaxMusic, null, Modifier.fillMaxSize(.38f), tint = Color.White.copy(.72f))
         song.cover?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
